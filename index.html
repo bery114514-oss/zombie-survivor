@@ -1175,30 +1175,43 @@ function __req(id) {
 }
 __mods["ch_hidden"] = function(require, module, exports) {
 // Secret final chapter module (dynamically synced with player build & global item catalog)
-// Keep all exports decoupled so future updates to weapons/artifacts automatically feed the encounter.
+// Keep all exports decoupled so future updates to weapons/artifacts/mythics automatically feed the encounter.
 
 const HIDDEN_CHAPTER_DEF = {
   id: 99,
   isHidden: true,
   code: 'CH.??',
+  stageCode: 'CH.??',
+  stageTag: '高维回响',
   name: '碎裂核心 · 终焉圣殿',
   themeName: '裂隙星海',
   weather: 'fracture',
   accent: '#e879f9',
   bgKey: 'bg_harbor',
-  groundBase: '#0b0714',
-  gridLine: 'rgba(232, 121, 249, 0.14)',
+  groundBase: '#120d1c',
+  gridLine: 'rgba(232, 121, 249, 0.12)',
   obstacleStyle: 'obelisk',
   worldSize: 5600,
-  hpScale: 2.55,
+  hpScale: 18.50,
+  dmgScale: 4.90,
+  dmgMul: 1.0,
+  spdScale: 1.44,
+  spawnMul: 0.58,
+  zoneArmor: 0.36,
+  priceMul: 1.55,
+  initCount: 4,
+  sanctuaryCount: 0,
+  duration: 900,
+  skulls: 5,
+  earlyElite: 'mirror_construct',
   poolEarly: ['phase_stalker', 'prism_turret', 'spitter'],
   poolMid: ['phase_stalker', 'prism_turret', 'mirror_construct', 'sniper', 'mortar'],
   poolLate: ['phase_stalker', 'prism_turret', 'mirror_construct', 'sniper', 'mortar', 'shield'],
   finalBoss: 'boss_omega',
   desc: '未知频段深处的高维回响区域。',
   missions: [
-    { id: 'h1', type: 'capture_nodes', target: 3, label: '同步 3 座时空锚点', rewardGold: 85, rewardExpand: 1, dropPool: ['omega_prism', 'omega_blade', 'omega_singularity'] },
-    { id: 'h2', type: 'kill_elites', target: 3, label: '瓦解 3 体镜影构装', rewardGold: 95, rewardExpand: 1 },
+    { id: 'h1', type: 'capture_nodes', target: 3, label: '同步 3 座时空锚点', rewardGold: 42, rewardExpand: 1, dropPool: ['omega_prism', 'omega_blade', 'omega_singularity'] },
+    { id: 'h2', type: 'kill_elites', target: 3, label: '瓦解 3 体镜影构装', rewardGold: 48, rewardExpand: 1 },
     { id: 'h3', type: 'defeat_boss', bossType: 'boss_omega', label: '终结核心仲裁者' }
   ]
 };
@@ -1239,21 +1252,21 @@ const HIDDEN_ITEMS = {
 
 const HIDDEN_ENEMIES = {
   phase_stalker: {
-    id: 'phase_stalker', name: '跃迁猎影', radius: 19, hp: 230, speed: 128, damage: 30,
-    xp: 36, gold: 8, merit: 2, isSpecial: true, aiKind: 'stalker', hasWeakpoint: true, telegraphDur: 0.75, color: '#22d3ee'
+    id: 'phase_stalker', name: '跃迁猎影', radius: 19, hp: 230, speed: 84, damage: 30,
+    xp: 12, gold: 3, merit: 2, isSpecial: true, aiKind: 'stalker', hasWeakpoint: true, telegraphDur: 0.75, color: '#22d3ee'
   },
   prism_turret: {
-    id: 'prism_turret', name: '棱镜哨塔', radius: 22, hp: 310, speed: 32, damage: 28,
-    xp: 40, gold: 9, merit: 2, isSpecial: true, aiKind: 'prism_turret', hasWeakpoint: true, telegraphDur: 1.15, color: '#e879f9'
+    id: 'prism_turret', name: '棱镜哨塔', radius: 22, hp: 310, speed: 24, damage: 28,
+    xp: 14, gold: 3, merit: 2, isSpecial: true, aiKind: 'prism_turret', hasWeakpoint: true, telegraphDur: 1.15, color: '#e879f9'
   },
   mirror_construct: {
-    id: 'mirror_construct', name: '镜影构装体', radius: 28, hp: 920, speed: 88, damage: 38,
-    xp: 85, gold: 24, merit: 5, isElite: true, isSpecial: true, aiKind: 'mirror', hasWeakpoint: true, telegraphDur: 1.1, color: '#fbbf24'
+    id: 'mirror_construct', name: '镜影构装体', radius: 28, hp: 920, speed: 58, damage: 38,
+    xp: 36, gold: 10, merit: 5, isElite: true, isSpecial: true, aiKind: 'mirror', hasWeakpoint: true, telegraphDur: 1.1, color: '#fbbf24'
   },
   boss_omega: {
-    id: 'boss_omega', name: '原初仲裁者 Ω', radius: 56, hp: 16500, speed: 88, damage: 72,
-    xp: 800, gold: 320, merit: 120, isBoss: true, isSpecial: true, isSecretBoss: true,
-    hasWeakpoint: true, telegraphDur: 1.25, maxStagger: 400, color: '#e879f9'
+    id: 'boss_omega', name: '原初仲裁者 Ω', radius: 56, hp: 26800, speed: 58, damage: 88,
+    xp: 220, gold: 68, merit: 45, isBoss: true, isSpecial: true, isSecretBoss: true,
+    hasWeakpoint: true, telegraphDur: 1.25, maxStagger: 540, color: '#e879f9'
   }
 };
 
@@ -1269,6 +1282,7 @@ class HiddenChapterController {
     this.drones = [];
     this.safeZone = null; // { x, y, r, timer, maxTimer, originX, originY }
     this.lances = [];     // parryable golden spears
+    this._storyPlayed = new Set();
     this.stars = Array.from({ length: 90 }, () => ({
       x: Math.random(), y: Math.random(),
       s: 0.8 + Math.random() * 2.2,
@@ -1289,49 +1303,70 @@ class HiddenChapterController {
     this.drones = [];
     this.safeZone = null;
     this.lances = [];
+    this._storyPlayed = new Set();
     this.climaxTimer = 0;
     this.climaxPos = null;
   }
 
-  // Dynamically mirrors player's current weapons and scales with active artifacts
+  _storyOnce(key, engine, text, kind = 'artifact') {
+    if (!this._storyPlayed || this._storyPlayed.has(key)) return;
+    this._storyPlayed.add(key);
+    if (engine && engine._banner) engine._banner(text, kind);
+  }
+
+  // Dynamically mirrors player's current weapons (including Plan-A mythics) and scales with active artifacts
   syncWithPlayerBuild(backpackEval, allItemsCatalog, allArtifactRecipes) {
     const weapons = (backpackEval && backpackEval.weapons) || [];
     const artifacts = (backpackEval && backpackEval.activeArtifacts) || [];
+    const mythics = (backpackEval && backpackEval.activeMythics) || [];
     const top = weapons
       .slice()
-      .sort((a, b) => b.dmg - a.dmg)
+      .sort((a, b) => (b.dmg || 0) - (a.dmg || 0))
       .slice(0, 3)
       .map((w) => ({
         itemId: w.itemId,
         kind: w.kind,
         elem: w.elem || 'omega',
-        name: w.name
+        name: w.name,
+        isMythic: !!(w.mythic || (allItemsCatalog && allItemsCatalog[w.itemId] && allItemsCatalog[w.itemId].mythicOnly))
       }));
     if (top.length === 0) {
-      top.push({ itemId: 'rifle', kind: 'bullet', elem: 'omega', name: '镜像步枪' });
+      top.push({ itemId: 'rifle', kind: 'bullet', elem: 'omega', name: '镜像步枪', isMythic: false });
     }
     this.mirrorWeapons = top;
-    // Also factor in total catalog size so future expansions naturally enrich boss threat
     const catalogBonus = Math.min(0.45, Math.max(0, (Object.keys(allItemsCatalog || {}).length - 20) * 0.015));
     const artBonus = Math.min(0.35, artifacts.length * 0.07);
+    const mythicBonus = Math.min(0.40, mythics.length * 0.12);
     const totalRecipes = (allArtifactRecipes || []).length;
     return {
-      hpMul: 1 + catalogBonus * 0.5 + artBonus * 0.6,
+      hpMul: 1 + catalogBonus * 0.45 + artBonus * 0.55 + mythicBonus * 0.65,
       mirroredCount: Math.min(3, Math.max(1, top.length)),
+      mythicCount: mythics.length,
       catalogTagCount: totalRecipes
     };
   }
 
   updateAmbient(dt, engine) {
     if (!this.active) return;
+
+    // Narrative comms beats progression
+    if (engine.elapsed >= 1.5) {
+      this._storyOnce('entry', engine, '指挥链断开。黑匣子还在响，那信号是从地底传上来的。', 'artifact');
+    }
+    if (engine.missionIdx === 1) {
+      this._storyOnce('m1', engine, '锚点同步完了，可这地方的金属在复制你的枪口特征。', 'warn');
+    } else if (engine.missionIdx === 2) {
+      this._storyOnce('m2', engine, '读数炸了。上面压下来的东西不是尸潮，是清道夫。', 'boss');
+    }
+
     this.pulseTimer -= dt;
     if (this.pulseTimer <= 0) {
       this.pulseTimer = 16;
       const modes = ['gravity', 'haste', 'prism'];
       this.pulseMode = modes[(modes.indexOf(this.pulseMode) + 1) % modes.length];
       engine._banner(
-        this.pulseMode === 'haste' ? '⚡ 裂隙脉动：疾速共振' :
-        (this.pulseMode === 'prism' ? '💠 裂隙脉动：折射增幅' : '🌌 裂隙脉动：星渊引力'),
+        this.pulseMode === 'haste' ? '裂隙脉动：疾速共振' :
+        (this.pulseMode === 'prism' ? '裂隙脉动：折射增幅' : '裂隙脉动：星渊引力'),
         'artifact'
       );
     }
@@ -1352,7 +1387,7 @@ class HiddenChapterController {
           engine._hurtPlayer(Math.round(engine.player.maxHp * 0.34));
           engine._float(engine.player.x, engine.player.y - 38, '维度坍缩命中!', '#f472b6', 18);
         } else {
-          engine._float(engine.player.x, engine.player.y - 38, '✨ 安全区规避成功!', '#67e8f9', 16);
+          engine._float(engine.player.x, engine.player.y - 38, '安全区规避', '#67e8f9', 16);
           engine.ultCharge = Math.min(100, engine.ultCharge + 16);
         }
       }
@@ -1373,7 +1408,7 @@ class HiddenChapterController {
           boss.stagger = 0;
           engine._triggerImpactFrame(0.09, '#fde047');
           engine.addTrauma(0.85);
-          engine._float(boss.x, boss.y - boss.radius - 18, '⚡ 金矛破甲!', '#fde047', 19);
+          engine._float(boss.x, boss.y - boss.radius - 18, '金矛破甲!', '#fde047', 19);
           engine._sfx('playShieldBreak');
           this.lances.splice(i, 1);
           continue;
@@ -1439,8 +1474,9 @@ class HiddenChapterController {
         for (let k = -1; k <= 1; k++) {
           const a = ang + k * 0.22;
           engine.enemyProjectiles.push({
-            x: e.x, y: e.y, vx: Math.cos(a) * 285, vy: Math.sin(a) * 285,
-            dmg: Math.round(e.damage * 0.72), life: 2.6, color: '#fbbf24', radius: 8, reflected: false
+            x: e.x, y: e.y, vx: Math.cos(a) * 265, vy: Math.sin(a) * 265,
+            dmg: Math.round(e.damage * 0.72), life: 2.8, color: '#fbbf24', radius: 8,
+            sprite: 'proj_boss_shuriken', isSpin: true, reflected: false
           });
         }
       }
@@ -1448,6 +1484,8 @@ class HiddenChapterController {
   }
 
   updateSecretBoss(boss, dt, engine, backpackEval, allItemsCatalog, allArtifactRecipes) {
+    this._storyOnce('boss_p1', engine, '它开口了，用的竟然是你出发前的呼叫代号。别听，开火。', 'boss');
+
     const hpPct = boss.hp / Math.max(1, boss.maxHp);
     const desiredPhase = hpPct <= 0.30 ? 3 : (hpPct <= 0.65 ? 2 : 1);
 
@@ -1460,18 +1498,25 @@ class HiddenChapterController {
       engine._sfx('playPhaseShift');
       engine.shockwaves.push({ x: boss.x, y: boss.y, r: 30, maxR: 360, color: desiredPhase === 3 ? '#fbbf24' : '#e879f9', life: 0.55, maxLife: 0.55 });
       if (desiredPhase === 2) {
-        this.syncWithPlayerBuild(backpackEval, allItemsCatalog, allArtifactRecipes);
-        engine._banner('⚠ 阶段 II：镜影武装同步完成！', 'boss');
-        this.drones = [
-          { ang: 0, dist: 145, shootCd: 1.4, w: this.mirrorWeapons[0] },
-          { ang: Math.PI, dist: 145, shootCd: 1.9, w: this.mirrorWeapons[1] || this.mirrorWeapons[0] }
-        ];
+        const sync = this.syncWithPlayerBuild(backpackEval, allItemsCatalog, allArtifactRecipes);
+        this._storyOnce('boss_p2', engine, '阶段 II：它正在镜像你的武装频谱，把武器全拆出来了。', 'boss');
+        const droneCnt = sync.mythicCount >= 1 ? 3 : 2;
+        this.drones = [];
+        for (let di = 0; di < droneCnt; di++) {
+          this.drones.push({
+            ang: (Math.PI * 2 * di) / droneCnt,
+            dist: 145,
+            shootCd: 1.3 + di * 0.35,
+            w: this.mirrorWeapons[di % this.mirrorWeapons.length]
+          });
+        }
       } else if (desiredPhase === 3) {
-        engine._banner('⚠ 终末阶段 III：裂隙倾覆！弹反金矛破甲！', 'boss');
+        this._storyOnce('boss_p3', engine, '终末阶段 III：裂隙失控。抓准金矛冲刺弹反，这是最后窗口。', 'boss');
       }
     }
 
-    // Orbiting Mirror Drones (Phase 2+)
+    // Orbiting Mirror Drones (Phase 2+) scaled with boss.damage & 3D projectiles
+    const droneBaseDmg = Math.max(24, Math.round((boss.damage || 88) * 0.34));
     for (let i = 0; i < this.drones.length; i++) {
       const dr = this.drones[i];
       dr.ang += dt * (this.bossPhase === 3 ? 1.85 : 1.3);
@@ -1481,12 +1526,16 @@ class HiddenChapterController {
       if (dr.shootCd <= 0) {
         dr.shootCd = this.bossPhase === 3 ? 1.55 : 2.1;
         const a = Math.atan2(engine.player.y - dr.y, engine.player.x - dr.x);
-        const pellets = (dr.w && dr.w.kind === 'bullet') ? 3 : 2;
+        const isMyth = !!(dr.w && dr.w.isMythic);
+        const pellets = (dr.w && (dr.w.kind === 'bullet' || isMyth)) ? 3 : 2;
         for (let k = 0; k < pellets; k++) {
           const sa = a + (k - (pellets - 1) * 0.5) * 0.24;
           engine.enemyProjectiles.push({
-            x: dr.x, y: dr.y, vx: Math.cos(sa) * 305, vy: Math.sin(sa) * 305,
-            dmg: 26, life: 2.8, color: '#fbbf24', radius: 7, reflected: false
+            x: dr.x, y: dr.y, vx: Math.cos(sa) * (isMyth ? 310 : 280), vy: Math.sin(sa) * (isMyth ? 310 : 280),
+            dmg: isMyth ? Math.round(droneBaseDmg * 1.18) : droneBaseDmg,
+            life: 2.8, color: '#fbbf24', radius: isMyth ? 9 : 7,
+            sprite: isMyth ? 'proj_mythic_gold' : 'proj_boss_shuriken',
+            isSpin: !isMyth, reflected: false
           });
         }
       }
@@ -1498,8 +1547,8 @@ class HiddenChapterController {
       const dy = boss.y - engine.player.y;
       const d = Math.hypot(dx, dy);
       if (d > 140 && d < 520) {
-        engine.player.x += (dx / d) * 42 * dt;
-        engine.player.y += (dy / d) * 42 * dt;
+        engine.player.x += (dx / d) * 34 * dt;
+        engine.player.y += (dy / d) * 34 * dt;
       }
     }
 
@@ -1511,27 +1560,27 @@ class HiddenChapterController {
     const p = engine.player;
     const angToP = Math.atan2(p.y - boss.y, p.x - boss.x);
     const idx = this.bossSkillIdx++;
+    const projDmg = Math.max(24, Math.round((boss.damage || 88) * 0.30));
 
     if (this.bossPhase === 1) {
       this.bossSkillTimer = 3.0;
       if (idx % 2 === 0) {
-        // 4-way sweeping geometric laser cross
         for (let k = 0; k < 4; k++) {
           engine.bossBeams.push({
             ownerId: boss.id, x: boss.x, y: boss.y,
             angle: angToP + (Math.PI * 0.5) * k,
-            angSpeed: 0.48, len: 430, width: 14, life: 2.4, color: '#e879f9', dmg: 30
+            angSpeed: 0.48, len: 430, width: 14, life: 2.4, color: '#e879f9', dmg: Math.round((boss.damage || 88) * 0.36)
           });
         }
         engine._sfx('playLaserWarn');
       } else {
-        // Spiral petal ring
         const count = 14;
         for (let k = 0; k < count; k++) {
           const a = angToP + (Math.PI * 2 * k) / count;
           engine.enemyProjectiles.push({
-            x: boss.x, y: boss.y, vx: Math.cos(a) * 235, vy: Math.sin(a) * 235,
-            dmg: 24, life: 3.4, color: '#f472b6', radius: 9, reflected: false
+            x: boss.x, y: boss.y, vx: Math.cos(a) * 225, vy: Math.sin(a) * 225,
+            dmg: projDmg, life: 3.4, color: '#f472b6', radius: 9,
+            sprite: 'proj_plasma_wave', isSpin: false, reflected: false
           });
         }
         boss.weakpointActive = true;
@@ -1541,45 +1590,45 @@ class HiddenChapterController {
     } else if (this.bossPhase === 2) {
       this.bossSkillTimer = 3.4;
       if (idx % 2 === 0 && !this.safeZone) {
-        // Reality collapse safe pocket
         const sa = Math.random() * Math.PI * 2;
         const sx = boss.x + Math.cos(sa) * 255;
         const sy = boss.y + Math.sin(sa) * 255;
         this.safeZone = { x: sx, y: sy, r: 92, timer: 2.9, maxTimer: 2.9, originX: boss.x, originY: boss.y };
-        engine._banner('进入青色安全区规避坍缩！', 'warn');
+        engine._banner('进入青色安全区规避坍缩', 'warn');
         engine._sfx('playBossWarning');
       } else {
         const count = 18;
         for (let k = 0; k < count; k++) {
           const a = angToP + (Math.PI * 2 * k) / count;
-          const spd = k % 2 === 0 ? 280 : 195;
+          const spd = k % 2 === 0 ? 265 : 185;
           engine.enemyProjectiles.push({
             x: boss.x, y: boss.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
-            dmg: 26, life: 3.5, color: '#38bdf8', radius: 8, reflected: false
+            dmg: Math.round(projDmg * 1.08), life: 3.5, color: '#38bdf8', radius: 8,
+            sprite: k % 2 === 0 ? 'proj_boss_shuriken' : 'proj_plasma_wave',
+            isSpin: k % 2 === 0, reflected: false
           });
         }
         engine._sfx('playBossSlam');
       }
     } else {
-      // Phase 3: Parryable Golden Lances + Dense Spiral + Rotating Laser
       this.bossSkillTimer = 2.6;
       if (idx % 3 === 0) {
         for (let k = -1; k <= 1; k++) {
           const a = angToP + k * 0.28;
           this.lances.push({
             x: boss.x, y: boss.y,
-            vx: Math.cos(a) * 340, vy: Math.sin(a) * 340,
-            dmg: 46, life: 3.0, reflected: false
+            vx: Math.cos(a) * 320, vy: Math.sin(a) * 320,
+            dmg: Math.round((boss.damage || 88) * 0.56), life: 3.0, reflected: false
           });
         }
-        engine._banner('黄金长矛来袭！冲刺可完美弹反破甲！', 'artifact');
+        engine._banner('黄金长矛来袭：冲刺可弹反破甲', 'artifact');
         engine._sfx('playLaserWarn');
       } else if (idx % 3 === 1) {
         for (let k = 0; k < 4; k++) {
           engine.bossBeams.push({
             ownerId: boss.id, x: boss.x, y: boss.y,
             angle: angToP + (Math.PI * 0.5) * k,
-            angSpeed: -0.68, len: 450, width: 14, life: 2.2, color: '#fb7185', dmg: 32
+            angSpeed: -0.68, len: 450, width: 14, life: 2.2, color: '#fb7185', dmg: Math.round((boss.damage || 88) * 0.38)
           });
         }
         engine._sfx('playLaserWarn');
@@ -1588,8 +1637,10 @@ class HiddenChapterController {
         for (let k = 0; k < count; k++) {
           const a = angToP + (Math.PI * 2 * k) / count + idx * 0.2;
           engine.enemyProjectiles.push({
-            x: boss.x, y: boss.y, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260,
-            dmg: 28, life: 3.6, color: '#fbbf24', radius: 8, reflected: false
+            x: boss.x, y: boss.y, vx: Math.cos(a) * 245, vy: Math.sin(a) * 245,
+            dmg: Math.round(projDmg * 1.15), life: 3.6, color: '#fbbf24', radius: 8,
+            sprite: k % 2 === 0 ? 'proj_mythic_gold' : 'proj_boss_shuriken',
+            isSpin: k % 2 === 1, reflected: false
           });
         }
         engine._sfx('playBossSlam');
@@ -1603,6 +1654,7 @@ class HiddenChapterController {
     this.lances = [];
     this.climaxTimer = 1.6;
     this.climaxPos = { x: boss.x, y: boss.y };
+    this._storyOnce('boss_end', engine, '信号静了。这一晚，总算轮到我们把灯点回来。', 'artifact');
     engine.addTrauma(1.0);
     engine._triggerImpactFrame(0.18, '#fef08a');
     engine.shockwaves.push({ x: boss.x, y: boss.y, r: 20, maxR: 620, color: '#fde047', life: 0.9, maxLife: 0.9 });
@@ -1618,11 +1670,11 @@ class HiddenChapterController {
     const minY = Math.max(0, engine.camY - h * 0.6);
     const maxY = Math.min(engine.worldSize, engine.camY + h * 0.6);
 
-    // Fracture radial conduits
+    // Fracture radial conduits (balanced mid-dark contrast)
     const mid = engine.worldSize * 0.5;
     ctx.save();
-    ctx.strokeStyle = this.bossPhase === 3 ? 'rgba(251, 113, 133, 0.24)' : 'rgba(232, 121, 249, 0.20)';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = this.bossPhase === 3 ? 'rgba(251, 113, 133, 0.20)' : 'rgba(232, 121, 249, 0.16)';
+    ctx.lineWidth = 2.6;
     for (let k = 0; k < 8; k++) {
       const a = (Math.PI * 2 * k) / 8 + engine.elapsed * 0.015;
       ctx.beginPath();
@@ -1630,55 +1682,94 @@ class HiddenChapterController {
       ctx.lineTo(mid + Math.cos(a) * 2800, mid + Math.sin(a) * 2800);
       ctx.stroke();
     }
-    ctx.strokeStyle = 'rgba(251, 191, 36, 0.22)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.18)';
+    ctx.lineWidth = 1.8;
     [600, 1250, 1950].forEach((rr) => {
       ctx.beginPath(); ctx.arc(mid, mid, rr, 0, Math.PI * 2); ctx.stroke();
     });
 
-    // Safe pocket ring (Phase 2)
+    // Safe pocket ring (Phase 2) with segmented countdown arc & pill label
     if (this.safeZone) {
       const sz = this.safeZone;
       const pct = 1 - sz.timer / sz.maxTimer;
-      ctx.fillStyle = `rgba(232, 121, 249, ${0.08 + pct * 0.16})`;
+      ctx.fillStyle = `rgba(232, 121, 249, ${0.07 + pct * 0.14})`;
       ctx.fillRect(minX, minY, maxX - minX, maxY - minY);
-      ctx.fillStyle = 'rgba(34, 211, 238, 0.24)';
+      const sg = ctx.createRadialGradient(sz.x, sz.y, 12, sz.x, sz.y, sz.r);
+      sg.addColorStop(0, 'rgba(34, 211, 238, 0.26)');
+      sg.addColorStop(1, 'rgba(34, 211, 238, 0.08)');
+      ctx.fillStyle = sg;
       ctx.beginPath(); ctx.arc(sz.x, sz.y, sz.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(103, 232, 249, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([12, 8]);
+      ctx.beginPath(); ctx.arc(sz.x, sz.y, sz.r, engine.elapsed * 0.9, engine.elapsed * 0.9 + Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
       ctx.strokeStyle = '#67e8f9';
-      ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(sz.x, sz.y, sz.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.arc(sz.x, sz.y, sz.r - 4, -Math.PI * 0.5, -Math.PI * 0.5 + (1 - pct) * Math.PI * 2); ctx.stroke();
+
+      // Pill badge
+      const txt = `安全区 ${sz.timer.toFixed(1)}s`;
+      ctx.font = '900 11px -apple-system, BlinkMacSystemFont, sans-serif';
+      const tw = ctx.measureText(txt).width + 14;
+      ctx.fillStyle = 'rgba(8,14,22,0.84)';
+      ctx.strokeStyle = '#67e8f9';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(sz.x - tw * 0.5, sz.y - 11, tw, 22, 11); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#cffafe';
-      ctx.font = 'bold 13px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(`安全区 ${sz.timer.toFixed(1)}s`, sz.x, sz.y);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(txt, sz.x, sz.y + 0.5);
     }
 
-    // Mirror Drones
+    // Mirror Drones: beveled rotating diamond core + halo + wing blades
     for (let i = 0; i < this.drones.length; i++) {
       const dr = this.drones[i];
+      const isMyth = !!(dr.w && dr.w.isMythic);
+      const col = isMyth ? '#facc15' : '#38bdf8';
       ctx.save();
       ctx.translate(dr.x, dr.y);
-      ctx.rotate(engine.elapsed * 3);
-      ctx.fillStyle = '#fbbf24';
-      ctx.strokeStyle = '#fff';
+      ctx.strokeStyle = isMyth ? 'rgba(250,204,21,0.52)' : 'rgba(56,189,248,0.48)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, 0, 19, engine.elapsed * 2, engine.elapsed * 2 + Math.PI * 1.5); ctx.stroke();
+      ctx.rotate(engine.elapsed * 3.2 + i);
+      ctx.fillStyle = '#111827';
+      ctx.strokeStyle = col;
       ctx.lineWidth = 2;
-      ctx.fillRect(-13, -13, 26, 26);
-      ctx.strokeRect(-13, -13, 26, 26);
+      ctx.beginPath();
+      ctx.moveTo(0, -14); ctx.lineTo(14, 0); ctx.lineTo(0, 14); ctx.lineTo(-14, 0);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(0, 0, 5.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(0, 0, 2.2, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
-    // Parryable Golden Lances
+    // Parryable Golden Lances: multi-layered plasma spear + tapered wake
     for (let i = 0; i < this.lances.length; i++) {
       const ln = this.lances[i];
       const a = Math.atan2(ln.vy, ln.vx);
+      const mainCol = ln.reflected ? '#38bdf8' : '#fde047';
+      const glowCol = ln.reflected ? 'rgba(56,189,248,0.45)' : 'rgba(251,191,36,0.48)';
       ctx.save();
       ctx.translate(ln.x, ln.y);
       ctx.rotate(a);
-      ctx.fillStyle = ln.reflected ? '#38bdf8' : '#fde047';
-      ctx.shadowColor = ln.reflected ? '#38bdf8' : '#fbbf24';
-      ctx.shadowBlur = 14;
+      // Tapered wake trail
+      const wg = ctx.createLinearGradient(-46, 0, 0, 0);
+      wg.addColorStop(0, 'rgba(0,0,0,0)');
+      wg.addColorStop(1, glowCol);
+      ctx.fillStyle = wg;
+      ctx.beginPath(); ctx.moveTo(-46, 0); ctx.lineTo(-8, -6.5); ctx.lineTo(-8, 6.5); ctx.closePath(); ctx.fill();
+      // Outer plasma spear silhouette
+      ctx.fillStyle = mainCol;
       ctx.beginPath();
-      ctx.moveTo(26, 0); ctx.lineTo(-16, -7); ctx.lineTo(-10, 0); ctx.lineTo(-16, 7);
+      ctx.moveTo(28, 0); ctx.lineTo(-16, -8); ctx.lineTo(-9, 0); ctx.lineTo(-16, 8);
+      ctx.closePath(); ctx.fill();
+      // Hot white inner core ridge
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(22, 0); ctx.lineTo(-6, -2.8); ctx.lineTo(-6, 2.8);
       ctx.closePath(); ctx.fill();
       ctx.restore();
     }
@@ -1692,12 +1783,12 @@ class HiddenChapterController {
       const st = this.stars[i];
       const x = ((st.x * w - engine.camX * 0.08) % w + w) % w;
       const y = ((st.y * h - engine.camY * 0.08) % h + h) % h;
-      ctx.globalAlpha = 0.25 + 0.35 * Math.sin(engine.elapsed * 2 + st.p);
+      ctx.globalAlpha = 0.22 + 0.30 * Math.sin(engine.elapsed * 2 + st.p);
       ctx.fillStyle = this.bossPhase === 3 ? '#fda4af' : '#f0abfc';
       ctx.fillRect(x, y, st.s, st.s);
     }
     if (this.climaxTimer > 0) {
-      ctx.globalAlpha = Math.min(0.85, this.climaxTimer * 0.6);
+      ctx.globalAlpha = Math.min(0.82, this.climaxTimer * 0.56);
       ctx.fillStyle = '#fef9c3';
       ctx.fillRect(0, 0, w, h);
     }
