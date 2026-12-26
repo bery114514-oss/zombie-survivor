@@ -581,26 +581,107 @@
   .boss-sh-fill { height: 100%; background: #38bdf8; }
   .boss-st-fill { height: 100%; background: #facc15; }
 
-  .hud-bot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+  .hud-bot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; pointer-events: none; }
   .hud-hint {
-    font-size: 9.5px; color: rgba(226,232,240,0.76); background: rgba(8,12,18,0.58);
-    padding: 4px 9px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.08);
-    max-width: 56%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    transition: opacity 0.65s ease;
+    position: absolute; bottom: 184px; left: 50%; transform: translateX(-50%);
+    font-size: 9.5px; color: rgba(226,232,240,0.80); background: rgba(8,12,18,0.66);
+    padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12);
+    max-width: 82%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    pointer-events: none; transition: opacity 0.65s ease;
   }
   .hud-hint.fade-out { opacity: 0; }
-  .action-cluster { pointer-events: auto; display: flex; gap: 10px; }
+  .action-cluster { position: static; pointer-events: none; }
   .act-btn {
-    position: relative; width: 58px; height: 58px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, rgba(28,40,58,0.88), rgba(8,12,20,0.92));
-    border: 1.8px solid rgba(255,255,255,0.22); color: #f8fafc; font-size: 9px; font-weight: 900;
+    position: absolute; overflow: visible; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none;
+    width: 56px; height: 56px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(28,40,58,0.90), rgba(8,12,20,0.94));
+    border: 1.8px solid rgba(255,255,255,0.24); color: #f8fafc; font-size: 9px; font-weight: 900;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.52); transition: transform 0.14s ease, border-color 0.2s ease;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.52); transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .act-btn::before, .act-btn::after {
+    content: ''; position: absolute; inset: -3px; border-radius: 50%;
+    pointer-events: none; opacity: 0;
   }
   .act-btn:active { transform: scale(0.92); }
   .act-btn svg { width: 19px; height: 19px; color: #fbbf24; }
   .act-btn.ready { border-color: #fbbf24; box-shadow: 0 0 16px rgba(251,191,36,0.45); }
+  #btnUlt.ready:not(.dragging) { animation: ultReadyPulse 1.65s ease-in-out infinite; }
   .act-btn.parry-alert { border-color: #38bdf8; box-shadow: 0 0 22px rgba(56,189,248,0.88); }
+  .act-btn.dragging { transform: scale(1.08); border-color: #fb923c; box-shadow: 0 0 26px rgba(255,107,26,0.82); }
+  .act-btn.drag-cancel { border-color: #f87171 !important; box-shadow: 0 0 26px rgba(239,68,68,0.88) !important; background: radial-gradient(circle at 35% 30%, rgba(127,29,29,0.92), rgba(24,8,10,0.95)); }
+  .act-btn.cast-dash { animation: btnPunch 0.28s cubic-bezier(0.22,1,0.36,1); }
+  .act-btn.cast-dash::before { border: 2.5px solid #38bdf8; box-shadow: 0 0 14px rgba(56,189,248,0.7); animation: ringDash 0.44s cubic-bezier(0.16,1,0.3,1) forwards; }
+  .act-btn.cast-parry { animation: btnPunchFlash 0.36s cubic-bezier(0.22,1,0.36,1); border-color: #7dd3fc; }
+  .act-btn.cast-parry::before { border: 3px solid #38bdf8; box-shadow: 0 0 20px rgba(56,189,248,0.9); animation: ringParryA 0.52s cubic-bezier(0.16,1,0.3,1) forwards; }
+  .act-btn.cast-parry::after { border: 2.5px solid #fde047; box-shadow: 0 0 18px rgba(253,224,71,0.8); animation: ringParryB 0.56s 0.06s cubic-bezier(0.16,1,0.3,1) forwards; }
+  .act-btn.cast-ult { animation: btnUltBoom 0.42s cubic-bezier(0.22,1,0.36,1); border-color: #fef08a; }
+  .act-btn.cast-ult::before { border: 3.5px solid #fb923c; background: radial-gradient(circle, rgba(254,240,138,0.55) 0%, rgba(255,107,26,0.12) 60%, transparent 100%); box-shadow: 0 0 26px rgba(255,107,26,0.9); animation: ringUltA 0.62s cubic-bezier(0.16,1,0.3,1) forwards; }
+  .act-btn.cast-ult::after { border: 2.5px solid #fef08a; box-shadow: 0 0 22px rgba(254,240,138,0.85); animation: ringUltB 0.66s 0.08s cubic-bezier(0.16,1,0.3,1) forwards; }
+  .act-btn.cast-cancel { animation: btnCancelRecoil 0.26s ease; }
+  @keyframes ultReadyPulse {
+    0%, 100% { box-shadow: 0 0 14px rgba(251,191,36,0.42), 0 8px 20px rgba(0,0,0,0.52); }
+    50% { box-shadow: 0 0 24px rgba(251,146,60,0.78), 0 8px 20px rgba(0,0,0,0.52); }
+  }
+  @keyframes btnPunch {
+    0% { transform: scale(0.86); filter: brightness(1.35); }
+    55% { transform: scale(1.10); }
+    100% { transform: scale(1); filter: brightness(1); }
+  }
+  @keyframes btnPunchFlash {
+    0% { transform: scale(0.82); filter: brightness(1.85); box-shadow: 0 0 32px rgba(56,189,248,0.95); }
+    50% { transform: scale(1.16); filter: brightness(1.3); }
+    100% { transform: scale(1); filter: brightness(1); }
+  }
+  @keyframes btnUltBoom {
+    0% { transform: scale(0.82); filter: brightness(2.0); box-shadow: 0 0 40px rgba(255,107,26,0.98); }
+    45% { transform: scale(1.18); filter: brightness(1.4); }
+    100% { transform: scale(1); filter: brightness(1); }
+  }
+  @keyframes btnCancelRecoil {
+    0% { transform: scale(0.92); opacity: 0.78; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes ringDash {
+    0% { opacity: 0.92; transform: scale(0.94); }
+    100% { opacity: 0; transform: scale(1.95); }
+  }
+  @keyframes ringParryA {
+    0% { opacity: 0.98; transform: scale(0.95); }
+    100% { opacity: 0; transform: scale(2.2); }
+  }
+  @keyframes ringParryB {
+    0% { opacity: 0.92; transform: scale(0.88); }
+    100% { opacity: 0; transform: scale(2.05); }
+  }
+  @keyframes ringUltA {
+    0% { opacity: 0.98; transform: scale(0.95); }
+    100% { opacity: 0; transform: scale(2.35); }
+  }
+  @keyframes ringUltB {
+    0% { opacity: 0.95; transform: scale(0.86); }
+    100% { opacity: 0; transform: scale(2.15); }
+  }
+  #btnDash { width: 54px; height: 54px; right: 128px; bottom: 28px; }
+  #btnUlt  { width: 56px; height: 56px; right: 92px;  bottom: 112px; }
+  #appShell.is-landscape #btnDash { width: 56px; height: 56px; right: 170px; bottom: 26px; }
+  #appShell.is-landscape #btnUlt  { width: 58px; height: 58px; right: 138px; bottom: 112px; }
+  .ult-cancel-zone {
+    position: absolute; top: 162px; right: 16px; z-index: 30; pointer-events: none;
+    padding: 8px 14px; border-radius: 999px;
+    background: rgba(69,10,10,0.76); border: 1.5px solid rgba(248,113,113,0.62);
+    color: #fecaca; font-size: 11px; font-weight: 900; letter-spacing: 0.08em;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    opacity: 0; transform: scale(0.9);
+    transition: opacity 0.16s ease, transform 0.16s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  #appShell.is-landscape .ult-cancel-zone { top: 126px; right: 18px; }
+  .ult-cancel-zone.show { opacity: 1; transform: scale(1); }
+  .ult-cancel-zone.hot {
+    background: rgba(220,38,38,0.92); border-color: #fef2f2; color: #ffffff;
+    transform: scale(1.06); box-shadow: 0 0 24px rgba(239,68,68,0.72);
+  }
   .cd-tag { position: absolute; bottom: -5px; padding: 1px 5px; border-radius: 999px; background: #0f172a; border: 1px solid rgba(255,255,255,0.2); font-size: 8.5px; color: #fde047; }
 
   #slashWave {
@@ -980,12 +1061,13 @@
         <div class="boss-sub-bg hidden" id="bossStWrap"><div class="boss-st-fill" id="bossStFill" style="width:0%"></div></div>
       </div>
     </div>
+    <div class="ult-cancel-zone" id="ultCancelZone">拖到此处取消</div>
     <div class="hud-bot">
-      <div class="hud-hint" id="hudHint">拖屏走位 · 点油桶/弱点引爆</div>
+      <div class="hud-hint" id="hudHint">左移右瞄 · 手动瞄准可引爆油桶</div>
       <div class="action-cluster">
         <button class="act-btn" id="btnDash">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          <span>弹反</span><span class="cd-tag hidden" id="dashCdTag">5.0s</span>
+          <span>闪避</span><span class="cd-tag hidden" id="dashCdTag">5.0s</span>
         </button>
         <button class="act-btn" id="btnUlt">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>
@@ -1098,7 +1180,7 @@
     <div style="display:flex;flex-direction:column;gap:12px;margin:auto 0;position:relative;z-index:2;">
       <div class="res-grid tabular stagger" style="--i:1">
         <div class="stat-cell glass"><div class="stat-v" id="resKills">0</div><div class="stat-k">歼敌数</div></div>
-        <div class="stat-cell glass"><div class="stat-v" id="resParries">0</div><div class="stat-k">弹反次数</div></div>
+        <div class="stat-cell glass"><div class="stat-v" id="resParries">0</div><div class="stat-k">极限闪避</div></div>
         <div class="stat-cell glass"><div class="stat-v" id="resArts">0</div><div class="stat-k">神话武装</div></div>
         <div class="stat-cell glass"><div class="stat-v" id="resWp">0</div><div class="stat-k">弱点狙杀</div></div>
         <div class="stat-cell glass"><div class="stat-v" id="resHz">0</div><div class="stat-k">爆物清场</div></div>
@@ -1282,6 +1364,7 @@ class HiddenChapterController {
     this.drones = [];
     this.safeZone = null; // { x, y, r, timer, maxTimer, originX, originY }
     this.lances = [];     // parryable golden spears
+    this.riftSpawnTimer = 11;
     this._storyPlayed = new Set();
     this.stars = Array.from({ length: 90 }, () => ({
       x: Math.random(), y: Math.random(),
@@ -1303,6 +1386,7 @@ class HiddenChapterController {
     this.drones = [];
     this.safeZone = null;
     this.lances = [];
+    this.riftSpawnTimer = 11;
     this._storyPlayed = new Set();
     this.climaxTimer = 0;
     this.climaxPos = null;
@@ -1357,6 +1441,29 @@ class HiddenChapterController {
       this._storyOnce('m1', engine, '锚点同步完了，可这地方的金属在复制你的枪口特征。', 'warn');
     } else if (engine.missionIdx === 2) {
       this._storyOnce('m2', engine, '读数炸了。上面压下来的东西不是尸潮，是清道夫。', 'boss');
+    }
+
+    // Spawn rift resonance crystals (manual-aim interactables synced with main mechanic)
+    this.riftSpawnTimer -= dt;
+    if (this.riftSpawnTimer <= 0) {
+      this.riftSpawnTimer = this.bossPhase >= 2 ? 10 : 14;
+      const riftCount = engine.hazards.filter((h) => h.kind === 'rift').length;
+      if (riftCount < 3) {
+        for (let tries = 0; tries < 10; tries++) {
+          const ang = Math.random() * Math.PI * 2;
+          const d = 220 + Math.random() * 210;
+          const x = Math.max(150, Math.min(engine.worldSize - 150, engine.player.x + Math.cos(ang) * d));
+          const y = Math.max(150, Math.min(engine.worldSize - 150, engine.player.y + Math.sin(ang) * d));
+          if (engine.obstacles.some((o) => x > o.x - 32 && x < o.x + o.w + 32 && y > o.y - 32 && y < o.y + o.h + 32)) continue;
+          if (engine.hazards.some((h) => Math.hypot(h.x - x, h.y - y) < 120)) continue;
+          engine.hazards.push({
+            id: engine._idSeq++, kind: 'rift', x, y,
+            radius: 20, hp: 4, maxHp: 4, hitFlash: 0, pulse: Math.random() * 6
+          });
+          this._storyOnce('rift_core', engine, '裂隙共振晶核析出：手动瞄准击碎可清弹幕并破防。', 'artifact');
+          break;
+        }
+      }
     }
 
     this.pulseTimer -= dt;
@@ -1422,6 +1529,35 @@ class HiddenChapterController {
     if (this.climaxTimer > 0) {
       this.climaxTimer = Math.max(0, this.climaxTimer - dt);
     }
+  }
+
+  onRiftCoreDetonate(h, engine) {
+    const r = 285;
+    engine._addExplosion(h.x, h.y, r, '#e879f9');
+    engine.shockwaves.push({ x: h.x, y: h.y, r: 22, maxR: 310, color: '#f0abfc', life: 0.52, maxLife: 0.52 });
+    engine._spawnSparks(h.x, h.y, '#f0abfc', 28, 340);
+    for (let bi = engine.enemyProjectiles.length - 1; bi >= 0; bi--) {
+      const pr = engine.enemyProjectiles[bi];
+      if (Math.hypot(pr.x - h.x, pr.y - h.y) <= r) {
+        engine._spawnSparks(pr.x, pr.y, '#67e8f9', 3, 150);
+        engine.enemyProjectiles.splice(bi, 1);
+      }
+    }
+    const baseDmg = 240 + engine.level * 36;
+    for (let i = 0; i < engine.enemies.length; i++) {
+      const e = engine.enemies[i];
+      if (Math.hypot(e.x - h.x, e.y - h.y) <= r + e.radius) {
+        engine._damageEnemy(e, baseDmg, { elem: 'omega', isCrit: true, noShield: true });
+        e.stunTimer = Math.max(e.stunTimer, e.isBoss ? 1.4 : 2.6);
+        if (e.isBoss && e.maxStagger) {
+          e.stagger = Math.min(e.maxStagger, (e.stagger || 0) + 160);
+          if (e.stagger >= e.maxStagger) engine._breakBossStagger(e);
+        }
+      }
+    }
+    engine.ultCharge = Math.min(100, engine.ultCharge + 16);
+    engine._sfx('playBarrelBlast');
+    engine._float(h.x, h.y - 24, '裂隙共振破防!', '#f0abfc', 18);
   }
 
   onPlayerParry(engine) {
@@ -1511,7 +1647,7 @@ class HiddenChapterController {
           });
         }
       } else if (desiredPhase === 3) {
-        this._storyOnce('boss_p3', engine, '终末阶段 III：裂隙失控。抓准金矛冲刺弹反，这是最后窗口。', 'boss');
+        this._storyOnce('boss_p3', engine, '终末阶段 III：裂隙失控。抓准金矛极限闪避，这是最后窗口。', 'boss');
       }
     }
 
@@ -1621,7 +1757,7 @@ class HiddenChapterController {
             dmg: Math.round((boss.damage || 88) * 0.56), life: 3.0, reflected: false
           });
         }
-        engine._banner('黄金长矛来袭：冲刺可弹反破甲', 'artifact');
+        engine._banner('黄金长矛来袭：闪避可反弹破甲', 'artifact');
         engine._sfx('playLaserWarn');
       } else if (idx % 3 === 1) {
         for (let k = 0; k < 4; k++) {
@@ -3680,6 +3816,8 @@ class SurvivorEngineV4 {
     this.hiddenCtrl = new HiddenChapterController();
 
     this.moveInput = { x: 0, y: 0 };
+    this.aimInput = { active: false, x: 0, y: 0, angle: 0, lockedHazardId: null };
+    this.ultAim = { active: false, x: 0, y: 0, maxRange: 380, cancel: false };
     this._resetEntities();
   }
 
@@ -3730,6 +3868,8 @@ class SurvivorEngineV4 {
     this.masteryCount = 0;
     this.ultCharge = 40;
     this.ultTargetPos = null;
+    this.aimInput = { active: false, x: 0, y: 0, angle: 0, lockedHazardId: null };
+    this.ultAim = { active: false, x: 0, y: 0, maxRange: 380, cancel: false };
 
     this.enemies = [];
     this.bullets = [];
@@ -3801,6 +3941,48 @@ class SurvivorEngineV4 {
       this.moveInput.x = (dx / len) * m;
       this.moveInput.y = (dy / len) * m;
     }
+  }
+
+  setAimInput(active, dx, dy) {
+    if (!active) {
+      this.aimInput.active = false;
+      this.aimInput.x = 0;
+      this.aimInput.y = 0;
+      this.aimInput.lockedHazardId = null;
+      return;
+    }
+    const len = Math.hypot(dx, dy);
+    if (len < 0.08) {
+      this.aimInput.active = false;
+      this.aimInput.x = 0;
+      this.aimInput.y = 0;
+      this.aimInput.lockedHazardId = null;
+      return;
+    }
+    const nx = dx / len, ny = dy / len;
+    const rawAng = Math.atan2(ny, nx);
+    let bestHz = null;
+    let bestScore = Infinity;
+    const px = this.player.x, py = this.player.y;
+    for (let i = 0; i < this.hazards.length; i++) {
+      const h = this.hazards[i];
+      const d = dist(px, py, h.x, h.y);
+      if (d > 520) continue;
+      let da = Math.atan2(h.y - py, h.x - px) - rawAng;
+      while (da > Math.PI) da -= Math.PI * 2;
+      while (da < -Math.PI) da += Math.PI * 2;
+      if (Math.abs(da) <= 0.21) {
+        const score = d + Math.abs(da) * 420;
+        if (score < bestScore) { bestScore = score; bestHz = h; }
+      }
+    }
+    const finalAng = bestHz ? Math.atan2(bestHz.y - py, bestHz.x - px) : rawAng;
+    this.aimInput.active = true;
+    this.aimInput.x = nx;
+    this.aimInput.y = ny;
+    this.aimInput.angle = finalAng;
+    this.aimInput.lockedHazardId = bestHz ? bestHz.id : null;
+    this.player.facing = finalAng;
   }
 
   addTrauma(amount) {
@@ -4083,7 +4265,7 @@ class SurvivorEngineV4 {
       const y = clamp(this.player.y + Math.sin(ang) * d, 140, this.worldSize - 140);
       if (this.obstacles.some((o) => x > o.x - 28 && x < o.x + o.w + 28 && y > o.y - 28 && y < o.y + o.h + 28)) continue;
       if (this.hazards.some((h) => dist(h.x, h.y, x, y) < 130)) continue;
-      this.hazards.push({ id: this._idSeq++, kind, x, y, radius: 18, pulse: Math.random() * 6 });
+      this.hazards.push({ id: this._idSeq++, kind, x, y, radius: 18, hp: 3, maxHp: 3, hitFlash: 0, pulse: Math.random() * 6 });
       return;
     }
   }
@@ -4244,17 +4426,6 @@ class SurvivorEngineV4 {
       this._triggerWeakpointSnipe(bestWp);
       return { hit: 'weakpoint', target: bestWp.id };
     }
-
-    let bestHz = null, bestHzD = 60;
-    for (let i = 0; i < this.hazards.length; i++) {
-      const h = this.hazards[i];
-      const d = dist(wx, wy, h.x, h.y);
-      if (d < bestHzD) { bestHzD = d; bestHz = h; }
-    }
-    if (bestHz) {
-      this.detonateHazard(bestHz.id);
-      return { hit: 'hazard', kind: bestHz.kind };
-    }
     return { hit: null };
   }
 
@@ -4305,6 +4476,16 @@ class SurvivorEngineV4 {
     this._float(boss.x, boss.y - boss.radius - 20, '💥 破防眩晕 3.2s!', '#fde047', 19);
   }
 
+  _damageHazard(hz, hits = 1) {
+    if (!hz || hz.hp <= 0) return false;
+    hz.hp = Math.max(0, hz.hp - hits);
+    hz.hitFlash = 1;
+    const sparkColor = hz.kind === 'rift' ? '#f0abfc' : (hz.kind === 'cryo' ? '#7dd3fc' : (hz.kind === 'volt' ? '#fde047' : '#ff8a3d'));
+    this._spawnSparks(hz.x, hz.y, sparkColor, 6, 175);
+    if (hz.hp <= 0) return this.detonateHazard(hz.id);
+    return false;
+  }
+
   detonateHazard(hazardId) {
     const idx = this.hazards.findIndex((h) => h.id === hazardId);
     if (idx < 0) return false;
@@ -4312,7 +4493,7 @@ class SurvivorEngineV4 {
     this.hazards.splice(idx, 1);
     this.hazardBlasts += 1;
 
-    const tracerColor = h.kind === 'cryo' ? '#38bdf8' : (h.kind === 'volt' ? '#facc15' : '#ff6b1a');
+    const tracerColor = h.kind === 'rift' ? '#e879f9' : (h.kind === 'cryo' ? '#38bdf8' : (h.kind === 'volt' ? '#facc15' : '#ff6b1a'));
     this.tracers.push({ x1: this.player.x, y1: this.player.y, x2: h.x, y2: h.y, color: tracerColor, width: 4, life: 0.22, maxLife: 0.22 });
     const baseDmg = 165 + this.level * 30;
 
@@ -4350,6 +4531,14 @@ class SurvivorEngineV4 {
       }
       this._sfx('playCryo');
       this._float(h.x, h.y - 20, '❄️ 极寒冻结!', '#7dd3fc', 18);
+    } else if (h.kind === 'rift') {
+      if (this.hiddenCtrl && this.hiddenCtrl.onRiftCoreDetonate) {
+        this.hiddenCtrl.onRiftCoreDetonate(h, this);
+      } else {
+        this._addExplosion(h.x, h.y, 240, '#e879f9');
+        this._spawnSparks(h.x, h.y, '#f0abfc', 24, 300);
+        this._sfx('playBarrelBlast');
+      }
     } else {
       const r = 225;
       this._addExplosion(h.x, h.y, r, '#facc15');
@@ -4456,7 +4645,7 @@ class SurvivorEngineV4 {
         }
       }
       this._sfx('playParry');
-      this._float(p.x, p.y - 36, '⚡ 完美脉冲弹反!', '#38bdf8', 18);
+      this._float(p.x, p.y - 36, '极限闪避!', '#38bdf8', 18);
     } else {
       p.dashCd = p.dashMaxCd;
       this._sfx('playDash');
@@ -4464,14 +4653,68 @@ class SurvivorEngineV4 {
     return isParry ? 'parry' : 'dash';
   }
 
+  beginUltAim() {
+    if (this.ultCharge < 100) return false;
+    if (this.state !== 'playing' && this.state !== 'ult_aim') return false;
+    const maxRange = 380;
+    const tx = this.player.x + Math.cos(this.player.facing) * 140;
+    const ty = this.player.y + Math.sin(this.player.facing) * 140;
+    this.state = 'ult_aim';
+    this.timeScale = 0.25;
+    this.ultAim = { active: true, x: tx, y: ty, maxRange, cancel: false };
+    this.ultTargetPos = { x: tx, y: ty };
+    return true;
+  }
+
+  updateUltAim(nx, ny, isCancel = false) {
+    if (!this.ultAim || !this.ultAim.active) return;
+    const maxR = this.ultAim.maxRange || 380;
+    const len = Math.hypot(nx, ny);
+    const clampedLen = Math.min(1, len);
+    const ux = len > 1e-4 ? (nx / len) * clampedLen : 0;
+    const uy = len > 1e-4 ? (ny / len) * clampedLen : 0;
+    const tx = clamp(this.player.x + ux * maxR, 40, this.worldSize - 40);
+    const ty = clamp(this.player.y + uy * maxR, 40, this.worldSize - 40);
+    this.ultAim.x = tx;
+    this.ultAim.y = ty;
+    this.ultAim.cancel = !!isCancel;
+    this.ultTargetPos = { x: tx, y: ty };
+  }
+
+  cancelUltAim() {
+    if (this.ultAim) {
+      this.ultAim.active = false;
+      this.ultAim.cancel = false;
+    }
+    this.ultTargetPos = null;
+    if (this.state === 'ult_aim') this.state = 'playing';
+    this.timeScale = 1;
+    this._emitHud();
+  }
+
+  commitUltAim(wasTap = false) {
+    if ((!this.ultAim || !this.ultAim.active) && this.state !== 'ult_aim') return false;
+    if (this.ultAim && this.ultAim.cancel) {
+      this.cancelUltAim();
+      return false;
+    }
+    if (wasTap) {
+      this.ultAim.active = false;
+      this.ultAim.cancel = false;
+      return this.castUltimateAuto();
+    }
+    const tx = this.ultAim ? this.ultAim.x : this.player.x;
+    const ty = this.ultAim ? this.ultAim.y : this.player.y;
+    this.ultAim.active = false;
+    this.ultAim.cancel = false;
+    return this.castUltimateAt(tx, ty);
+  }
+
   enterUltTargeting() {
     if (this.ultCharge < 100) return false;
     if (this.state === 'ult_aim') { this.castUltimateAuto(); return true; }
     if (this.state !== 'playing') return false;
-    this.state = 'ult_aim';
-    this.timeScale = 0.22;
-    this.ultTargetPos = { x: this.player.x + Math.cos(this.player.facing) * 140, y: this.player.y + Math.sin(this.player.facing) * 140 };
-    return true;
+    return this.beginUltAim();
   }
 
   castUltimateAuto() {
@@ -4496,6 +4739,7 @@ class SurvivorEngineV4 {
     this.state = 'playing';
     this.timeScale = 1;
     this.ultTargetPos = null;
+    if (this.ultAim) { this.ultAim.active = false; this.ultAim.cancel = false; }
 
     const r = 270;
     const baseDmg = 340 + this.level * 55;
@@ -4525,7 +4769,7 @@ class SurvivorEngineV4 {
     this._sfx('playUltCall');
     this.addTrauma(0.95);
     this._triggerImpactFrame(0.08, '#ffedd5');
-    this._banner('☄️ 温压轨道轰炸命中！', 'boss');
+    this._banner('温压轨道轰炸命中！', 'boss');
     this._emitHud();
     return true;
   }
@@ -4536,9 +4780,14 @@ class SurvivorEngineV4 {
 
   pauseRun() {
     if (this.state !== 'playing' && this.state !== 'ult_aim') return false;
-    this._prePauseState = this.state;
+    this._prePauseState = 'playing';
     this.state = 'paused';
+    this.timeScale = 1;
     this.moveInput = { x: 0, y: 0 };
+    this.aimInput.active = false;
+    this.aimInput.lockedHazardId = null;
+    if (this.ultAim) { this.ultAim.active = false; this.ultAim.cancel = false; }
+    this.ultTargetPos = null;
     this._emitHud();
     return true;
   }
@@ -4559,6 +4808,10 @@ class SurvivorEngineV4 {
     this._deathBurst2 = false;
     this.timeScale = 0.20;
     this.moveInput = { x: 0, y: 0 };
+    this.aimInput.active = false;
+    this.aimInput.lockedHazardId = null;
+    if (this.ultAim) { this.ultAim.active = false; this.ultAim.cancel = false; }
+    this.ultTargetPos = null;
     this.hitstopTimer = 0.08;
     this._triggerImpactFrame(0.14, '#ef4444');
     this.addTrauma(0.88);
@@ -4907,7 +5160,7 @@ class SurvivorEngineV4 {
       const hasteMul = (this.hiddenCtrl.active && this.hiddenCtrl.pulseMode === 'haste') ? 1.18 : 1;
       p.x += this.moveInput.x * p.speed * hasteMul * dt;
       p.y += this.moveInput.y * p.speed * hasteMul * dt;
-      if (this.enemies.length === 0) p.facing = Math.atan2(this.moveInput.y, this.moveInput.x);
+      if (this.enemies.length === 0 && !this.aimInput.active) p.facing = Math.atan2(this.moveInput.y, this.moveInput.x);
     }
 
     p.x = clamp(p.x, 48, this.worldSize - 48);
@@ -4915,6 +5168,9 @@ class SurvivorEngineV4 {
     for (let i = 0; i < this.obstacles.length; i++) {
       const res = resolveCircleAABB(p.x, p.y, p.radius, this.obstacles[i]);
       if (res.hit) { p.x = res.x; p.y = res.y; }
+    }
+    if (this.aimInput && this.aimInput.active) {
+      this.setAimInput(true, this.aimInput.x, this.aimInput.y);
     }
   }
 
@@ -4948,12 +5204,18 @@ class SurvivorEngineV4 {
       this.weaponTimers[w.uid] -= dt;
       if (this.weaponTimers[w.uid] > 0) continue;
 
+      const isManual = !!(this.aimInput && this.aimInput.active);
+      const lockedHzId = isManual ? this.aimInput.lockedHazardId : null;
+      const lockedHz = lockedHzId != null ? this.hazards.find((h) => h.id === lockedHzId) : null;
       const target = this._nearestTarget(w.range);
-      if (!target) { this.weaponTimers[w.uid] = 0.1; continue; }
+      if (!target && !isManual) { this.weaponTimers[w.uid] = 0.1; continue; }
 
       const cdMul = (doomsday ? 0.72 : 1) * hasteMul;
       this.weaponTimers[w.uid] = Math.max(0.08, w.cd * cdMul);
-      const baseAng = Math.atan2(target.y - this.player.y, target.x - this.player.x);
+      const baseAng = isManual ? this.aimInput.angle : Math.atan2(target.y - this.player.y, target.x - this.player.x);
+      const effTgt = isManual
+        ? (lockedHz || { x: this.player.x + Math.cos(baseAng) * Math.min(w.range || 280, 260), y: this.player.y + Math.sin(baseAng) * Math.min(w.range || 280, 260) })
+        : target;
       this.player.facing = baseAng;
       this.player.recoil = 1;
       this.player.muzzle = 1;
@@ -4978,6 +5240,8 @@ class SurvivorEngineV4 {
             splitOnHit: (metalStorm && w.itemId === 'rifle') || w.prismSplit || w.kind === 'mythic_storm',
             splitCount: w.kind === 'mythic_storm' ? 4 : 2,
             chainOnHit: w.kind === 'mythic_super' ? (w.chains || 5) : 0,
+            manualAim: isManual,
+            lockedHazardId: lockedHzId,
             trail: [],
             radius: w.isMythic ? 8 : (w.kind === 'dryice' ? 9 : 5),
             life: w.range / w.projSpeed + 0.18, hitIds: new Set()
@@ -4988,7 +5252,8 @@ class SurvivorEngineV4 {
           this.bullets.push({
             x: this.player.x, y: this.player.y,
             vx: Math.cos(baseAng) * 520, vy: Math.sin(baseAng) * 520,
-            dmg: Math.round(wDmg * 1.8), pierce: 1, elem: 'fire', homing: true,
+            dmg: Math.round(wDmg * 1.8), pierce: 1, elem: 'fire', homing: !isManual,
+            manualAim: isManual, lockedHazardId: lockedHzId,
             projSprite: 'proj_mythic_gold', sz: 24, mythic: true, trail: [],
             radius: 7, life: 1.1, hitIds: new Set()
           });
@@ -5004,18 +5269,31 @@ class SurvivorEngineV4 {
           const a = baseAng + k * 0.12;
           this._spawnSparks(this.player.x + Math.cos(a) * randRange(40, range * 0.85), this.player.y + Math.sin(a) * randRange(40, range * 0.85), '#ff6b1a', 2, 110);
         }
-        for (let ei = 0; ei < this.enemies.length; ei++) {
-          const e = this.enemies[ei];
-          const d = dist(this.player.x, this.player.y, e.x, e.y);
-          if (d <= range + e.radius) {
-            const ea = Math.atan2(e.y - this.player.y, e.x - this.player.x);
-            let da = ea - baseAng;
-            while (da > Math.PI) da -= Math.PI * 2;
-            while (da < -Math.PI) da += Math.PI * 2;
-            if (Math.abs(da) <= 0.48) {
-              this._damageEnemy(e, wDmg, { elem: 'fire', critBonus: w.critBonus });
-              e.burnTimer = Math.max(e.burnTimer, 2.2);
-              e.burnDps = Math.max(e.burnDps, 12 + this.level * 2);
+        if (!isManual) {
+          for (let ei = 0; ei < this.enemies.length; ei++) {
+            const e = this.enemies[ei];
+            const d = dist(this.player.x, this.player.y, e.x, e.y);
+            if (d <= range + e.radius) {
+              const ea = Math.atan2(e.y - this.player.y, e.x - this.player.x);
+              let da = ea - baseAng;
+              while (da > Math.PI) da -= Math.PI * 2;
+              while (da < -Math.PI) da += Math.PI * 2;
+              if (Math.abs(da) <= 0.48) {
+                this._damageEnemy(e, wDmg, { elem: 'fire', critBonus: w.critBonus });
+                e.burnTimer = Math.max(e.burnTimer, 2.2);
+                e.burnDps = Math.max(e.burnDps, 12 + this.level * 2);
+              }
+            }
+          }
+        }
+        if (isManual) {
+          for (let hi = this.hazards.length - 1; hi >= 0; hi--) {
+            const h = this.hazards[hi];
+            if (dist(this.player.x, this.player.y, h.x, h.y) <= range + h.radius) {
+              let da = Math.atan2(h.y - this.player.y, h.x - this.player.x) - baseAng;
+              while (da > Math.PI) da -= Math.PI * 2;
+              while (da < -Math.PI) da += Math.PI * 2;
+              if (Math.abs(da) <= 0.48) this._damageHazard(h, 1);
             }
           }
         }
@@ -5029,6 +5307,7 @@ class SurvivorEngineV4 {
             x: this.player.x + Math.cos(baseAng) * 20, y: this.player.y + Math.sin(baseAng) * 20,
             vx: Math.cos(baseAng) * 560, vy: Math.sin(baseAng) * 560,
             dmg: Math.round(wDmg * 0.9), pierce: 8, elem: 'omega',
+            manualAim: isManual, lockedHazardId: lockedHzId,
             projSprite: 'proj_plasma_wave', sz: 54, mythic: true, trail: [],
             radius: 24, life: 0.52, hitIds: new Set()
           });
@@ -5040,15 +5319,23 @@ class SurvivorEngineV4 {
           }
         }
         let hitAny = 0;
-        for (let ei = 0; ei < this.enemies.length; ei++) {
-          const e = this.enemies[ei];
-          if (dist(this.player.x, this.player.y, e.x, e.y) <= r + e.radius) {
-            this._damageEnemy(e, wDmg, { elem: isMyth ? 'omega' : 'elec', noShield: true, critBonus: w.critBonus });
-            hitAny++;
+        if (!isManual) {
+          for (let ei = 0; ei < this.enemies.length; ei++) {
+            const e = this.enemies[ei];
+            if (dist(this.player.x, this.player.y, e.x, e.y) <= r + e.radius) {
+              this._damageEnemy(e, wDmg, { elem: isMyth ? 'omega' : 'elec', noShield: true, critBonus: w.critBonus });
+              hitAny++;
+            }
+          }
+          if (isMyth && hitAny > 0 && this.player.hp < this.player.maxHp) {
+            this.player.hp = Math.min(this.player.maxHp, this.player.hp + Math.min(12, hitAny * 2));
           }
         }
-        if (isMyth && hitAny > 0 && this.player.hp < this.player.maxHp) {
-          this.player.hp = Math.min(this.player.maxHp, this.player.hp + Math.min(12, hitAny * 2));
+        if (isManual) {
+          for (let hi = this.hazards.length - 1; hi >= 0; hi--) {
+            const h = this.hazards[hi];
+            if (dist(this.player.x, this.player.y, h.x, h.y) <= r + h.radius) this._damageHazard(h, isMyth ? 2 : 1);
+          }
         }
         this._sfx('playParry');
       } else if (w.kind === 'drone_bay' || w.kind === 'mythic_swarm') {
@@ -5062,9 +5349,10 @@ class SurvivorEngineV4 {
         curForW.forEach((dr, idx) => { dr.idx = idx; dr.total = want; dr.dmg = wDmg; });
       } else if (w.kind === 'mortar_tube') {
         const aoe = w.aoe || 92;
-        this.mortarZones.push({ x: target.x, y: target.y, r: aoe, timer: 0.55, maxTimer: 0.55, dmg: wDmg, friendly: true });
+        this.mortarZones.push({ x: effTgt.x, y: effTgt.y, r: aoe, timer: 0.55, maxTimer: 0.55, dmg: wDmg, friendly: true, manualAim: isManual });
         this._sfx('playExplosion', false);
       } else if (w.kind === 'blackhole') {
+        if (isManual) { this.weaponTimers[w.uid] = 0.1; continue; }
         this.blackHoles.push({
           x: this.player.x + Math.cos(baseAng) * 20, y: this.player.y + Math.sin(baseAng) * 20,
           vx: Math.cos(baseAng) * w.projSpeed, vy: Math.sin(baseAng) * w.projSpeed,
@@ -5080,10 +5368,18 @@ class SurvivorEngineV4 {
             this.enemyProjectiles.splice(bi, 1);
           }
         }
-        for (let ei = 0; ei < this.enemies.length; ei++) {
-          const e = this.enemies[ei];
-          if (dist(this.player.x, this.player.y, e.x, e.y) <= r + e.radius) {
-            this._damageEnemy(e, wDmg, { elem: 'omega', noShield: true, critBonus: w.critBonus });
+        if (!isManual) {
+          for (let ei = 0; ei < this.enemies.length; ei++) {
+            const e = this.enemies[ei];
+            if (dist(this.player.x, this.player.y, e.x, e.y) <= r + e.radius) {
+              this._damageEnemy(e, wDmg, { elem: 'omega', noShield: true, critBonus: w.critBonus });
+            }
+          }
+        }
+        if (isManual) {
+          for (let hi = this.hazards.length - 1; hi >= 0; hi--) {
+            const h = this.hazards[hi];
+            if (dist(this.player.x, this.player.y, h.x, h.y) <= r + h.radius) this._damageHazard(h, 1);
           }
         }
         this._sfx('playParry');
@@ -5092,31 +5388,64 @@ class SurvivorEngineV4 {
         const endX = this.player.x + Math.cos(baseAng) * w.range;
         const endY = this.player.y + Math.sin(baseAng) * w.range;
         this.lasers.push({ x1: this.player.x, y1: this.player.y, x2: endX, y2: endY, color: isMyth ? '#c084fc' : '#38bdf8', width: isMyth ? 18 : 11, life: 0.28, maxLife: 0.28 });
-        let hits = 0;
-        for (let eIdx = 0; eIdx < this.enemies.length; eIdx++) {
-          const e = this.enemies[eIdx];
-          if (this._pointToSegDist(e.x, e.y, this.player.x, this.player.y, endX, endY) <= e.radius + (isMyth ? 22 : 15)) {
-            this._damageEnemy(e, wDmg, { elem: 'elec', noShield: true, critBonus: w.critBonus });
-            if (++hits >= w.pierce) break;
+        if (!isManual) {
+          let hits = 0;
+          for (let eIdx = 0; eIdx < this.enemies.length; eIdx++) {
+            const e = this.enemies[eIdx];
+            if (this._pointToSegDist(e.x, e.y, this.player.x, this.player.y, endX, endY) <= e.radius + (isMyth ? 22 : 15)) {
+              this._damageEnemy(e, wDmg, { elem: 'elec', noShield: true, critBonus: w.critBonus });
+              if (++hits >= w.pierce) break;
+            }
+          }
+          if (isMyth) {
+            this.orbitalShotCount += 1;
+            if (this.orbitalShotCount % 2 === 0 && effTgt) {
+              this.orbitalBeams.push({ x: effTgt.x, y: effTgt.y, radius: 118, color: '#e879f9', life: 0.52, maxLife: 0.52 });
+              for (let ei = 0; ei < this.enemies.length; ei++) {
+                const e = this.enemies[ei];
+                if (dist(effTgt.x, effTgt.y, e.x, e.y) <= 125 + e.radius) {
+                  this._damageEnemy(e, Math.round(wDmg * 1.1), { elem: 'omega', isCrit: true, noShield: true });
+                }
+              }
+            }
           }
         }
-        if (isMyth) {
-          this.orbitalShotCount += 1;
-          if (this.orbitalShotCount % 2 === 0 && target) {
-            this.orbitalBeams.push({ x: target.x, y: target.y, radius: 118, color: '#e879f9', life: 0.52, maxLife: 0.52 });
-            for (let ei = 0; ei < this.enemies.length; ei++) {
-              const e = this.enemies[ei];
-              if (dist(target.x, target.y, e.x, e.y) <= 125 + e.radius) {
-                this._damageEnemy(e, Math.round(wDmg * 1.1), { elem: 'omega', isCrit: true, noShield: true });
-              }
+        if (isManual) {
+          for (let hi = this.hazards.length - 1; hi >= 0; hi--) {
+            const h = this.hazards[hi];
+            if (this._pointToSegDist(h.x, h.y, this.player.x, this.player.y, endX, endY) <= h.radius + (isMyth ? 24 : 18)) {
+              this._damageHazard(h, isMyth ? 3 : 2);
             }
           }
         }
         this._sfx('playElectric');
         this.addTrauma(isMyth ? 0.42 : 0.28);
       } else if (w.kind === 'lightning') {
+        if (isManual) {
+          let hzHit = lockedHz;
+          if (!hzHit) {
+            let bestD = w.range || 380;
+            for (let hi = 0; hi < this.hazards.length; hi++) {
+              const h = this.hazards[hi];
+              const d = dist(this.player.x, this.player.y, h.x, h.y);
+              if (d > bestD) continue;
+              let da = Math.atan2(h.y - this.player.y, h.x - this.player.x) - baseAng;
+              while (da > Math.PI) da -= Math.PI * 2;
+              while (da < -Math.PI) da += Math.PI * 2;
+              if (Math.abs(da) <= 0.35) { bestD = d; hzHit = h; }
+            }
+          }
+          if (hzHit) {
+            this.bolts.push({ x1: this.player.x, y1: this.player.y, x2: hzHit.x, y2: hzHit.y, color: '#facc15', life: 0.24, maxLife: 0.24 });
+            this._damageHazard(hzHit, 1);
+          } else {
+            this.bolts.push({ x1: this.player.x, y1: this.player.y, x2: this.player.x + Math.cos(baseAng) * Math.min(w.range || 280, 260), y2: this.player.y + Math.sin(baseAng) * Math.min(w.range || 280, 260), color: '#facc15', life: 0.16, maxLife: 0.16 });
+          }
+          this._sfx('playElectric');
+          continue;
+        }
         const superCond = this.hasArtifact('art_superconductor');
-        let chains = (w.chains || 3) * (superCond && target.freezeTimer > 0 ? 2 : 1);
+        let chains = (w.chains || 3) * (superCond && target && target.freezeTimer > 0 ? 2 : 1);
         let cur = target;
         let prevX = this.player.x, prevY = this.player.y;
         const visited = new Set();
@@ -5144,35 +5473,46 @@ class SurvivorEngineV4 {
         this._sfx('playElectric');
       } else if (w.kind === 'thermobaric') {
         const aoe = w.aoe || 96;
-        this._addExplosion(target.x, target.y, aoe, '#ff6b1a');
-        this._addDecal(target.x, target.y, 44, 'scorch');
-        this._spawnSparks(target.x, target.y, '#ff8a3d', 14, 240);
-        this.tracers.push({ x1: this.player.x, y1: this.player.y, x2: target.x, y2: target.y, color: '#ff8a3d', width: 4.5, life: 0.16, maxLife: 0.16 });
-        if (target.kind === 'tower') target.hp -= wDmg;
-        for (let k = 0; k < this.enemies.length; k++) {
-          const e = this.enemies[k];
-          if (dist(target.x, target.y, e.x, e.y) <= aoe + e.radius) {
-            this._damageEnemy(e, wDmg, { elem: 'fire', critBonus: w.critBonus });
-            e.burnTimer = Math.max(e.burnTimer, 2.5);
-            e.burnDps = Math.max(e.burnDps, 15 + this.level * 3);
+        this._addExplosion(effTgt.x, effTgt.y, aoe, '#ff6b1a');
+        this._addDecal(effTgt.x, effTgt.y, 44, 'scorch');
+        this._spawnSparks(effTgt.x, effTgt.y, '#ff8a3d', 14, 240);
+        this.tracers.push({ x1: this.player.x, y1: this.player.y, x2: effTgt.x, y2: effTgt.y, color: '#ff8a3d', width: 4.5, life: 0.16, maxLife: 0.16 });
+        if (!isManual) {
+          if (effTgt.kind === 'tower') effTgt.hp -= wDmg;
+          for (let k = 0; k < this.enemies.length; k++) {
+            const e = this.enemies[k];
+            if (dist(effTgt.x, effTgt.y, e.x, e.y) <= aoe + e.radius) {
+              this._damageEnemy(e, wDmg, { elem: 'fire', critBonus: w.critBonus });
+              e.burnTimer = Math.max(e.burnTimer, 2.5);
+              e.burnDps = Math.max(e.burnDps, 15 + this.level * 3);
+            }
+          }
+        }
+        if (isManual) {
+          for (let hi = this.hazards.length - 1; hi >= 0; hi--) {
+            const h = this.hazards[hi];
+            if (dist(effTgt.x, effTgt.y, h.x, h.y) <= aoe + h.radius) this._damageHazard(h, 2);
           }
         }
         this._sfx('playExplosion', false);
         this.addTrauma(0.24);
       } else if (w.kind === 'molotov') {
-        this.fireZones.push({ x: target.x, y: target.y, radius: w.aoe || 72, dps: wDmg, life: w.duration || 4.2, tick: 0 });
-        this._addExplosion(target.x, target.y, 50, '#ef4444');
+        if (isManual) { this.weaponTimers[w.uid] = 0.1; continue; }
+        this.fireZones.push({ x: effTgt.x, y: effTgt.y, radius: w.aoe || 72, dps: wDmg, life: w.duration || 4.2, tick: 0 });
+        this._addExplosion(effTgt.x, effTgt.y, 50, '#ef4444');
         this._sfx('playExplosion', false);
       } else if (w.kind === 'cyclone' || w.kind === 'mythic_tornado') {
+        if (isManual) { this.weaponTimers[w.uid] = 0.1; continue; }
         const isMyth = w.kind === 'mythic_tornado';
         const hellTornado = isMyth || this.hasArtifact('art_hell_tornado');
         this.cyclones.push({
-          x: target.x, y: target.y, vx: Math.cos(baseAng) * (isMyth ? 46 : 38), vy: Math.sin(baseAng) * (isMyth ? 46 : 38),
+          x: effTgt.x, y: effTgt.y, vx: Math.cos(baseAng) * (isMyth ? 46 : 38), vy: Math.sin(baseAng) * (isMyth ? 46 : 38),
           radius: (w.aoe || 82) * (isMyth ? 1.15 : (hellTornado ? 1.3 : 1)),
           dmg: Math.round(wDmg * (isMyth ? 1.0 : (hellTornado ? 2.2 : 1))),
           fire: hellTornado, mythic: isMyth, trailTimer: 0, life: w.duration || 3.8, rot: 0, tick: 0
         });
       } else if (w.kind === 'tank' || w.kind === 'mythic_tank') {
+        if (isManual) { this.weaponTimers[w.uid] = 0.1; continue; }
         const isMyth = w.kind === 'mythic_tank';
         const scorched = isMyth || this.hasArtifact('art_scorched_tank');
         this.tanks.push({
@@ -5312,23 +5652,42 @@ class SurvivorEngineV4 {
         this.bullets.splice(i, 1); continue;
       }
 
-      // 命中任务防御塔
+      // 命中任务防御塔（手动瞄准子弹无视防御塔与敌人，仅作用于可交互物）
       let dead = false;
-      for (let ti = 0; ti < this.missionTargets.length; ti++) {
-        const mt = this.missionTargets[ti];
-        if (mt.kind === 'tower' && mt.hp > 0 && dist(b.x, b.y, mt.x, mt.y) <= b.radius + mt.radius) {
-          mt.hp -= b.dmg;
-          this._spawnSparks(b.x, b.y, '#ff8a3d', 4, 150);
-          if (mt.hp <= 0) {
-            this._addExplosion(mt.x, mt.y, 130, '#ff6b1a');
-            this._addDecal(mt.x, mt.y, 58, 'scorch');
-            this._sfx('playBarrelBlast');
-            this.addTrauma(0.6);
+      if (!b.manualAim) {
+        for (let ti = 0; ti < this.missionTargets.length; ti++) {
+          const mt = this.missionTargets[ti];
+          if (mt.kind === 'tower' && mt.hp > 0 && dist(b.x, b.y, mt.x, mt.y) <= b.radius + mt.radius) {
+            mt.hp -= b.dmg;
+            this._spawnSparks(b.x, b.y, '#ff8a3d', 4, 150);
+            if (mt.hp <= 0) {
+              this._addExplosion(mt.x, mt.y, 130, '#ff6b1a');
+              this._addDecal(mt.x, mt.y, 58, 'scorch');
+              this._sfx('playBarrelBlast');
+              this.addTrauma(0.6);
+            }
+            dead = true; break;
           }
-          dead = true; break;
         }
+        if (dead) { this.bullets.splice(i, 1); continue; }
       }
-      if (dead) { this.bullets.splice(i, 1); continue; }
+
+      // 严格规则：手动瞄准子弹穿透所有敌人且不造成敌人伤害，仅伤害/引爆地图交互道具
+      if (b.manualAim) {
+        for (let hi = this.hazards.length - 1; hi >= 0; hi--) {
+          const hz = this.hazards[hi];
+          if (b.hitIds.has('hz_' + hz.id)) continue;
+          const hitRad = b.radius + hz.radius + (b.lockedHazardId === hz.id ? 8 : 2);
+          if (dist(b.x, b.y, hz.x, hz.y) <= hitRad) {
+            b.hitIds.add('hz_' + hz.id);
+            this._damageHazard(hz, b.mythic ? 2 : 1);
+            dead = true;
+            break;
+          }
+        }
+        if (dead) { this.bullets.splice(i, 1); }
+        continue;
+      }
 
       for (let j = 0; j < this.enemies.length; j++) {
         const e = this.enemies[j];
@@ -5336,7 +5695,13 @@ class SurvivorEngineV4 {
         if (dist(b.x, b.y, e.x, e.y) <= b.radius + e.radius) {
           b.hitIds.add(e.id);
           const impactFrom = { x: b.x - b.vx * 0.05, y: b.y - b.vy * 0.05 };
-          this._damageEnemy(e, b.dmg, { elem: b.elem, critBonus: b.critBonus, fromPos: impactFrom, pierce: b.pierce, isMythic: !!b.mythic });
+          this._damageEnemy(e, b.dmg, {
+            elem: b.elem,
+            critBonus: b.critBonus || 0,
+            fromPos: impactFrom,
+            pierce: b.pierce,
+            isMythic: !!b.mythic
+          });
           if (b.elem === 'ice') {
             e.slowTimer = Math.max(e.slowTimer, 2.2);
             if (!e.isBoss && Math.random() < 0.28) e.freezeTimer = Math.max(e.freezeTimer, 1.3);
@@ -5441,10 +5806,18 @@ class SurvivorEngineV4 {
         if (mz.friendly) {
           this._addExplosion(mz.x, mz.y, mz.r, '#ff6b1a');
           this._addDecal(mz.x, mz.y, mz.r * 0.58, 'scorch');
-          for (let ei = 0; ei < this.enemies.length; ei++) {
-            const ee = this.enemies[ei];
-            if (dist(mz.x, mz.y, ee.x, ee.y) <= mz.r + ee.radius) {
-              this._damageEnemy(ee, mz.dmg, { elem: 'fire', noShield: true });
+          if (!mz.manualAim) {
+            for (let ei = 0; ei < this.enemies.length; ei++) {
+              const ee = this.enemies[ei];
+              if (dist(mz.x, mz.y, ee.x, ee.y) <= mz.r + ee.radius) {
+                this._damageEnemy(ee, mz.dmg, { elem: 'fire', noShield: true });
+              }
+            }
+          }
+          if (mz.manualAim) {
+            for (let hi = this.hazards.length - 1; hi >= 0; hi--) {
+              const h = this.hazards[hi];
+              if (dist(mz.x, mz.y, h.x, h.y) <= mz.r + h.radius) this._damageHazard(h, 2);
             }
           }
           this.addTrauma(0.28);
@@ -6063,7 +6436,10 @@ class SurvivorEngineV4 {
       ft.y += ft.vy * dt; ft.life -= dt;
       if (ft.life <= 0) this.floatTexts.splice(i, 1);
     }
-    for (let i = 0; i < this.hazards.length; i++) this.hazards[i].pulse += dt * 3;
+    for (let i = 0; i < this.hazards.length; i++) {
+      this.hazards[i].pulse += dt * 3;
+      if (this.hazards[i].hitFlash > 0) this.hazards[i].hitFlash = Math.max(0, this.hazards[i].hitFlash - dt * 6);
+    }
   }
 
   _finishRun(victory, opts = {}) {
@@ -6324,7 +6700,7 @@ class RendererV4 {
     ctx.restore();
   }
 
-  render(ctx, engine, joystickState = null) {
+  render(ctx, engine, joystickState = null, aimJoyState = null) {
     const w = engine.viewW;
     const h = engine.viewH;
     const ox = w * 0.5 - engine.camX;
@@ -6362,6 +6738,7 @@ class RendererV4 {
     this._drawAfterimages(ctx, engine);
     this._drawShellCasings(ctx, engine);
     this._drawEnemies(ctx, engine);
+    this._drawAimLaser(ctx, engine);
     this._drawPlayer(ctx, engine);
     this._drawDrones(ctx, engine);
     this._drawSlashes(ctx, engine);
@@ -6378,7 +6755,9 @@ class RendererV4 {
     this._drawParticles(ctx, engine);
     this._drawFloatTexts(ctx, engine);
 
-    if (engine.state === 'ult_aim' && engine.ultTargetPos) this._drawUltCrosshair(ctx, engine.ultTargetPos, engine.elapsed);
+    if ((engine.ultAim && engine.ultAim.active) || (engine.state === 'ult_aim' && engine.ultTargetPos)) {
+      this._drawUltCrosshair(ctx, engine, engine.elapsed);
+    }
     ctx.restore();
 
     // 屏幕空间特效
@@ -6432,6 +6811,7 @@ class RendererV4 {
       this._drawPoiArrows(ctx, engine, w, h);
       this._drawMinimap(ctx, engine, w, h);
       if (joystickState && (joystickState.active || joystickState.fixed)) this._drawJoystick(ctx, joystickState);
+      if (aimJoyState && (aimJoyState.active || aimJoyState.fixed)) this._drawAimStick(ctx, aimJoyState, engine);
     }
     ctx.restore();
   }
@@ -6731,31 +7111,113 @@ class RendererV4 {
   }
 
   _drawHazards(ctx, engine) {
+    const lockedId = (engine.aimInput && engine.aimInput.active) ? engine.aimInput.lockedHazardId : null;
     for (let i = 0; i < engine.hazards.length; i++) {
       const hz = engine.hazards[i];
       if (!this._inView(hz.x, hz.y, 48, engine)) continue;
-      const color = hz.kind === 'cryo' ? '#38bdf8' : (hz.kind === 'volt' ? '#facc15' : '#ff5722');
+      const color = hz.kind === 'rift' ? '#e879f9' : (hz.kind === 'cryo' ? '#38bdf8' : (hz.kind === 'volt' ? '#facc15' : '#ff5722'));
       const propKey = hz.kind === 'cryo' ? 'prop_tank_cryo' : (hz.kind === 'volt' ? 'prop_box_volt' : 'prop_barrel_fire');
+      const isLocked = lockedId != null && lockedId === hz.id;
+      const hitF = hz.hitFlash || 0;
+      const hp = hz.hp != null ? hz.hp : 3;
+      const maxHp = hz.maxHp != null ? hz.maxHp : 3;
+      const showHp = isLocked || hp < maxHp;
+
       ctx.save();
       ctx.translate(hz.x, hz.y);
-      ctx.strokeStyle = color; ctx.globalAlpha = 0.58; ctx.lineWidth = 2;
+      ctx.strokeStyle = isLocked ? '#fbbf24' : color;
+      ctx.globalAlpha = isLocked ? 0.92 : 0.50;
+      ctx.lineWidth = isLocked ? 2.4 : 1.7;
       ctx.setLineDash([6, 4]);
-      ctx.beginPath(); ctx.arc(0, 0, 24 + Math.sin(hz.pulse) * 4, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, (isLocked ? 26 : 23) + Math.sin(hz.pulse) * 3, 0, Math.PI * 2); ctx.stroke();
       ctx.setLineDash([]); ctx.globalAlpha = 1;
+
       // Soft radial base glow
-      const hg = ctx.createRadialGradient(0, 2, 2, 0, 2, 26);
-      hg.addColorStop(0, `${color}44`); hg.addColorStop(1, 'rgba(0,0,0,0)');
+      const hg = ctx.createRadialGradient(0, 2, 2, 0, 2, isLocked ? 32 : 26);
+      hg.addColorStop(0, isLocked ? 'rgba(251,191,36,0.48)' : `${color}40`);
+      hg.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = hg;
-      ctx.beginPath(); ctx.arc(0, 2, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 2, isLocked ? 32 : 26, 0, Math.PI * 2); ctx.fill();
+
       // Contact shadow
       ctx.fillStyle = 'rgba(0,0,0,0.48)';
       ctx.beginPath(); ctx.ellipse(0, 12, 16, 7, 0, 0, Math.PI * 2); ctx.fill();
-      // 3D Blender hazard prop
-      if (!this._drawPropSprite(ctx, propKey, 0, -4, 46, 1)) {
+
+      // 3D Blender hazard prop with hit-flash bump
+      ctx.save();
+      if (hitF > 0) {
+        const sc = 1 + hitF * 0.14;
+        ctx.scale(sc, sc);
+      }
+      if (hz.kind === 'rift') {
+        const rot = (engine.elapsed || 0) * 1.45 + hz.id;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(240,171,252,0.58)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(0, -3, 21, rot, rot + Math.PI * 1.45); ctx.stroke();
+        ctx.rotate(Math.sin(rot * 0.7) * 0.14);
+        const cg = ctx.createLinearGradient(-12, -20, 12, 14);
+        cg.addColorStop(0, '#fdf4ff');
+        cg.addColorStop(0.38, '#e879f9');
+        cg.addColorStop(0.75, '#9333ea');
+        cg.addColorStop(1, '#fbbf24');
+        ctx.fillStyle = cg;
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -21); ctx.lineTo(13, -3); ctx.lineTo(0, 15); ctx.lineTo(-13, -3);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.72)';
+        ctx.beginPath();
+        ctx.moveTo(0, -16); ctx.lineTo(5.5, -4); ctx.lineTo(0, -1); ctx.lineTo(-4, -5);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      } else if (!this._drawPropSprite(ctx, propKey, 0, -4, 46, 1)) {
         ctx.fillStyle = color;
         ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
       }
-      this._drawPillLabel(ctx, '点爆', 0, -31, '#fef08a', `${color}cc`, 9);
+      if (hitF > 0) {
+        ctx.strokeStyle = `rgba(255,255,255,${Math.min(0.9, hitF)})`;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(0, -2, 17, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+
+      // Rotating 4-corner amber lock-on reticle when manually targeted
+      if (isLocked) {
+        ctx.save();
+        ctx.rotate((engine.elapsed || 0) * 1.9);
+        const rr = 25;
+        const arm = 7;
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 2.3;
+        ctx.lineCap = 'square';
+        for (let c = 0; c < 4; c++) {
+          ctx.save();
+          ctx.rotate(c * Math.PI * 0.5);
+          ctx.beginPath();
+          ctx.moveTo(rr - arm, -rr);
+          ctx.lineTo(rr, -rr);
+          ctx.lineTo(rr, -rr + arm);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // 3-segment micro durability bar (27x4px) shown on damage or lock-on
+      if (showHp) {
+        const segs = Math.max(1, maxHp);
+        const bw = 27, bh = 4, gap = 1.5;
+        const sw = (bw - gap * (segs - 1)) / segs;
+        const bx = -bw * 0.5, by = -31;
+        ctx.fillStyle = 'rgba(6,10,16,0.86)';
+        ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+        for (let s = 0; s < segs; s++) {
+          ctx.fillStyle = s < hp ? (isLocked ? '#fde047' : color) : 'rgba(255,255,255,0.16)';
+          ctx.fillRect(bx + s * (sw + gap), by, sw, bh);
+        }
+      }
       ctx.restore();
     }
   }
@@ -7044,6 +7506,37 @@ class RendererV4 {
     }
   }
 
+  _drawAimLaser(ctx, engine) {
+    if (engine.state !== 'playing' || !engine.aimInput || !engine.aimInput.active) return;
+    const p = engine.player;
+    const ang = engine.aimInput.angle || 0;
+    const sx = p.x + Math.cos(ang) * 24;
+    const sy = p.y + Math.sin(ang) * 24;
+    let ex = p.x + Math.cos(ang) * 380;
+    let ey = p.y + Math.sin(ang) * 380;
+    let locked = false;
+    if (engine.aimInput.lockedHazardId != null) {
+      const hz = engine.hazards.find((h) => h.id === engine.aimInput.lockedHazardId);
+      if (hz) { ex = hz.x; ey = hz.y; locked = true; }
+    }
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = locked ? 'rgba(251,191,36,0.28)' : 'rgba(56,189,248,0.20)';
+    ctx.lineWidth = locked ? 5 : 3.5;
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+
+    ctx.strokeStyle = locked ? 'rgba(254,240,138,0.82)' : 'rgba(125,211,252,0.60)';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([7, 6]);
+    ctx.lineDashOffset = -((engine.elapsed || 0) * 62);
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = locked ? '#fef08a' : '#7dd3fc';
+    ctx.beginPath(); ctx.arc(ex, ey, locked ? 4.2 : 3.0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
   _drawPlayer(ctx, engine) {
     const p = engine.player;
     const skinId = p.skinId || 'standard';
@@ -7306,7 +7799,9 @@ class RendererV4 {
     for (let i = 0; i < engine.bullets.length; i++) {
       const b = engine.bullets[i];
       if (!this._inView(b.x, b.y, 28, engine)) continue;
-      const col = b.elem === 'ice' ? '#7dd3fc' : (b.elem === 'elec' ? '#fde047' : (b.elem === 'fire' ? '#ff6b1a' : (b.elem === 'omega' ? '#e879f9' : '#fbbf24')));
+      const col = b.manualAim
+        ? '#fde047'
+        : (b.elem === 'ice' ? '#7dd3fc' : (b.elem === 'elec' ? '#fde047' : (b.elem === 'fire' ? '#ff6b1a' : (b.elem === 'omega' ? '#e879f9' : '#fbbf24'))));
       if (b.trail && b.trail.length > 1) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
@@ -7340,6 +7835,12 @@ class RendererV4 {
           ctx.fillStyle = col;
           ctx.beginPath(); ctx.arc(0, 0, b.radius, 0, Math.PI * 2); ctx.fill();
         }
+      }
+      if (b.manualAim) {
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = 'rgba(254,240,138,0.85)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(0, 0, Math.max(7, (b.radius || 5) + 3), 0, Math.PI * 2); ctx.stroke();
       }
       ctx.restore();
     }
@@ -7539,11 +8040,60 @@ class RendererV4 {
     }
   }
 
-  _drawUltCrosshair(ctx, pos, t) {
-    ctx.save(); ctx.translate(pos.x, pos.y);
-    ctx.strokeStyle = '#ff6b1a'; ctx.fillStyle = 'rgba(255,107,26,0.16)';
-    ctx.lineWidth = 3; ctx.setLineDash([12, 8]); ctx.rotate(t * 1.4);
-    ctx.beginPath(); ctx.arc(0, 0, 270, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  _drawUltCrosshair(ctx, engineOrPos, t) {
+    const isEngine = engineOrPos && engineOrPos.player;
+    const ua = isEngine ? engineOrPos.ultAim : null;
+    const pos = isEngine ? ((ua && ua.active) ? ua : engineOrPos.ultTargetPos) : engineOrPos;
+    if (!pos || !Number.isFinite(pos.x) || !Number.isFinite(pos.y)) return;
+    const isCancel = !!(ua && ua.cancel);
+    const maxR = (ua && ua.maxRange) || 380;
+
+    // Outer max-range cast ring centered on operator
+    if (isEngine) {
+      const px = engineOrPos.player.x, py = engineOrPos.player.y;
+      ctx.save();
+      ctx.strokeStyle = isCancel ? 'rgba(248,113,113,0.45)' : 'rgba(251,191,36,0.34)';
+      ctx.fillStyle = isCancel ? 'rgba(127,29,29,0.08)' : 'rgba(251,191,36,0.04)';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([10, 8]);
+      ctx.beginPath(); ctx.arc(px, py, maxR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Connecting aim vector from player to bomb center
+      ctx.strokeStyle = isCancel ? 'rgba(248,113,113,0.55)' : 'rgba(255,159,67,0.55)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(pos.x, pos.y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    // Target AoE blast preview circle (r = 270)
+    ctx.save();
+    ctx.translate(pos.x, pos.y);
+    const ringCol = isCancel ? '#f87171' : '#ff6b1a';
+    ctx.fillStyle = isCancel ? 'rgba(127,29,29,0.20)' : 'rgba(255,107,26,0.16)';
+    ctx.strokeStyle = ringCol;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, 270, 0, Math.PI * 2); ctx.fill();
+    ctx.setLineDash([14, 9]);
+    ctx.save();
+    ctx.rotate(t * (isCancel ? 0.4 : 1.35));
+    ctx.beginPath(); ctx.arc(0, 0, 270, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    ctx.setLineDash([]);
+
+    // Crisp inner target reticle
+    ctx.strokeStyle = isCancel ? 'rgba(254,202,202,0.85)' : 'rgba(254,240,138,0.88)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.stroke();
+    for (let k = 0; k < 4; k++) {
+      const a = k * Math.PI * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 14, Math.sin(a) * 14);
+      ctx.lineTo(Math.cos(a) * 38, Math.sin(a) * 38);
+      ctx.stroke();
+    }
+    ctx.fillStyle = isCancel ? '#ef4444' : '#fde047';
+    ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 
@@ -7712,8 +8262,8 @@ class RendererV4 {
 
     const dx = cx - ox, dy = cy - oy;
     const d = Math.hypot(dx, dy);
-    const baseR = 52;
-    const puckR = 21;
+    const baseR = js.baseR || 52;
+    const puckR = Math.max(16, Math.round(baseR * 0.40));
 
     ctx.save();
     if (js.fixed && !js.active) ctx.globalAlpha = 0.58;
@@ -7769,6 +8319,88 @@ class RendererV4 {
     ctx.strokeStyle = 'rgba(17,24,39,0.45)';
     ctx.lineWidth = 1.1;
     ctx.beginPath(); ctx.arc(cx, cy, puckR * 0.56, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  _drawAimStick(ctx, js, engine = null) {
+    const ox = js.originX != null ? js.originX : js.sx;
+    const oy = js.originY != null ? js.originY : js.sy;
+    const cx = js.curX != null ? js.curX : js.cx;
+    const cy = js.curY != null ? js.curY : js.cy;
+    if (!Number.isFinite(ox) || !Number.isFinite(oy) || !Number.isFinite(cx) || !Number.isFinite(cy)) return;
+
+    const dx = cx - ox, dy = cy - oy;
+    const d = Math.hypot(dx, dy);
+    const baseR = js.baseR || 42;
+    const puckR = Math.max(15, Math.round(baseR * 0.42));
+    const locked = !!(engine && engine.aimInput && engine.aimInput.active && engine.aimInput.lockedHazardId != null);
+
+    ctx.save();
+    ctx.globalAlpha = js.active ? 1.0 : 0.62;
+
+    // Dark-glass base disc
+    const bg = ctx.createRadialGradient(ox, oy, 6, ox, oy, baseR);
+    bg.addColorStop(0, locked ? 'rgba(120,53,15,0.28)' : 'rgba(69,10,10,0.22)');
+    bg.addColorStop(1, 'rgba(8,12,20,0.56)');
+    ctx.fillStyle = bg;
+    ctx.beginPath(); ctx.arc(ox, oy, baseR, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = locked ? 'rgba(251,191,36,0.85)' : (js.active ? 'rgba(251,113,133,0.75)' : 'rgba(255,255,255,0.32)');
+    ctx.lineWidth = js.active ? 2 : 1.5;
+    ctx.stroke();
+
+    // Crosshair cardinal ticks
+    ctx.strokeStyle = locked ? 'rgba(254,240,138,0.68)' : 'rgba(255,255,255,0.34)';
+    ctx.lineWidth = 1.3;
+    for (let k = 0; k < 4; k++) {
+      const a = k * Math.PI * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(ox + Math.cos(a) * (baseR - 8), oy + Math.sin(a) * (baseR - 8));
+      ctx.lineTo(ox + Math.cos(a) * (baseR - 1.5), oy + Math.sin(a) * (baseR - 1.5));
+      ctx.stroke();
+    }
+
+    // Active directional arc + vector line
+    if (d > 5) {
+      const ang = Math.atan2(dy, dx);
+      ctx.strokeStyle = locked ? 'rgba(254,240,138,0.95)' : 'rgba(248,113,113,0.90)';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(ox, oy, baseR, ang - 0.52, ang + 0.52); ctx.stroke();
+
+      ctx.strokeStyle = locked ? 'rgba(251,191,36,0.45)' : 'rgba(248,113,113,0.38)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(cx, cy); ctx.stroke();
+      ctx.lineCap = 'butt';
+    }
+
+    // Shadow + crimson-amber crosshair puck
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    ctx.beginPath(); ctx.arc(cx, cy + 2.5, puckR, 0, Math.PI * 2); ctx.fill();
+
+    const pg = ctx.createRadialGradient(cx - 4, cy - 5, 2, cx, cy, puckR);
+    if (locked) {
+      pg.addColorStop(0, '#fef9c3');
+      pg.addColorStop(0.5, '#f59e0b');
+      pg.addColorStop(1, '#b45309');
+    } else {
+      pg.addColorStop(0, '#fed7aa');
+      pg.addColorStop(0.5, '#ef4444');
+      pg.addColorStop(1, '#991b1b');
+    }
+    ctx.fillStyle = pg;
+    ctx.beginPath(); ctx.arc(cx, cy, puckR, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,251,235,0.84)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Inner crosshair glyph
+    ctx.strokeStyle = 'rgba(17,24,39,0.78)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(cx, cy, puckR * 0.44, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - puckR * 0.65, cy); ctx.lineTo(cx + puckR * 0.65, cy);
+    ctx.moveTo(cx, cy - puckR * 0.65); ctx.lineTo(cx, cy + puckR * 0.65);
+    ctx.stroke();
     ctx.restore();
   }
 }
@@ -7978,7 +8610,9 @@ module.exports = { RendererV4 };
   let inBattleShell = false;
   let isLandscapeBattle = false;
   let shellRotated = false;
-  const joystick = { active: false, fixed: false, id: null, sx: 104, sy: 340, cx: 104, cy: 340, moved: false };
+  const joystick = { active: false, fixed: false, id: null, homeX: 76, homeY: 750, sx: 76, sy: 750, cx: 76, cy: 750, baseR: 44, moved: false };
+  const aimJoy = { active: false, fixed: false, id: null, sx: 326, sy: 762, cx: 326, cy: 762, baseR: 38 };
+  const ultDrag = { active: false, id: null, sx: 0, sy: 0, moved: false };
 
   function clientToLogical(clientX, clientY, el) {
     const r = el.getBoundingClientRect();
@@ -8014,9 +8648,13 @@ module.exports = { RendererV4 };
     shell.classList.toggle('is-landscape', isLandscapeBattle);
     shell.classList.toggle('landscape-rot', shellRotated);
     shell.classList.toggle('landscape-native', isLandscapeBattle && !shellRotated);
-    joystick.fixed = isLandscapeBattle;
+    joystick.fixed = inBattleShell;
     joystick.active = false;
     joystick.id = null;
+    aimJoy.fixed = inBattleShell;
+    aimJoy.active = false;
+    aimJoy.id = null;
+    engine.setAimInput(false, 0, 0);
     resizeCanvas();
   }
 
@@ -8032,14 +8670,33 @@ module.exports = { RendererV4 };
       const cellH = Math.floor((h - 92) / 6);
       const cell = Math.max(34, Math.min(50, cellH));
       document.documentElement.style.setProperty('--cell', cell + 'px');
-      joystick.sx = 104;
-      joystick.sy = h - 88;
-      if (!joystick.active) { joystick.cx = joystick.sx; joystick.cy = joystick.sy; }
+      joystick.homeX = 104;
+      joystick.homeY = h - 88;
+      joystick.baseR = 52;
+      if (!joystick.active) {
+        joystick.sx = joystick.homeX; joystick.sy = joystick.homeY;
+        joystick.cx = joystick.homeX; joystick.cy = joystick.homeY;
+      }
+      aimJoy.sx = w - 96;
+      aimJoy.sy = h - 84;
+      aimJoy.baseR = 46;
+      if (!aimJoy.active) { aimJoy.cx = aimJoy.sx; aimJoy.cy = aimJoy.sy; }
     } else {
       const cellW = Math.floor((w - 44) / 7);
       const cellH = Math.floor((h - 376) / 6);
       const cell = Math.max(36, Math.min(54, Math.min(cellW, cellH)));
       document.documentElement.style.setProperty('--cell', cell + 'px');
+      joystick.homeX = 76;
+      joystick.homeY = h - 86;
+      joystick.baseR = 44;
+      if (!joystick.active) {
+        joystick.sx = joystick.homeX; joystick.sy = joystick.homeY;
+        joystick.cx = joystick.homeX; joystick.cy = joystick.homeY;
+      }
+      aimJoy.sx = w - 64;
+      aimJoy.sy = h - 82;
+      aimJoy.baseR = 38;
+      if (!aimJoy.active) { aimJoy.cx = aimJoy.sx; aimJoy.cy = aimJoy.sy; }
     }
   }
   window.addEventListener('resize', () => applyShellOrientation(inBattleShell));
@@ -8585,7 +9242,31 @@ module.exports = { RendererV4 };
   function syncPauseMuteBtn() {
     $('btnPauseMute').textContent = sound.muted ? '音效：关' : '音效：开';
   }
+  function triggerBtnFx(el, cls, durMs = 520) {
+    if (!el) return;
+    el.classList.remove('cast-dash', 'cast-parry', 'cast-ult', 'cast-cancel');
+    void el.offsetWidth;
+    el.classList.add(cls);
+    clearTimeout(el._fxTimer);
+    el._fxTimer = setTimeout(() => el.classList.remove(cls), durMs);
+  }
+  function resetTouchControls() {
+    joystick.active = false; joystick.id = null;
+    joystick.sx = joystick.homeX; joystick.sy = joystick.homeY;
+    joystick.cx = joystick.homeX; joystick.cy = joystick.homeY;
+    aimJoy.active = false; aimJoy.id = null;
+    aimJoy.cx = aimJoy.sx; aimJoy.cy = aimJoy.sy;
+    ultDrag.active = false; ultDrag.id = null; ultDrag.moved = false;
+    const cz = $('ultCancelZone');
+    if (cz) { cz.classList.remove('show'); cz.classList.remove('hot'); }
+    const ub = $('btnUlt');
+    if (ub) { ub.classList.remove('dragging'); ub.classList.remove('drag-cancel'); }
+    engine.setMoveInput(0, 0);
+    engine.setAimInput(false, 0, 0);
+    if (engine.ultAim && engine.ultAim.active) engine.cancelUltAim();
+  }
   function openPauseUI() {
+    resetTouchControls();
     if (!engine.pauseRun()) return;
     const ev = engine.backpack.lastEval || { weapons: [] };
     const code = engine.chapter ? (engine.chapter.stageCode || engine.chapter.code) : 'CH.01-1';
@@ -8623,13 +9304,66 @@ module.exports = { RendererV4 };
     goView(returnTab || 'home');
   };
 
-  $('btnOpenBag').onclick = () => engine.openPrep('战术背包整备');
-  $('btnDash').onclick = () => engine.triggerDashParry();
-  $('btnUlt').onclick = () => {
-    if (engine.ultCharge < 100) { showBanner('轰炸能量尚未蓄满', 'warn'); return; }
-    if (engine.state === 'ult_aim') engine.castUltimateAuto();
-    else engine.enterUltTargeting();
+  $('btnOpenBag').onclick = () => { resetTouchControls(); engine.openPrep('战术背包整备'); };
+  const btnDashEl = $('btnDash');
+  btnDashEl.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    sound.unlock();
+    const res = engine.triggerDashParry();
+    if (res === 'parry') triggerBtnFx(btnDashEl, 'cast-parry', 600);
+    else if (res === 'dash') triggerBtnFx(btnDashEl, 'cast-dash', 460);
+  });
+  const btnUltEl = $('btnUlt');
+  const ultCancelEl = $('ultCancelZone');
+  const isOverCancel = (clientX, clientY) => {
+    if (!ultCancelEl) return false;
+    const r = ultCancelEl.getBoundingClientRect();
+    return clientX >= r.left - 16 && clientX <= r.right + 16 && clientY >= r.top - 16 && clientY <= r.bottom + 16;
   };
+  btnUltEl.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    sound.unlock();
+    if (engine.ultCharge < 100) { showBanner('轰炸能量尚未蓄满', 'warn'); return; }
+    if (!engine.beginUltAim()) return;
+    const pt = clientToLogical(e.clientX, e.clientY, shell);
+    ultDrag.active = true; ultDrag.id = e.pointerId; ultDrag.sx = pt.x; ultDrag.sy = pt.y; ultDrag.moved = false;
+    try { btnUltEl.setPointerCapture(e.pointerId); } catch (_) {}
+    btnUltEl.classList.add('dragging');
+    btnUltEl.classList.remove('drag-cancel');
+    ultCancelEl.classList.add('show');
+    ultCancelEl.classList.remove('hot');
+  });
+  btnUltEl.addEventListener('pointermove', (e) => {
+    if (!ultDrag.active || e.pointerId !== ultDrag.id) return;
+    e.preventDefault();
+    const pt = clientToLogical(e.clientX, e.clientY, shell);
+    const dx = pt.x - ultDrag.sx, dy = pt.y - ultDrag.sy;
+    if (Math.hypot(dx, dy) > 14) ultDrag.moved = true;
+    const overCancel = isOverCancel(e.clientX, e.clientY);
+    ultCancelEl.classList.toggle('hot', overCancel);
+    btnUltEl.classList.toggle('drag-cancel', overCancel);
+    engine.updateUltAim(dx / 92, dy / 92, overCancel);
+  });
+  const finishUltDrag = (e, cancelledBySys = false) => {
+    if (!ultDrag.active || (e.pointerId !== undefined && e.pointerId !== ultDrag.id)) return;
+    const wasTap = !ultDrag.moved;
+    ultDrag.active = false; ultDrag.id = null; ultDrag.moved = false;
+    btnUltEl.classList.remove('dragging');
+    btnUltEl.classList.remove('drag-cancel');
+    ultCancelEl.classList.remove('show');
+    ultCancelEl.classList.remove('hot');
+    if (cancelledBySys) {
+      engine.cancelUltAim();
+      triggerBtnFx(btnUltEl, 'cast-cancel', 300);
+    } else {
+      const ok = engine.commitUltAim(wasTap);
+      triggerBtnFx(btnUltEl, ok ? 'cast-ult' : 'cast-cancel', ok ? 680 : 300);
+    }
+  };
+  btnUltEl.addEventListener('pointerup', (e) => finishUltDrag(e, false));
+  btnUltEl.addEventListener('pointercancel', (e) => finishUltDrag(e, true));
 
   // ==================== 背包整备（平滑淡入缩放 + 全格对接角标） ====================
   const getCellPx = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cell')) || 46;
@@ -8908,7 +9642,7 @@ module.exports = { RendererV4 };
     startGameRun();
   };
 
-  // ==================== 触控虚拟摇杆（竖屏指尖悬浮 / 横屏左下固定） + 点选引爆 + 键盘 ====================
+  // ==================== 独立多点触控：左移摇杆 + 右瞄准摇杆（优先于自动瞄准）+ 键盘 ====================
   const keys = {};
   const updateJoyFromPoint = (x, y) => {
     const dx = x - joystick.sx, dy = y - joystick.sy, d = Math.hypot(dx, dy);
@@ -8918,10 +9652,27 @@ module.exports = { RendererV4 };
     joystick.cy = d > maxR ? joystick.sy + (dy / d) * maxR : y;
     engine.setMoveInput(d > 6 ? dx / Math.max(d, 22) : 0, d > 6 ? dy / Math.max(d, 22) : 0);
   };
+  const updateAimFromPoint = (x, y) => {
+    const dx = x - aimJoy.sx, dy = y - aimJoy.sy, d = Math.hypot(dx, dy);
+    const maxR = aimJoy.baseR + 6;
+    aimJoy.cx = d > maxR ? aimJoy.sx + (dx / d) * maxR : x;
+    aimJoy.cy = d > maxR ? aimJoy.sy + (dy / d) * maxR : y;
+    engine.setAimInput(true, d > 6 ? dx : 0, d > 6 ? dy : 0);
+  };
   canvas.addEventListener('pointerdown', (e) => {
     if (engine.state !== 'playing' && engine.state !== 'ult_aim') return;
     const pt = clientToLogical(e.clientX, e.clientY, canvas);
-    if (engine.state === 'ult_aim') { engine.castUltimateAt(pt.x, pt.y); return; }
+    if (engine.state === 'ult_aim') {
+      if (!ultDrag.active) engine.castUltimateAt(pt.x, pt.y);
+      return;
+    }
+    const distAim = Math.hypot(pt.x - aimJoy.sx, pt.y - aimJoy.sy);
+    if (!aimJoy.active && distAim <= aimJoy.baseR + 30) {
+      aimJoy.active = true; aimJoy.id = e.pointerId;
+      updateAimFromPoint(pt.x, pt.y);
+      return;
+    }
+    if (joystick.active) return;
     if (isLandscapeBattle) {
       const distAnchor = Math.hypot(pt.x - joystick.sx, pt.y - joystick.sy);
       if (pt.x < engine.viewW * 0.45 || distAnchor <= 135) {
@@ -8932,30 +9683,52 @@ module.exports = { RendererV4 };
       }
       return;
     }
-    joystick.active = true; joystick.fixed = false; joystick.id = e.pointerId;
-    joystick.sx = pt.x; joystick.sy = pt.y; joystick.cx = pt.x; joystick.cy = pt.y; joystick.moved = false;
+    const distHome = Math.hypot(pt.x - joystick.homeX, pt.y - joystick.homeY);
+    joystick.active = true; joystick.fixed = true; joystick.id = e.pointerId; joystick.moved = false;
+    if (distHome <= joystick.baseR + 26) {
+      joystick.sx = joystick.homeX; joystick.sy = joystick.homeY;
+      updateJoyFromPoint(pt.x, pt.y);
+    } else {
+      joystick.sx = pt.x; joystick.sy = pt.y; joystick.cx = pt.x; joystick.cy = pt.y;
+    }
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (!joystick.active || e.pointerId !== joystick.id) return;
     const pt = clientToLogical(e.clientX, e.clientY, canvas);
-    updateJoyFromPoint(pt.x, pt.y);
+    if (aimJoy.active && e.pointerId === aimJoy.id) {
+      updateAimFromPoint(pt.x, pt.y);
+      return;
+    }
+    if (joystick.active && e.pointerId === joystick.id) {
+      updateJoyFromPoint(pt.x, pt.y);
+    }
   });
-  const endJoy = (e) => {
-    if (!joystick.active || (e.pointerId !== undefined && e.pointerId !== joystick.id)) return;
-    if (!isLandscapeBattle && !joystick.moved && engine.state === 'playing') engine.handleWorldTap(joystick.sx, joystick.sy);
-    joystick.active = false; joystick.id = null;
-    if (isLandscapeBattle) { joystick.cx = joystick.sx; joystick.cy = joystick.sy; }
-    engine.setMoveInput(0, 0);
+  const endPointer = (e) => {
+    if (aimJoy.active && (e.pointerId === undefined || e.pointerId === aimJoy.id)) {
+      aimJoy.active = false; aimJoy.id = null;
+      aimJoy.cx = aimJoy.sx; aimJoy.cy = aimJoy.sy;
+      engine.setAimInput(false, 0, 0);
+    }
+    if (joystick.active && (e.pointerId === undefined || e.pointerId === joystick.id)) {
+      if (!isLandscapeBattle && !joystick.moved && engine.state === 'playing') engine.handleWorldTap(joystick.sx, joystick.sy);
+      joystick.active = false; joystick.id = null;
+      joystick.sx = joystick.homeX; joystick.sy = joystick.homeY;
+      joystick.cx = joystick.homeX; joystick.cy = joystick.homeY;
+      engine.setMoveInput(0, 0);
+    }
   };
-  canvas.addEventListener('pointerup', endJoy);
-  canvas.addEventListener('pointercancel', endJoy);
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
 
   window.addEventListener('keydown', (e) => {
     keys[e.code] = true;
     if (engine.state === 'playing' || engine.state === 'ult_aim') {
-      if (e.code === 'Space') engine.triggerDashParry();
-      else if (e.code === 'KeyE') engine.castUltimateAuto();
-      else if (e.code === 'KeyB') engine.openPrep('战术背包整备');
+      if (e.code === 'Space') {
+        const res = engine.triggerDashParry();
+        if (res === 'parry') triggerBtnFx(btnDashEl, 'cast-parry', 600);
+        else if (res === 'dash') triggerBtnFx(btnDashEl, 'cast-dash', 460);
+      } else if (e.code === 'KeyE') {
+        if (engine.castUltimateAuto()) triggerBtnFx(btnUltEl, 'cast-ult', 680);
+      } else if (e.code === 'KeyB') engine.openPrep('战术背包整备');
       else if (e.code === 'Escape' || e.code === 'KeyP') openPauseUI();
     } else if (engine.state === 'paused' && (e.code === 'Escape' || e.code === 'KeyP')) {
       closePauseUI();
@@ -8983,7 +9756,7 @@ module.exports = { RendererV4 };
         else engine.setMoveInput(0, 0);
       }
       if (engine.state === 'playing' || engine.state === 'ult_aim' || engine.state === 'dying') engine.update(dt);
-      renderer.render(ctx, engine, joystick);
+      renderer.render(ctx, engine, joystick, aimJoy);
     }
     requestAnimationFrame(loop);
   }
