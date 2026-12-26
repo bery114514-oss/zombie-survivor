@@ -6135,7 +6135,7 @@ class RendererV4 {
     const oy = h * 0.5 - engine.camY;
 
     ctx.save();
-    ctx.fillStyle = '#090c11';
+    ctx.fillStyle = '#141920';
     ctx.fillRect(0, 0, w, h);
 
     // 非线性 Camera Trauma 震屏（仅战斗或死亡演出生效，避免大厅/结算残留抖动）
@@ -6214,7 +6214,7 @@ class RendererV4 {
 
     const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.32, w * 0.5, h * 0.5, Math.max(w, h) * 0.74);
     vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(1, 'rgba(2,4,8,0.62)');
+    vig.addColorStop(1, 'rgba(4,7,12,0.38)');
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, w, h);
 
@@ -6256,24 +6256,24 @@ class RendererV4 {
       const tw = 460;
       const sx = Math.floor(minX / tw) * tw;
       const sy = Math.floor(minY / tw) * tw;
-      ctx.globalAlpha = 0.22;
+      ctx.globalAlpha = 0.34;
       for (let y = sy; y < maxY; y += tw) {
         for (let x = sx; x < maxX; x += tw) ctx.drawImage(tile, x, y, tw, tw);
       }
       ctx.globalAlpha = 1;
-      // Low-key darkening wash for crisp figure-ground contrast
-      ctx.fillStyle = 'rgba(4,7,12,0.44)';
+      // Balanced mid-dark wash for visible terrain + crisp figure-ground contrast
+      ctx.fillStyle = 'rgba(6,10,16,0.16)';
       ctx.fillRect(minX, minY, maxX - minX, maxY - minY);
       if (ch.tint) {
         ctx.fillStyle = ch.tint;
-        ctx.globalAlpha = 0.45;
+        ctx.globalAlpha = 0.65;
         ctx.fillRect(minX, minY, maxX - minX, maxY - minY);
         ctx.globalAlpha = 1;
       }
     }
 
     const step = 160;
-    ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.055)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let x = Math.floor(minX / step) * step; x <= maxX; x += step) { ctx.moveTo(x, minY); ctx.lineTo(x, maxY); }
@@ -6283,15 +6283,15 @@ class RendererV4 {
     // 十字战术主干道与环城大道
     if (!ch.isHidden) {
       const mid = engine.worldSize * 0.5;
-      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
       ctx.fillRect(mid - 85, 0, 170, engine.worldSize);
       ctx.fillRect(0, mid - 85, engine.worldSize, 170);
-      ctx.strokeStyle = 'rgba(245,158,11,0.13)';
+      ctx.strokeStyle = 'rgba(245,158,11,0.19)';
       ctx.setLineDash([28, 22]); ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.moveTo(mid, 0); ctx.lineTo(mid, engine.worldSize); ctx.moveTo(0, mid); ctx.lineTo(engine.worldSize, mid); ctx.stroke();
       ctx.setLineDash([]);
       // 降落坪地标
-      ctx.strokeStyle = 'rgba(251,191,36,0.22)';
+      ctx.strokeStyle = 'rgba(251,191,36,0.28)';
       ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(mid, mid, 130, 0, Math.PI * 2); ctx.stroke();
     }
@@ -7507,11 +7507,70 @@ class RendererV4 {
   }
 
   _drawJoystick(ctx, js) {
+    const ox = js.originX != null ? js.originX : js.sx;
+    const oy = js.originY != null ? js.originY : js.sy;
+    const cx = js.curX != null ? js.curX : js.cx;
+    const cy = js.curY != null ? js.curY : js.cy;
+    if (!Number.isFinite(ox) || !Number.isFinite(oy) || !Number.isFinite(cx) || !Number.isFinite(cy)) return;
+
+    const dx = cx - ox, dy = cy - oy;
+    const d = Math.hypot(dx, dy);
+    const baseR = 52;
+    const puckR = 21;
+
     ctx.save();
-    ctx.strokeStyle = 'rgba(255,255,255,0.34)'; ctx.fillStyle = 'rgba(15,23,42,0.28)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(js.originX, js.originY, 48, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(251,191,36,0.85)';
-    ctx.beginPath(); ctx.arc(js.curX, js.curY, 20, 0, Math.PI * 2); ctx.fill();
+    // Translucent dark-glass base circle
+    const bg = ctx.createRadialGradient(ox, oy, 8, ox, oy, baseR);
+    bg.addColorStop(0, 'rgba(15,23,36,0.26)');
+    bg.addColorStop(1, 'rgba(8,12,20,0.48)');
+    ctx.fillStyle = bg;
+    ctx.beginPath(); ctx.arc(ox, oy, baseR, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // 4 cardinal micro-ticks
+    ctx.strokeStyle = 'rgba(255,255,255,0.34)';
+    ctx.lineWidth = 1.4;
+    for (let k = 0; k < 4; k++) {
+      const a = k * Math.PI * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(ox + Math.cos(a) * (baseR - 7), oy + Math.sin(a) * (baseR - 7));
+      ctx.lineTo(ox + Math.cos(a) * (baseR - 1.5), oy + Math.sin(a) * (baseR - 1.5));
+      ctx.stroke();
+    }
+
+    // Active directional glow arc + connecting vector line when dragged
+    if (d > 6) {
+      const ang = Math.atan2(dy, dx);
+      ctx.strokeStyle = 'rgba(251,191,36,0.88)';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(ox, oy, baseR, ang - 0.55, ang + 0.55); ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(251,191,36,0.36)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(cx, cy); ctx.stroke();
+      ctx.lineCap = 'butt';
+    }
+
+    // Metallic amber-gold beveled thumb knob
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath(); ctx.arc(cx, cy + 3, puckR, 0, Math.PI * 2); ctx.fill();
+
+    const pg = ctx.createRadialGradient(cx - 5, cy - 6, 2, cx, cy, puckR);
+    pg.addColorStop(0, '#fef3c7');
+    pg.addColorStop(0.45, '#f59e0b');
+    pg.addColorStop(1, '#b45309');
+    ctx.fillStyle = pg;
+    ctx.beginPath(); ctx.arc(cx, cy, puckR, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255,251,235,0.82)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(17,24,39,0.45)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.arc(cx, cy, puckR * 0.56, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
   }
 }
