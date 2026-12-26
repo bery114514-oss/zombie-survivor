@@ -41,6 +41,67 @@
       box-shadow: 0 32px 96px rgba(0,0,0,0.86), inset 0 0 0 1px rgba(255,255,255,0.08);
     }
   }
+  /* ==================== 横屏战斗容器（原生横屏 + 竖锁屏 iPhone 90° 自动旋转） ==================== */
+  #appShell.is-landscape.landscape-native {
+    width: min(956px, calc(100vw - 24px));
+    height: min(440px, calc(100dvh - 18px));
+    border-radius: 40px;
+    border: 3px solid #2b3238;
+  }
+  @media (max-height: 520px) {
+    #appShell.is-landscape.landscape-native {
+      width: 100vw; height: 100dvh; max-height: 100dvh;
+      border-radius: 0; border: none;
+    }
+  }
+  #appShell.is-landscape.landscape-rot {
+    position: fixed; top: 50%; left: 50%;
+    width: 100dvh; height: 100vw; max-height: none;
+    border-radius: 0; border: none;
+    transform: translate(-50%, -50%) rotate(90deg);
+    transform-origin: center center;
+  }
+  /* 横屏 UI 响应式适配 */
+  #appShell.is-landscape #hudOverlay {
+    padding: 8px calc(max(14px, var(--safe-bot)) + 4px) 10px calc(max(14px, var(--safe-top)) + 4px);
+  }
+  #appShell.is-landscape .boss-hud { max-width: 46%; }
+  #appShell.is-landscape .hud-hint { opacity: 0 !important; pointer-events: none; }
+  #appShell.is-landscape #prepOverlay {
+    display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto 1fr;
+    gap: 6px 12px; align-items: start;
+    padding: 8px calc(max(14px, var(--safe-bot)) + 4px) 10px calc(max(14px, var(--safe-top)) + 4px);
+  }
+  #appShell.is-landscape .prep-head { grid-column: 1 / -1; }
+  #appShell.is-landscape .fusion-strip { grid-column: 1 / -1; }
+  #appShell.is-landscape .grid-stage { align-self: start; }
+  #appShell.is-landscape .prep-right { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  #appShell.is-landscape .pause-card { max-width: 520px; padding: 16px 20px; }
+  #appShell.is-landscape #pauseOverlay .pause-stats { margin: 8px 0; }
+  #appShell.is-landscape #resultOverlay { padding: 14px 28px; }
+  #appShell.is-landscape .res-grid { grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  #appShell.is-landscape .stat-cell { padding: 8px 4px; }
+  #appShell.is-landscape #resStamp { margin-top: 4px; height: 34px; font-size: 18px; }
+  #appShell.is-landscape #slashWave { top: 30%; padding: 10px 0; }
+  #appShell.is-landscape #deathBanner { top: 30%; padding: 10px 0; }
+
+  /* 竖屏 / 横屏切换器 */
+  .orient-switch {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+    padding: 3px; border-radius: 12px;
+  }
+  .orient-btn {
+    border: 1px solid transparent; background: transparent; color: #cbd5e1;
+    border-radius: 9px; padding: 6px 8px; font-size: 11px; font-weight: 900;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    cursor: pointer; transition: all 0.22s ease;
+  }
+  .orient-btn svg { width: 14px; height: 14px; }
+  .orient-btn.on {
+    background: linear-gradient(135deg, rgba(245,158,11,0.28), rgba(255,107,26,0.16));
+    border-color: rgba(245,158,11,0.58); color: #fcd34d;
+  }
+  .prep-right { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 
   /* ==================== 底层活场景镜头联动 ==================== */
   #cameraRig {
@@ -641,7 +702,7 @@
   .shop-card { border-radius: 11px; padding: 6px 4px; background: rgba(15,23,34,0.88); border: 1.5px solid; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; cursor: pointer; }
   .shop-card.cant { opacity: 0.45; }
   .shop-card img { width: 42px; height: 34px; object-fit: contain; }
-  #dragGhost { position: fixed; z-index: 160; pointer-events: none; transform: translate(-50%, -120%); padding: 5px 10px; border-radius: 10px; background: rgba(10,16,26,0.94); border: 1.5px solid #fde047; font-size: 11px; font-weight: 900; color: #fef08a; box-shadow: 0 8px 20px rgba(0,0,0,0.65); }
+  #dragGhost { position: absolute; z-index: 160; pointer-events: none; transform: translate(-50%, -120%); padding: 5px 10px; border-radius: 10px; background: rgba(10,16,26,0.94); border: 1.5px solid #fde047; font-size: 11px; font-weight: 900; color: #fef08a; box-shadow: 0 8px 20px rgba(0,0,0,0.65); }
 
   /* ==================== 8. 扫描光束解锁 / 神话合体演出 ==================== */
   #page-unlock {
@@ -824,6 +885,17 @@
         <span class="tabular" id="homeProgressTxt" style="font-size:11px;font-weight:800;color:#e2e8f0;text-shadow:0 2px 8px #000;">进度 0/30</span>
       </div>
 
+      <div class="orient-switch glass stagger" style="--i:2">
+        <button class="orient-btn on" id="btnOrientPortrait" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="2"/><circle cx="12" cy="18.2" r="0.8" fill="currentColor"/></svg>
+          <span>竖屏进入</span>
+        </button>
+        <button class="orient-btn" id="btnOrientLandscape" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="7" width="19" height="10" rx="2"/><circle cx="18.2" cy="12" r="0.8" fill="currentColor"/></svg>
+          <span>横屏进入</span>
+        </button>
+      </div>
+
       <button class="cta-start chamfer btn-shine stagger" style="--i:3" id="btnStartRun">开始行动</button>
 
       <div class="home-quick-row stagger" style="--i:4">
@@ -979,18 +1051,20 @@
       <div id="bpCouplersLayer"></div>
       <div id="bpItemsLayer"></div>
     </div>
-    <div class="inspector-bar glass">
-      <div class="inspector-info" id="inspectorInfo"></div>
-      <div class="inspector-btns" id="inspectorBtns"></div>
-    </div>
-    <div class="tray-box">
-      <div class="tray-head">
-        <span style="font-weight:900;color:#cbd5e1;">暂存储物箱</span>
-        <span id="prepTrayCount" class="tabular" style="color:#38bdf8;font-weight:900;">0 件</span>
+    <div class="prep-right">
+      <div class="inspector-bar glass">
+        <div class="inspector-info" id="inspectorInfo"></div>
+        <div class="inspector-btns" id="inspectorBtns"></div>
       </div>
-      <div class="tray-row no-scrollbar" id="prepTray"></div>
+      <div class="tray-box">
+        <div class="tray-head">
+          <span style="font-weight:900;color:#cbd5e1;">暂存储物箱</span>
+          <span id="prepTrayCount" class="tabular" style="color:#38bdf8;font-weight:900;">0 件</span>
+        </div>
+        <div class="tray-row no-scrollbar" id="prepTray"></div>
+      </div>
+      <div class="shop-row" id="prepShop"></div>
     </div>
-    <div class="shop-row" id="prepShop"></div>
   </div>
 
   <!-- ==================== 8. 扫描光束解锁 / 神话合体演出 ==================== -->
@@ -1689,11 +1763,11 @@ function getPermUpgradeCost(cfg, lv) {
 }
 
 const SUB_STAGE_TEMPLATES = [
-  { sub: 1, tag: '前哨突袭', hpMul: 1.00, dmgMul: 1.00, duration: 390, sanctuaries: 1, initCount: 10, midBoss: false, isFinal: false, goldBonus: 0,  note: '落地就是硬仗：两段目标加巡逻特种尸，先保命攒金币。' },
-  { sub: 2, tag: '防线绞杀', hpMul: 1.20, dmgMul: 1.12, duration: 480, sanctuaries: 2, initCount: 12, midBoss: false, isFinal: false, goldBonus: 10, note: '远程与冲锋混编逼近，走位失误两下就见红。' },
-  { sub: 3, tag: '精英围猎', hpMul: 1.44, dmgMul: 1.25, duration: 570, sanctuaries: 2, initCount: 14, midBoss: true,  isFinal: false, goldBonus: 18, note: '半途刷出重甲精英，优先引爆红桶或抢弱点破防。' },
-  { sub: 4, tag: '死域强攻', hpMul: 1.72, dmgMul: 1.40, duration: 690, sanctuaries: 4, initCount: 16, midBoss: true,  isFinal: false, goldBonus: 26, note: '四座禁区全开，没凑出克制装备别硬闯 Boss 圈。' },
-  { sub: 5, tag: '终局血战', hpMul: 2.05, dmgMul: 1.58, duration: 900, sanctuaries: 4, initCount: 18, midBoss: true,  isFinal: true,  goldBonus: 36, note: '三段任务打完直接封圈决战战区 Boss。' }
+  { sub: 1, tag: '前哨突袭', hpMul: 1.00, dmgMul: 1.00, duration: 390, sanctuaries: 1, initCount: 3, midBoss: false, isFinal: false, goldBonus: 0,  note: '前期零星接敌蓄力，中期开始逐步压上特种尸。' },
+  { sub: 2, tag: '防线绞杀', hpMul: 1.20, dmgMul: 1.12, duration: 480, sanctuaries: 2, initCount: 4, midBoss: false, isFinal: false, goldBonus: 10, note: '远程与冲锋混编逼近，走位失误两下就见红。' },
+  { sub: 3, tag: '精英围猎', hpMul: 1.44, dmgMul: 1.25, duration: 570, sanctuaries: 2, initCount: 5, midBoss: true,  isFinal: false, goldBonus: 18, note: '半途刷出重甲精英，优先引爆红桶或抢弱点破防。' },
+  { sub: 4, tag: '死域强攻', hpMul: 1.72, dmgMul: 1.40, duration: 690, sanctuaries: 4, initCount: 6, midBoss: true,  isFinal: false, goldBonus: 26, note: '四座禁区全开，没凑出克制装备别硬闯 Boss 圈。' },
+  { sub: 5, tag: '终局血战', hpMul: 2.05, dmgMul: 1.58, duration: 900, sanctuaries: 4, initCount: 7, midBoss: true,  isFinal: true,  goldBonus: 36, note: '三段任务打完直接封圈决战战区 Boss。' }
 ];
 
 const CHAPTERS_V4 = [
@@ -1850,14 +1924,18 @@ const GUARDIAN_SANCTUARIES = [
   { id: 'sanc_se', name: '天基禁区', quadrant: 'SE', dx:  1850, dy:  1750, bossType: 'guard_sentinel',   rewardCore: 'core_orbital',  color: '#c084fc', icon: '🛰️' }
 ];
 
+// 参考《弹壳特攻队 / 吸血鬼幸存者》阶梯式刷怪与喘息节奏曲线
 const WAVE_TIMELINE = [
-  { t: 0,   label: '00:00 前线接敌',   spawnInterval: 0.88, pack: 3, phase: 'early', event: null },
-  { t: 35,  label: '00:35 先遣突袭',   spawnInterval: 0.72, pack: 4, phase: 'early', event: 'runner_phalanx' },
-  { t: 85,  label: '01:25 火力压制',   spawnInterval: 0.62, pack: 4, phase: 'mid',   event: 'elite_patrol' },
-  { t: 150, label: '02:30 全周包围圈', spawnInterval: 0.52, pack: 5, phase: 'mid',   event: 'circle_swarm' },
-  { t: 240, label: '04:00 重甲猎杀',   spawnInterval: 0.44, pack: 6, phase: 'late',  event: 'elite_patrol' },
-  { t: 350, label: '05:50 死亡合围',   spawnInterval: 0.38, pack: 7, phase: 'late',  event: 'circle_swarm' },
-  { t: 480, label: '08:00 终末狂潮',   spawnInterval: 0.34, pack: 8, phase: 'late',  event: 'runner_phalanx' }
+  { t: 0,   label: '00:00 零星侦察', spawnInterval: 2.35, pack: 1, maxCap: 10,  phase: 'early', event: null },
+  { t: 25,  label: '00:25 斥候集结', spawnInterval: 1.75, pack: 2, maxCap: 18,  phase: 'early', event: null },
+  { t: 55,  label: '00:55 先遣突袭', spawnInterval: 1.35, pack: 2, maxCap: 26,  phase: 'early', event: 'early_scout_elite' },
+  { t: 95,  label: '01:35 混编推进', spawnInterval: 1.05, pack: 3, maxCap: 38,  phase: 'mid',   event: null },
+  { t: 145, label: '02:25 冲锋波次', spawnInterval: 0.88, pack: 4, maxCap: 50,  phase: 'mid',   event: 'runner_phalanx' },
+  { t: 185, label: '03:05 喘息整备', spawnInterval: 1.25, pack: 2, maxCap: 34,  phase: 'mid',   event: null },
+  { t: 215, label: '03:35 全周合围', spawnInterval: 0.68, pack: 5, maxCap: 66,  phase: 'mid',   event: 'circle_swarm' },
+  { t: 290, label: '04:50 重甲猎杀', spawnInterval: 0.54, pack: 6, maxCap: 82,  phase: 'late',  event: 'elite_patrol' },
+  { t: 380, label: '06:20 尸潮倾泻', spawnInterval: 0.42, pack: 7, maxCap: 100, phase: 'late',  event: 'circle_swarm' },
+  { t: 480, label: '08:00 终末狂潮', spawnInterval: 0.34, pack: 9, maxCap: 120, phase: 'late',  event: 'runner_phalanx' }
 ];
 
 // ===== 8 名干员 =====
@@ -3740,13 +3818,10 @@ class SurvivorEngineV4 {
     this._setupMissionStage(0);
     this.shopOffers = this.backpack.rollShopOffers(0, 4, this.unlockedGearSet, this.priceMul);
 
-    const initCnt = this.chapter.initCount || 10;
+    const initCnt = this.chapter.initCount || 3;
     for (let i = 0; i < initCnt; i++) {
       const pool = this.chapter.poolEarly || ['walker'];
-      this._spawnEnemy(pool[i % pool.length], randRange(290, 480));
-    }
-    if (this.chapter.earlyElite) {
-      this._spawnEnemy(this.chapter.earlyElite, 360);
+      this._spawnEnemy(pool[i % pool.length], randRange(320, 480));
     }
 
     this.state = 'playing';
@@ -4603,48 +4678,76 @@ class SurvivorEngineV4 {
       if (this.elapsed >= WAVE_TIMELINE[i].t) curIdx = i;
     }
     const wave = WAVE_TIMELINE[curIdx];
-    if (curIdx !== this.waveIdx) {
+    const minSpawnR = Math.max(420, Math.hypot(this.viewW, this.viewH) * 0.52 + 30);
+
+    // Pause scripted wave spikes while focused on a Boss sanctuary ring
+    if (!this.arenaRing && curIdx !== this.waveIdx) {
       this.waveIdx = curIdx;
       if (wave.event && !this.triggeredEvents.has(wave.event + curIdx)) {
         this.triggeredEvents.add(wave.event + curIdx);
-        this._triggerWaveEvent(wave.event);
+        this._triggerWaveEvent(wave.event, minSpawnR);
       }
     }
 
-    const cap = this.arenaRing ? 48 : 96;
+    // Recycle distant normal stragglers back to the off-screen perimeter (Vampire Survivors style)
+    for (let i = 0; i < this.enemies.length; i++) {
+      const e = this.enemies[i];
+      if (e.isBoss || e.isGuardian || e.isElite) continue;
+      if (dist(e.x, e.y, this.player.x, this.player.y) > 1150) {
+        const ang = Math.random() * Math.PI * 2;
+        e.x = clamp(this.player.x + Math.cos(ang) * minSpawnR, 70, this.worldSize - 70);
+        e.y = clamp(this.player.y + Math.sin(ang) * minSpawnR, 70, this.worldSize - 70);
+      }
+    }
+
+    const baseCap = wave.maxCap || 60;
+    const cap = this.arenaRing ? Math.min(baseCap, 38) : baseCap;
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0 && this.enemies.length < cap) {
-      this.spawnTimer = wave.spawnInterval * (this.chapter.spawnMul || 1.0) * (this.arenaRing ? 1.45 : 1);
+      this.spawnTimer = wave.spawnInterval * (this.chapter.spawnMul || 1.0) * (this.arenaRing ? 1.55 : 1);
       const pool = wave.phase === 'late' ? this.chapter.poolLate : (wave.phase === 'mid' ? this.chapter.poolMid : this.chapter.poolEarly);
-      for (let k = 0; k < (this.arenaRing ? 2 : wave.pack); k++) {
-        this._spawnEnemy(pool[Math.floor(Math.random() * pool.length)], randRange(420, 580));
+      const pack = this.arenaRing ? Math.min(2, wave.pack) : wave.pack;
+      for (let k = 0; k < pack; k++) {
+        this._spawnEnemy(pool[Math.floor(Math.random() * pool.length)], minSpawnR + randRange(0, 120));
       }
     }
   }
 
-  _triggerWaveEvent(ev) {
-    if (ev === 'circle_swarm') {
-      const n = 22;
+  _triggerWaveEvent(ev, minSpawnR = 460) {
+    if (ev === 'early_scout_elite') {
+      const eliteId = this.chapter.earlyElite || 'charger';
+      const ang = Math.random() * Math.PI * 2;
+      this._spawnEnemyAt(eliteId, this.player.x + Math.cos(ang) * minSpawnR, this.player.y + Math.sin(ang) * minSpawnR);
+      const pool = this.chapter.poolEarly || ['walker', 'runner'];
+      for (let i = 0; i < 3; i++) {
+        const fa = ang + (i - 1) * 0.42;
+        this._spawnEnemyAt(pool[i % pool.length], this.player.x + Math.cos(fa) * (minSpawnR + 28), this.player.y + Math.sin(fa) * (minSpawnR + 28));
+      }
+      this._banner('⚠ 先遣精英小队逼近', 'warn');
+    } else if (ev === 'circle_swarm') {
+      const n = this.elapsed < 300 ? 18 : 24;
       for (let i = 0; i < n; i++) {
         const ang = (Math.PI * 2 * i) / n;
         this._spawnEnemyAt(this.chapter.poolMid[i % this.chapter.poolMid.length],
-          this.player.x + Math.cos(ang) * 400, this.player.y + Math.sin(ang) * 400);
+          this.player.x + Math.cos(ang) * minSpawnR, this.player.y + Math.sin(ang) * minSpawnR);
       }
       this._banner('⚠ 全周包围圈来袭！', 'warn');
       this._sfx('playBossWarning');
     } else if (ev === 'runner_phalanx') {
       const ang = Math.random() * Math.PI * 2;
-      for (let i = 0; i < 12; i++) {
+      const n = this.elapsed < 200 ? 8 : 13;
+      const half = (n - 1) * 0.5;
+      for (let i = 0; i < n; i++) {
         const perp = ang + Math.PI * 0.5;
-        const spread = (i - 5.5) * 34;
+        const spread = (i - half) * 34;
         this._spawnEnemyAt('charger',
-          this.player.x + Math.cos(ang) * 450 + Math.cos(perp) * spread,
-          this.player.y + Math.sin(ang) * 450 + Math.sin(perp) * spread);
+          this.player.x + Math.cos(ang) * (minSpawnR + 30) + Math.cos(perp) * spread,
+          this.player.y + Math.sin(ang) * (minSpawnR + 30) + Math.sin(perp) * spread);
       }
     } else if (ev === 'elite_patrol') {
-      this._spawnEnemy('mortar', 430);
-      this._spawnEnemy('sniper', 450);
-      this._spawnEnemy('spitter', 390);
+      this._spawnEnemy('mortar', minSpawnR + 20);
+      this._spawnEnemy('sniper', minSpawnR + 40);
+      this._spawnEnemy('spitter', minSpawnR);
       this._sfx('playBossWarning');
     }
   }
@@ -4658,7 +4761,9 @@ class SurvivorEngineV4 {
     const def = ENEMY_TYPES_V4[typeId] || ENEMY_TYPES_V4.walker;
     const x = clamp(rawX, 70, this.worldSize - 70);
     const y = clamp(rawY, 70, this.worldSize - 70);
-    const timeScale = def.isBoss ? (1 + (this.elapsed / 900) * 0.45) : (1 + (this.elapsed / 60) * 0.22);
+    const timeScale = def.isBoss
+      ? (1 + (this.elapsed / 900) * 0.45)
+      : (1 + (this.elapsed / 60) * 0.16 + Math.pow(this.elapsed / 240, 1.85) * 0.48);
     const hp = Math.round(def.hp * this.chapter.hpScale * timeScale);
     const dmgScale = (this.chapter.dmgScale || 1.0) * (this.chapter.dmgMul || 1.0);
     const spdScale = this.chapter.spdScale || 1.0;
@@ -6235,7 +6340,7 @@ class RendererV4 {
     if (engine.state === 'playing' || engine.state === 'ult_aim') {
       this._drawPoiArrows(ctx, engine, w, h);
       this._drawMinimap(ctx, engine, w, h);
-      if (joystickState && joystickState.active) this._drawJoystick(ctx, joystickState);
+      if (joystickState && (joystickState.active || joystickState.fixed)) this._drawJoystick(ctx, joystickState);
     }
     ctx.restore();
   }
@@ -7460,9 +7565,10 @@ class RendererV4 {
   }
 
   _drawMinimap(ctx, engine, w, h) {
-    const rad = 33;
-    const cx = w - 43;
-    const cy = 108;
+    const isLand = w > h;
+    const rad = isLand ? 30 : 33;
+    const cx = w - (isLand ? 48 : 43);
+    const cy = isLand ? 84 : 108;
     const sc = (rad * 1.92) / engine.worldSize;
     const ox = cx - rad * 0.96;
     const oy = cy - rad * 0.96;
@@ -7519,6 +7625,7 @@ class RendererV4 {
     const puckR = 21;
 
     ctx.save();
+    if (js.fixed && !js.active) ctx.globalAlpha = 0.58;
     // Translucent dark-glass base circle
     const bg = ctx.createRadialGradient(ox, oy, 8, ox, oy, baseR);
     bg.addColorStop(0, 'rgba(15,23,36,0.26)');
@@ -7772,21 +7879,80 @@ module.exports = { RendererV4 };
   const canvas = $('gameCanvas');
   const ctx = canvas.getContext('2d');
   let dpr = Math.min(2, window.devicePixelRatio || 1);
+  let playOrientation = 'portrait';
+  try {
+    const savedOrient = localStorage.getItem('zc_v6_orient');
+    if (savedOrient === 'landscape' || savedOrient === 'portrait') playOrientation = savedOrient;
+  } catch (e) {}
+  let inBattleShell = false;
+  let isLandscapeBattle = false;
+  let shellRotated = false;
+  const joystick = { active: false, fixed: false, id: null, sx: 104, sy: 340, cx: 104, cy: 340, moved: false };
+
+  function clientToLogical(clientX, clientY, el) {
+    const r = el.getBoundingClientRect();
+    if (!shellRotated) return { x: clientX - r.left, y: clientY - r.top };
+    return { x: clientY - r.top, y: r.right - clientX };
+  }
+
+  function syncOrientBtns() {
+    $('btnOrientPortrait').classList.toggle('on', playOrientation === 'portrait');
+    $('btnOrientLandscape').classList.toggle('on', playOrientation === 'landscape');
+    if (currentView === 'home') {
+      const ch = selectedChapterId === 99 ? null : (CHAPTERS_V4.find((c) => c.id === selectedChapterId) || CHAPTERS_V4[0]);
+      const stCfg = ch ? buildStageConfig(ch, selectedSubStage) : null;
+      const modeTxt = playOrientation === 'landscape' ? '横屏' : '竖屏';
+      $('btnStartRun').textContent = `开始行动 · ${stCfg ? stCfg.stageCode : 'CH.??'}（${modeTxt}）`;
+    }
+  }
+  $('btnOrientPortrait').onclick = () => {
+    playOrientation = 'portrait';
+    try { localStorage.setItem('zc_v6_orient', 'portrait'); } catch (e) {}
+    syncOrientBtns();
+  };
+  $('btnOrientLandscape').onclick = () => {
+    playOrientation = 'landscape';
+    try { localStorage.setItem('zc_v6_orient', 'landscape'); } catch (e) {}
+    syncOrientBtns();
+  };
+
+  function applyShellOrientation(inBattle) {
+    inBattleShell = !!inBattle;
+    isLandscapeBattle = inBattleShell && playOrientation === 'landscape';
+    shellRotated = isLandscapeBattle && window.innerHeight > window.innerWidth;
+    shell.classList.toggle('is-landscape', isLandscapeBattle);
+    shell.classList.toggle('landscape-rot', shellRotated);
+    shell.classList.toggle('landscape-native', isLandscapeBattle && !shellRotated);
+    joystick.fixed = isLandscapeBattle;
+    joystick.active = false;
+    joystick.id = null;
+    resizeCanvas();
+  }
 
   function resizeCanvas() {
-    const r = shell.getBoundingClientRect();
+    const w = shell.offsetWidth || window.innerWidth || 440;
+    const h = shell.offsetHeight || window.innerHeight || 956;
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.round(r.width * dpr);
-    canvas.height = Math.round(r.height * dpr);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    engine.resize(r.width, r.height);
-    const cellW = Math.floor((r.width - 44) / 7);
-    const cellH = Math.floor((r.height - 376) / 6);
-    const cell = Math.max(36, Math.min(54, Math.min(cellW, cellH)));
-    document.documentElement.style.setProperty('--cell', cell + 'px');
+    engine.resize(w, h);
+    if (isLandscapeBattle) {
+      const cellH = Math.floor((h - 92) / 6);
+      const cell = Math.max(34, Math.min(50, cellH));
+      document.documentElement.style.setProperty('--cell', cell + 'px');
+      joystick.sx = 104;
+      joystick.sy = h - 88;
+      if (!joystick.active) { joystick.cx = joystick.sx; joystick.cy = joystick.sy; }
+    } else {
+      const cellW = Math.floor((w - 44) / 7);
+      const cellH = Math.floor((h - 376) / 6);
+      const cell = Math.max(36, Math.min(54, Math.min(cellW, cellH)));
+      document.documentElement.style.setProperty('--cell', cell + 'px');
+    }
   }
-  window.addEventListener('resize', resizeCanvas);
-  resizeCanvas();
+  window.addEventListener('resize', () => applyShellOrientation(inBattleShell));
+  applyShellOrientation(false);
   window.addEventListener('pointerdown', () => sound.unlock(), { once: true, passive: true });
 
   // ==================== 公共顶栏刷新 ====================
@@ -7818,7 +7984,7 @@ module.exports = { RendererV4 };
     $('homeRoleText').textContent = `${sk.name} · ${op.title}`;
     $('homeProgressTxt').textContent = `进度 ${d.clearedStages.length}/30`;
     $('homeGearBadge').textContent = `${d.unlockedGear.length}/30`;
-    $('btnStartRun').textContent = `开始行动 · ${stCfg ? stCfg.stageCode : 'CH.??'}`;
+    syncOrientBtns();
 
     $('homeMidStage').innerHTML = `
       <div class="edge-rail left">
@@ -8260,6 +8426,7 @@ module.exports = { RendererV4 };
     $('pauseOverlay').classList.remove('show');
     $('deathBanner').classList.remove('show');
     $('prepOverlay').classList.remove('prep-open');
+    applyShellOrientation(true);
     goView('battle');
     engine.startRun(selectedChapterId, meta.getRunConfig(), selectedSubStage);
     const code = engine.chapter ? (engine.chapter.stageCode || engine.chapter.code) : 'CH.01-1';
@@ -8361,6 +8528,7 @@ module.exports = { RendererV4 };
     $('deathBanner').classList.remove('show');
     engine.state = 'lobby';
     engine.trauma = 0;
+    applyShellOrientation(false);
     goView(returnTab || 'home');
   };
 
@@ -8375,9 +8543,8 @@ module.exports = { RendererV4 };
   // ==================== 背包整备（平滑淡入缩放 + 全格对接角标） ====================
   const getCellPx = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cell')) || 46;
   const gridMetrics = () => {
-    const r = $('bpGrid').getBoundingClientRect();
     const cell = getCellPx();
-    return { left: r.left, top: r.top, cell, step: cell + 3 };
+    return { cell, step: cell + 3 };
   };
   function openPrepUI() {
     $('prepTitle').textContent = engine.prepReason || '战术背包整备';
@@ -8503,20 +8670,24 @@ module.exports = { RendererV4 };
   function startItemDrag(e, inst, fromWhere) {
     e.preventDefault(); e.stopPropagation(); selectedBpUid = inst.uid;
     const def = BACKPACK_ITEMS[inst.itemId];
-    dragState = { uid: inst.uid, itemId: inst.itemId, rot: inst.rot || 0, fromWhere, startX: e.clientX, startY: e.clientY, moved: false, targetR: -1, targetC: -1, canDrop: false, overTray: false };
-    const g = $('dragGhost'); g.textContent = def.name; g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px'; g.classList.remove('hidden');
+    const sp = clientToLogical(e.clientX, e.clientY, shell);
+    dragState = { uid: inst.uid, itemId: inst.itemId, rot: inst.rot || 0, fromWhere, startX: sp.x, startY: sp.y, moved: false, targetR: -1, targetC: -1, canDrop: false, overTray: false };
+    const g = $('dragGhost'); g.textContent = def.name; g.style.left = sp.x + 'px'; g.style.top = sp.y + 'px'; g.classList.remove('hidden');
   }
   window.addEventListener('pointermove', (e) => {
     if (!dragState) return;
-    if (Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) > 6) dragState.moved = true;
+    const sp = clientToLogical(e.clientX, e.clientY, shell);
+    if (Math.hypot(sp.x - dragState.startX, sp.y - dragState.startY) > 6) dragState.moved = true;
     const def = BACKPACK_ITEMS[dragState.itemId], g = $('dragGhost');
-    g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px'; clearGhostClasses();
-    const tr = $('prepTray').getBoundingClientRect();
-    if (e.clientX >= tr.left - 12 && e.clientX <= tr.right + 12 && e.clientY >= tr.top - 12 && e.clientY <= tr.bottom + 12) {
+    g.style.left = sp.x + 'px'; g.style.top = sp.y + 'px'; clearGhostClasses();
+    const tp = clientToLogical(e.clientX, e.clientY, $('prepTray'));
+    const tw = $('prepTray').offsetWidth, th = $('prepTray').offsetHeight;
+    if (tp.x >= -12 && tp.x <= tw + 12 && tp.y >= -12 && tp.y <= th + 12) {
       dragState.overTray = true; dragState.canDrop = false; $('prepTray').classList.add('drop-hover'); g.textContent = '松手存入储物箱'; return;
     }
     dragState.overTray = false;
-    const gm = gridMetrics(), c = Math.floor((e.clientX - gm.left) / gm.step), r = Math.floor((e.clientY - gm.top) / gm.step);
+    const gp = clientToLogical(e.clientX, e.clientY, $('bpGrid'));
+    const gm = gridMetrics(), c = Math.floor(gp.x / gm.step), r = Math.floor(gp.y / gm.step);
     dragState.targetR = r; dragState.targetC = c;
     const bp = engine.backpack;
     if (r >= 0 && r < bp.rows && c >= 0 && c < bp.cols) {
@@ -8634,6 +8805,7 @@ module.exports = { RendererV4 };
     $('deathBanner').classList.remove('show');
     engine.state = 'lobby';
     engine.trauma = 0;
+    applyShellOrientation(false);
     goView('home');
   };
   $('btnResReplay').onclick = () => {
@@ -8645,32 +8817,44 @@ module.exports = { RendererV4 };
     startGameRun();
   };
 
-  // ==================== 触控虚拟摇杆 + 点选引爆 + 键盘 ====================
-  const joystick = { active: false, id: null, sx: 0, sy: 0, cx: 0, cy: 0, moved: false };
+  // ==================== 触控虚拟摇杆（竖屏指尖悬浮 / 横屏左下固定） + 点选引爆 + 键盘 ====================
   const keys = {};
-  canvas.addEventListener('pointerdown', (e) => {
-    if (engine.state !== 'playing' && engine.state !== 'ult_aim') return;
-    const r = canvas.getBoundingClientRect();
-    const sx = e.clientX - r.left, sy = e.clientY - r.top;
-    if (engine.state === 'ult_aim') { engine.castUltimateAt(sx, sy); return; }
-    joystick.active = true; joystick.id = e.pointerId;
-    joystick.sx = sx; joystick.sy = sy; joystick.cx = sx; joystick.cy = sy; joystick.moved = false;
-  });
-  canvas.addEventListener('pointermove', (e) => {
-    if (!joystick.active || e.pointerId !== joystick.id) return;
-    const r = canvas.getBoundingClientRect();
-    const x = e.clientX - r.left, y = e.clientY - r.top;
+  const updateJoyFromPoint = (x, y) => {
     const dx = x - joystick.sx, dy = y - joystick.sy, d = Math.hypot(dx, dy);
     if (d > 10) joystick.moved = true;
     const maxR = 54;
     joystick.cx = d > maxR ? joystick.sx + (dx / d) * maxR : x;
     joystick.cy = d > maxR ? joystick.sy + (dy / d) * maxR : y;
     engine.setMoveInput(d > 6 ? dx / Math.max(d, 22) : 0, d > 6 ? dy / Math.max(d, 22) : 0);
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    if (engine.state !== 'playing' && engine.state !== 'ult_aim') return;
+    const pt = clientToLogical(e.clientX, e.clientY, canvas);
+    if (engine.state === 'ult_aim') { engine.castUltimateAt(pt.x, pt.y); return; }
+    if (isLandscapeBattle) {
+      const distAnchor = Math.hypot(pt.x - joystick.sx, pt.y - joystick.sy);
+      if (pt.x < engine.viewW * 0.45 || distAnchor <= 135) {
+        joystick.active = true; joystick.fixed = true; joystick.id = e.pointerId; joystick.moved = false;
+        updateJoyFromPoint(pt.x, pt.y);
+      } else {
+        engine.handleWorldTap(pt.x, pt.y);
+      }
+      return;
+    }
+    joystick.active = true; joystick.fixed = false; joystick.id = e.pointerId;
+    joystick.sx = pt.x; joystick.sy = pt.y; joystick.cx = pt.x; joystick.cy = pt.y; joystick.moved = false;
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!joystick.active || e.pointerId !== joystick.id) return;
+    const pt = clientToLogical(e.clientX, e.clientY, canvas);
+    updateJoyFromPoint(pt.x, pt.y);
   });
   const endJoy = (e) => {
     if (!joystick.active || (e.pointerId !== undefined && e.pointerId !== joystick.id)) return;
-    if (!joystick.moved && engine.state === 'playing') engine.handleWorldTap(joystick.sx, joystick.sy);
-    joystick.active = false; joystick.id = null; engine.setMoveInput(0, 0);
+    if (!isLandscapeBattle && !joystick.moved && engine.state === 'playing') engine.handleWorldTap(joystick.sx, joystick.sy);
+    joystick.active = false; joystick.id = null;
+    if (isLandscapeBattle) { joystick.cx = joystick.sx; joystick.cy = joystick.sy; }
+    engine.setMoveInput(0, 0);
   };
   canvas.addEventListener('pointerup', endJoy);
   canvas.addEventListener('pointercancel', endJoy);
