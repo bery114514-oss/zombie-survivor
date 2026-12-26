@@ -9845,8 +9845,8 @@ module.exports = { RendererV4 };
     animateNum($('resWp'), summary.weakpointHits || 0);
     animateNum($('resHz'), summary.hazardBlasts || 0);
     const rg = res.goldGain || 0, rm = res.meritGain || 0;
-    animateNum($('resGoldGain'), rg, 520, (p) => `+${Math.round(rg * p)}`);
-    animateNum($('resMeritGain'), rm, 520, (p) => `+${Math.round(rm * p)}`);
+    animateNum($('resGoldGain'), rg, 520, (v) => `+${Math.round(v)}`);
+    animateNum($('resMeritGain'), rm, 520, (v) => `+${Math.round(v)}`);
     animateNum($('resReward'), 1, 520, (p) => `+${Math.round(rg * p)} / +${Math.round(rm * p)}`);
 
     if (win) {
