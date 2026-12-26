@@ -78,10 +78,21 @@
   #appShell.is-landscape .prep-right { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   #appShell.is-landscape .pause-card { max-width: 520px; padding: 16px 20px; }
   #appShell.is-landscape #pauseOverlay .pause-stats { margin: 8px 0; }
-  #appShell.is-landscape #resultOverlay { padding: 14px 28px; }
-  #appShell.is-landscape .res-grid { grid-template-columns: repeat(6, 1fr); gap: 6px; }
-  #appShell.is-landscape .stat-cell { padding: 8px 4px; }
-  #appShell.is-landscape #resStamp { margin-top: 4px; height: 34px; font-size: 18px; }
+  #appShell.is-landscape #resultOverlay { padding: 12px 24px; justify-content: space-between; }
+  #appShell.is-landscape .res-body { display: grid; grid-template-columns: 1.05fr 1fr; gap: 12px; align-items: stretch; margin: auto 0; }
+  #appShell.is-landscape .res-hero-card { padding: 10px 12px; height: 100%; }
+  #appShell.is-landscape .res-pedestal { width: 108px; height: 124px; }
+  #appShell.is-landscape .res-floor-ring { width: 96px; height: 26px; }
+  #appShell.is-landscape .res-aura { width: 106px; height: 106px; }
+  #appShell.is-landscape .res-hero-img { width: 104px; height: 120px; }
+  #appShell.is-landscape .res-title { font-size: 23px; }
+  #appShell.is-landscape #resStamp { height: 30px; min-width: 58px; font-size: 16px; }
+  #appShell.is-landscape .res-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  #appShell.is-landscape .stat-cell { padding: 7px 5px; }
+  #appShell.is-landscape .stat-v { font-size: 15px; }
+  #appShell.is-landscape .res-tip-bar { padding: 6px 9px; font-size: 9.5px; }
+  #appShell.is-landscape .res-actions .cta-start { padding: 10px 12px; font-size: 13px; }
+  #appShell.is-landscape .res-actions .btn { padding: 10px 12px; font-size: 12px; }
   #appShell.is-landscape #slashWave { top: 30%; padding: 10px 0; }
   #appShell.is-landscape #deathBanner { top: 30%; padding: 10px 0; }
 
@@ -286,6 +297,33 @@
     color: #e2e8f0; cursor: pointer;
   }
   .icon-btn svg { width: 15px; height: 15px; }
+  .icon-btn-danger { color: #fda4af; border-color: rgba(244,63,94,0.34); transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease; }
+  .icon-btn-danger:active { transform: scale(0.92); background: rgba(159,18,57,0.45); border-color: #fb7185; }
+  .btn-danger {
+    background: linear-gradient(90deg, #be123c 0%, #ef4444 100%);
+    color: #fff; border: 1px solid rgba(254,202,202,0.45); font-weight: 900;
+    box-shadow: 0 10px 24px rgba(220,38,38,0.36);
+  }
+  #resetModal {
+    position: absolute; inset: 0; z-index: 96;
+    background: rgba(5,8,13,0.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity 0.24s ease;
+  }
+  #resetModal.show { opacity: 1; pointer-events: auto; }
+  .reset-card {
+    position: relative; width: 100%; max-width: 316px; padding: 20px 18px 18px;
+    background: linear-gradient(165deg, rgba(24,14,18,0.96), rgba(9,13,20,0.98));
+    border: 1px solid rgba(248,113,113,0.42);
+    box-shadow: 0 24px 64px rgba(0,0,0,0.75);
+    transform: translateY(18px) scale(0.95);
+    transition: transform 0.30s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reset-card::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, #ef4444, #fb7185, transparent);
+  }
+  #resetModal.show .reset-card { transform: translateY(0) scale(1); }
 
   /* ==================== 底部悬浮导航栏 + 丝滑滑块 ==================== */
   #bottomNav {
@@ -815,12 +853,13 @@
   .unlock-stage { width: 196px; height: 196px; display: flex; align-items: center; justify-content: center; margin: 6px 0; }
   #unlockImg { width: 172px; height: 172px; object-fit: contain; filter: drop-shadow(0 0 28px rgba(255,107,26,0.68)); }
 
-  /* ==================== 9. 战果结算界面（评级盖章 + 数字滚动） ==================== */
+  /* ==================== 9. 战果结算界面（对齐主界面暗玻璃 + 3D 干员档案美学） ==================== */
   #resultOverlay {
     position: absolute; inset: 0; z-index: 88; overflow: hidden;
-    background: rgba(5, 8, 13, 0.84); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    display: flex; flex-direction: column; justify-content: space-between;
-    padding: calc(max(12px, var(--safe-top)) + 26px) 18px calc(max(14px, var(--safe-bot)) + 16px);
+    background: linear-gradient(180deg, rgba(8,12,18,0.92) 0%, rgba(5,8,13,0.95) 100%);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    padding: calc(max(12px, var(--safe-top)) + 16px) 15px calc(max(14px, var(--safe-bot)) + 14px);
     opacity: 0; pointer-events: none; transform: translateY(18px) scale(0.985);
     transition: opacity 0.36s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -830,28 +869,121 @@
     animation-delay: calc(var(--i, 0) * 65ms + 80ms);
   }
   #resGlow {
-    position: absolute; left: -20%; right: -20%; top: -18%; height: 55%; pointer-events: none;
-    background: radial-gradient(ellipse at 50% 35%, rgba(239,68,68,0.28), rgba(0,0,0,0) 70%);
+    position: absolute; left: -24%; right: -24%; top: -20%; height: 60%; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 35%, rgba(239,68,68,0.30), rgba(0,0,0,0) 70%);
   }
+  .res-scan-grid {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0.24;
+    background-image: linear-gradient(rgba(148,163,184,0.12) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(148,163,184,0.12) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .res-top-stripe {
+    position: absolute; left: 0; right: 0; top: 0; height: 3px; pointer-events: none; z-index: 3;
+    background: linear-gradient(90deg, transparent, #ef4444, #fb7185, transparent);
+  }
+  #resultOverlay.mode-win .res-top-stripe {
+    background: linear-gradient(90deg, transparent, #10b981, #fbbf24, transparent);
+  }
+  .res-head { text-align: center; position: relative; z-index: 2; }
+  .res-stage-tag { font-size: 11px; font-weight: 800; color: #cbd5e1; margin-top: 3px; letter-spacing: 0.12em; }
+  .res-body { display: flex; flex-direction: column; gap: 11px; position: relative; z-index: 2; margin: auto 0; }
+  .res-right-col { display: flex; flex-direction: column; gap: 9px; justify-content: center; }
+
+  .res-hero-card {
+    position: relative; overflow: hidden; padding: 14px 14px 12px;
+    display: flex; align-items: center; gap: 12px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: linear-gradient(145deg, rgba(18,24,34,0.88), rgba(9,13,20,0.92));
+    box-shadow: 0 18px 42px rgba(0,0,0,0.58), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  #resultOverlay.mode-kia .res-hero-card { border-color: rgba(248,113,113,0.34); }
+  #resultOverlay.mode-win .res-hero-card { border-color: rgba(52,211,153,0.40); }
+  .res-pedestal {
+    position: relative; width: 122px; height: 142px; flex-shrink: 0;
+    display: flex; align-items: flex-end; justify-content: center; pointer-events: none;
+  }
+  .res-floor-ring {
+    position: absolute; bottom: 6px; width: 108px; height: 30px; border-radius: 50%;
+    border: 1.6px solid rgba(248,113,113,0.62);
+    background: radial-gradient(ellipse, rgba(239,68,68,0.28), rgba(0,0,0,0) 70%);
+    transform: rotateX(62deg);
+  }
+  #resultOverlay.mode-win .res-floor-ring {
+    border-color: rgba(52,211,153,0.68);
+    background: radial-gradient(ellipse, rgba(52,211,153,0.26), rgba(0,0,0,0) 70%);
+  }
+  .res-aura {
+    position: absolute; bottom: -2px; width: 118px; height: 118px; object-fit: contain;
+    opacity: 0.55; animation: auraSpin 20s linear infinite;
+  }
+  #resultOverlay.mode-kia .res-aura { opacity: 0.28; filter: grayscale(0.55) sepia(0.35) hue-rotate(-35deg); }
+  .res-hero-img {
+    position: relative; z-index: 2; width: 118px; height: 136px; object-fit: contain;
+    filter: drop-shadow(0 14px 22px rgba(0,0,0,0.82));
+  }
+  #resultOverlay.mode-kia .res-hero-img { filter: saturate(0.68) contrast(1.06) drop-shadow(0 14px 22px rgba(0,0,0,0.88)); }
+
+  .res-hero-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+  .res-title-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .res-title { font-size: 26px; font-weight: 900; letter-spacing: 0.08em; line-height: 1.05; }
+  .res-sub { font-size: 11px; font-weight: 700; color: #cbd5e1; }
   @keyframes stampSlam {
     0%   { opacity: 0; transform: scale(2.1) rotate(-14deg); }
     62%  { opacity: 1; transform: scale(0.94) rotate(-5deg); }
     100% { opacity: 1; transform: scale(1) rotate(-6deg); }
   }
   #resStamp {
-    position: relative; display: inline-flex; align-items: center; justify-content: center;
-    min-width: 72px; height: 42px; padding: 0 14px; margin: 10px auto 0;
-    border-radius: 10px; border: 2.5px solid #f87171; color: #fecaca;
-    font-size: 22px; font-weight: 900; letter-spacing: 0.14em;
-    background: rgba(127,29,29,0.26); box-shadow: 0 0 22px rgba(239,68,68,0.28);
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    min-width: 60px; height: 34px; padding: 0 10px;
+    border-radius: 9px; border: 2px solid #f87171; color: #fecaca;
+    font-size: 17px; font-weight: 900; letter-spacing: 0.12em;
+    background: rgba(127,29,29,0.34); box-shadow: 0 0 18px rgba(239,68,68,0.28);
     transform: rotate(-6deg);
   }
   #resStamp.slam { animation: stampSlam 0.46s 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
-  #resStamp.win { border-color: #34d399; color: #a7f3d0; background: rgba(6,78,59,0.34); box-shadow: 0 0 24px rgba(52,211,153,0.35); }
-  .res-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; position: relative; z-index: 2; }
-  .stat-cell { border-radius: 13px; padding: 11px 6px; text-align: center; }
-  .stat-v { font-size: 18px; font-weight: 900; color: #fbbf24; }
-  .stat-k { font-size: 10px; color: #94a3b8; margin-top: 2px; }
+  #resStamp.win { border-color: #34d399; color: #a7f3d0; background: rgba(6,78,59,0.40); box-shadow: 0 0 22px rgba(52,211,153,0.36); }
+
+  .res-prog-meta { display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 800; color: #94a3b8; }
+  .res-prog-track { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.10); overflow: hidden; margin-top: 3px; }
+  .res-prog-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, #dc2626, #fb923c);
+    transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #resultOverlay.mode-win .res-prog-fill { background: linear-gradient(90deg, #10b981, #fbbf24); }
+
+  .res-loot-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .res-loot-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 900;
+    background: rgba(6,10,16,0.72); border: 1px solid rgba(255,255,255,0.12);
+  }
+
+  .res-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; position: relative; z-index: 2; }
+  .stat-cell {
+    position: relative; overflow: hidden; border-radius: 12px; padding: 10px 6px 8px;
+    text-align: center; border: 1px solid rgba(255,255,255,0.10);
+    background: rgba(11,16,24,0.76);
+  }
+  .stat-cell::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: var(--sc, #fbbf24); opacity: 0.85;
+  }
+  .stat-ico { display: inline-flex; align-items: center; justify-content: center; color: var(--sc, #fbbf24); margin-bottom: 2px; opacity: 0.9; }
+  .stat-ico svg { width: 13px; height: 13px; }
+  .stat-v { font-size: 17px; font-weight: 900; color: #f8fafc; line-height: 1.15; }
+  .stat-k { font-size: 9.5px; color: #94a3b8; margin-top: 2px; font-weight: 700; }
+
+  .res-tip-bar {
+    display: flex; align-items: center; gap: 7px; padding: 8px 11px; border-radius: 11px;
+    font-size: 10.5px; line-height: 1.38; color: #cbd5e1;
+    border: 1px solid rgba(251,191,36,0.26); background: rgba(15,20,28,0.78);
+  }
+  .res-tip-bar svg { width: 14px; height: 14px; flex-shrink: 0; color: #fbbf24; }
+  .res-actions { display: flex; gap: 10px; position: relative; z-index: 2; align-items: stretch; }
+  .res-actions .cta-start { flex: 1.35; padding: 13px 14px; font-size: 15px; letter-spacing: 0.16em; }
+  .res-actions .btn { flex: 1; padding: 13px 12px; font-size: 13px; }
 
   /* ==================== 解锁路线抽屉 & Banner Toast ==================== */
   #unlockTreeDrawer {
@@ -915,6 +1047,9 @@
         <span id="lbMerit">20</span>
       </span>
       <button class="icon-btn glass" id="btnMute" title="音效开关"></button>
+      <button class="icon-btn glass icon-btn-danger" id="btnResetSave" title="重置存档" aria-label="重置存档">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
     </div>
   </header>
 
@@ -1169,34 +1304,111 @@
   </div>
 
   <!-- ==================== 9. 战果结算界面 ==================== -->
-  <div id="resultOverlay">
+  <div id="resultOverlay" class="mode-kia">
     <div id="resGlow"></div>
-    <div class="stagger" style="--i:0;text-align:center;position:relative;z-index:2;">
-      <div id="resKicker" style="font-size:10px;font-weight:900;letter-spacing:0.32em;color:#fbbf24;">MISSION REPORT</div>
-      <div id="resTitle" class="title-shadow" style="font-size:32px;font-weight:900;letter-spacing:0.12em;margin-top:4px;">防线失守</div>
-      <div id="resSub" class="tabular" style="font-size:12px;color:#cbd5e1;margin-top:6px;">生存时长 00:00</div>
-      <div id="resStamp">KIA</div>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:12px;margin:auto 0;position:relative;z-index:2;">
-      <div class="res-grid tabular stagger" style="--i:1">
-        <div class="stat-cell glass"><div class="stat-v" id="resKills">0</div><div class="stat-k">歼敌数</div></div>
-        <div class="stat-cell glass"><div class="stat-v" id="resParries">0</div><div class="stat-k">极限闪避</div></div>
-        <div class="stat-cell glass"><div class="stat-v" id="resArts">0</div><div class="stat-k">神话武装</div></div>
-        <div class="stat-cell glass"><div class="stat-v" id="resWp">0</div><div class="stat-k">弱点狙杀</div></div>
-        <div class="stat-cell glass"><div class="stat-v" id="resHz">0</div><div class="stat-k">爆物清场</div></div>
-        <div class="stat-cell glass"><div class="stat-v" id="resReward">+0</div><div class="stat-k">金币 / 战功</div></div>
+    <div class="res-scan-grid"></div>
+    <div class="res-top-stripe"></div>
+
+    <div class="res-head stagger" style="--i:0">
+      <div class="home-kicker">
+        <span class="home-kicker-line"></span>
+        <span id="resKicker">SIGNAL LOST</span>
+        <span class="home-kicker-line"></span>
       </div>
-      <div id="resUnlockBanner" class="glass-amber hidden stagger" style="--i:2;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;">
-        <img id="resUnlockThumb" style="width:40px;height:40px;object-fit:contain;" alt="">
-        <div style="flex:1;min-width:0;">
-          <div id="resUnlockTitle" style="font-size:12px;font-weight:900;color:#fcd34d;"></div>
-          <div id="resUnlockSub" style="font-size:10px;color:#e2e8f0;"></div>
+      <div class="res-stage-tag" id="resStageTag">CH.01-1 · 废弃高速</div>
+    </div>
+
+    <div class="res-body">
+      <div class="res-hero-card chamfer stagger" style="--i:1">
+        <div class="res-pedestal">
+          <div class="res-floor-ring" id="resFloorRing"></div>
+          <img id="resHeroAura" class="res-aura" alt="">
+          <img id="resHeroImg" class="res-hero-img" alt="">
+        </div>
+        <div class="res-hero-info">
+          <div class="res-title-row">
+            <div id="resTitle" class="res-title title-shadow">防线失守</div>
+            <div id="resStamp">KIA</div>
+          </div>
+          <div id="resSub" class="res-sub tabular">生存 00:00 · Lv.1</div>
+          <div>
+            <div class="res-prog-meta"><span>战区推进度</span><span id="resProgPct" class="tabular">0%</span></div>
+            <div class="res-prog-track"><div class="res-prog-fill" id="resProgFill" style="width:0%"></div></div>
+          </div>
+          <div class="res-loot-row tabular">
+            <span class="res-loot-pill" style="color:#fcd34d;border-color:rgba(251,191,36,0.34);">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9"/></svg>
+              <span id="resGoldGain">+0</span>
+            </span>
+            <span class="res-loot-pill" style="color:#7dd3fc;border-color:rgba(56,189,248,0.34);">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.2 8.5 22 9.4 17 14.2 18.2 21 12 17.7 5.8 21 7 14.2 2 9.4 8.8 8.5 12 2"/></svg>
+              <span id="resMeritGain">+0</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="res-right-col">
+        <div class="res-grid tabular stagger" style="--i:2">
+          <div class="stat-cell" style="--sc:#fbbf24;">
+            <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="6"/><path d="M9 19v-2h6v2"/><circle cx="10" cy="10" r="1" fill="currentColor"/><circle cx="14" cy="10" r="1" fill="currentColor"/></svg></span>
+            <div class="stat-v" id="resKills">0</div><div class="stat-k">歼敌数</div>
+          </div>
+          <div class="stat-cell" style="--sc:#38bdf8;">
+            <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+            <div class="stat-v" id="resParries">0</div><div class="stat-k">极限闪避</div>
+          </div>
+          <div class="stat-cell" style="--sc:#fb923c;">
+            <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2s4 4 4 9a4 4 0 1 1-8 0c0-2 1-4 1-4s0 2 2 2 1-7 1-7z"/></svg></span>
+            <div class="stat-v" id="resHz">0</div><div class="stat-k">爆物清场</div>
+          </div>
+          <div class="stat-cell" style="--sc:#fb7185;">
+            <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></span>
+            <div class="stat-v" id="resWp">0</div><div class="stat-k">弱点狙杀</div>
+          </div>
+          <div class="stat-cell" style="--sc:#c084fc;">
+            <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.2 8.5 22 9.4 17 14.2 18.2 21 12 17.7 5.8 21 7 14.2 2 9.4 8.8 8.5 12 2"/></svg></span>
+            <div class="stat-v" id="resArts">0</div><div class="stat-k">神话 / 秘宝</div>
+          </div>
+          <div class="stat-cell" style="--sc:#34d399;">
+            <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M9 12l2 2 4-4"/></svg></span>
+            <div class="stat-v" id="resReward" style="font-size:13.5px;line-height:1.45;">+0</div><div class="stat-k">金币 / 战功</div>
+          </div>
+        </div>
+
+        <div id="resTipBar" class="res-tip-bar stagger" style="--i:2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+          <span id="resTipText">战术复盘加载中...</span>
+        </div>
+
+        <div id="resUnlockBanner" class="glass-amber hidden chamfer-sm stagger" style="--i:3;padding:9px 11px;display:flex;align-items:center;gap:10px;">
+          <img id="resUnlockThumb" style="width:38px;height:38px;object-fit:contain;" alt="">
+          <div style="flex:1;min-width:0;">
+            <div id="resUnlockTitle" style="font-size:12px;font-weight:900;color:#fcd34d;"></div>
+            <div id="resUnlockSub" style="font-size:10px;color:#e2e8f0;"></div>
+          </div>
         </div>
       </div>
     </div>
-    <div class="stagger" style="--i:3;display:flex;gap:10px;position:relative;z-index:2;">
-      <button class="btn glass" id="btnBackLobby" style="flex:1;padding:13px;font-size:13px;">返回基地</button>
-      <button class="btn btn-amber chamfer" id="btnResReplay" style="flex:1.2;padding:13px;font-size:14px;">再次出击</button>
+
+    <div class="res-actions stagger" style="--i:4">
+      <button class="btn glass chamfer-sm" id="btnBackLobby">返回基地</button>
+      <button class="cta-start chamfer btn-shine" id="btnResReplay">再次出击</button>
+    </div>
+  </div>
+
+  <!-- 重置存档二次确认弹窗 -->
+  <div id="resetModal">
+    <div class="reset-card chamfer">
+      <div style="text-align:center;">
+        <div style="font-size:10px;font-weight:900;letter-spacing:0.26em;color:#fb7185;">SYSTEM RESET // WARNING</div>
+        <div style="font-size:20px;font-weight:900;color:#f8fafc;margin-top:4px;letter-spacing:0.08em;">重置全部存档</div>
+        <p style="font-size:12px;line-height:1.55;color:#cbd5e1;margin:10px 0 16px;">将清空所有通关进度、金币、战功、永久强化、解锁装备与涂装，恢复为初始新兵存档。此操作不可撤销。</p>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn glass chamfer-sm" id="btnResetCancel" style="flex:1;padding:11px;font-size:13px;">取消</button>
+        <button class="btn btn-danger chamfer-sm" id="btnResetConfirm" style="flex:1.1;padding:11px;font-size:13px;">确认重置</button>
+      </div>
     </div>
   </div>
 
@@ -3246,6 +3458,17 @@ class MetaManagerV4 {
 
   save() {
     writeStorage(this.data);
+  }
+
+  resetSave() {
+    try {
+      if (typeof localStorage !== 'undefined' && localStorage) {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    } catch (e) {}
+    this.data = createDefaultMetaV4();
+    this.save();
+    return this.data;
   }
 
   getStarterItemsList() {
@@ -8457,6 +8680,20 @@ module.exports = { RendererV4 };
   const updateMuteBtn = () => { $('btnMute').innerHTML = sound.muted ? SVG_MUTE_ON : SVG_MUTE_OFF; };
   updateMuteBtn();
   $('btnMute').onclick = () => { sound.toggleMute(); updateMuteBtn(); };
+  $('btnResetSave').onclick = () => { $('resetModal').classList.add('show'); };
+  $('btnResetCancel').onclick = () => { $('resetModal').classList.remove('show'); };
+  $('resetModal').addEventListener('click', (e) => {
+    if (e.target === $('resetModal')) $('resetModal').classList.remove('show');
+  });
+  $('btnResetConfirm').onclick = () => {
+    meta.resetSave();
+    selectedChapterId = 1;
+    selectedSubStage = 1;
+    $('resetModal').classList.remove('show');
+    syncTopChrome();
+    goView('home');
+    showBanner('存档已重置为初始状态', 'info');
+  };
   $('homeTreeIco').innerHTML = `${SVG_TREE}<span>30关解锁路线</span>`;
   $('homeStageIco').innerHTML = `${SVG_MAP}<span>切换战区部署</span>`;
   $('hudKills').innerHTML = `${SVG_SKULL}<span>0</span>`;
@@ -9562,14 +9799,38 @@ module.exports = { RendererV4 };
     rig.className = 'cam-result';
 
     const win = !!summary.victory;
+    const ro = $('resultOverlay');
+    ro.classList.toggle('mode-win', win);
+    ro.classList.toggle('mode-kia', !win);
     $('resGlow').style.background = win
-      ? 'radial-gradient(ellipse at 50% 35%, rgba(16,185,129,0.34), rgba(245,158,11,0.12) 48%, rgba(0,0,0,0) 72%)'
-      : 'radial-gradient(ellipse at 50% 35%, rgba(239,68,68,0.34), rgba(0,0,0,0) 72%)';
+      ? 'radial-gradient(ellipse at 50% 35%, rgba(16,185,129,0.34), rgba(245,158,11,0.14) 48%, rgba(0,0,0,0) 72%)'
+      : 'radial-gradient(ellipse at 50% 35%, rgba(239,68,68,0.32), rgba(0,0,0,0) 72%)';
     $('resKicker').textContent = win ? 'MISSION ACCOMPLISHED' : 'SIGNAL LOST';
     $('resKicker').style.color = win ? '#34d399' : '#f87171';
-    $('resTitle').textContent = win ? '战区肃清 · 胜利' : '防线失守';
+    const ch = summary.chapterId === 99 ? null : (CHAPTERS_V4.find((c) => c.id === summary.chapterId) || CHAPTERS_V4[0]);
+    const stCfg = ch ? buildStageConfig(ch, summary.subStage || 1) : null;
+    $('resStageTag').textContent = stCfg ? `${stCfg.stageCode} · ${ch.name}` : 'CH.?? · 未知频段';
+
+    const sk = SKINS_V4.find((s) => s.id === meta.data.equippedSkin) || SKINS_V4[0];
+    $('resHeroImg').src = SPRITE_DATA['skin_' + sk.id + '_hero'] || '';
+    const ra = $('resHeroAura');
+    if (sk.auraImg && SPRITE_DATA[sk.auraImg]) {
+      ra.src = SPRITE_DATA[sk.auraImg];
+      ra.style.display = 'block';
+    } else {
+      ra.style.display = 'none';
+    }
+    const rRing = $('resFloorRing');
+    if (rRing) rRing.style.borderColor = win ? 'rgba(52,211,153,0.72)' : 'rgba(248,113,113,0.66)';
+
+    $('resTitle').textContent = win ? '战区肃清' : '防线失守';
     $('resTitle').style.color = win ? '#34d399' : '#f87171';
-    $('resSub').textContent = `生存 ${fmtTime(summary.elapsed)} · 等级 Lv.${summary.level}`;
+    $('resSub').textContent = `生存 ${fmtTime(summary.elapsed)} · Lv.${summary.level}`;
+
+    const prog = win ? 100 : Math.min(99, Math.round(((summary.elapsed || 0) / Math.max(1, engine.runDuration || 600)) * 100));
+    $('resProgPct').textContent = `${prog}%`;
+    $('resProgFill').style.width = '0%';
+    requestAnimationFrame(() => { $('resProgFill').style.width = `${prog}%`; });
 
     const stamp = $('resStamp');
     const rank = win ? ((summary.parries || 0) >= 3 || (summary.mythics || []).length >= 1 ? 'S' : ((summary.kills || 0) >= 40 ? 'A' : 'B')) : 'KIA';
@@ -9584,7 +9845,19 @@ module.exports = { RendererV4 };
     animateNum($('resWp'), summary.weakpointHits || 0);
     animateNum($('resHz'), summary.hazardBlasts || 0);
     const rg = res.goldGain || 0, rm = res.meritGain || 0;
+    animateNum($('resGoldGain'), rg, 520, (p) => `+${Math.round(rg * p)}`);
+    animateNum($('resMeritGain'), rm, 520, (p) => `+${Math.round(rm * p)}`);
     animateNum($('resReward'), 1, 520, (p) => `+${Math.round(rg * p)} / +${Math.round(rm * p)}`);
+
+    if (win) {
+      $('resTipText').textContent = '行动完成：战区威胁已肃清，记得查看基地永久强化与军械解锁进度。';
+    } else if ((summary.parries || 0) === 0) {
+      $('resTipText').textContent = '战术建议：敌人抬手或弹幕贴近时按「闪避」触发极限闪避，可减半冷却并回复生命。';
+    } else if ((summary.hazardBlasts || 0) === 0) {
+      $('resTipText').textContent = '战术建议：推右下角瞄准摇杆可穿透敌群击爆油桶与冰罐，大幅减轻尸潮压力。';
+    } else {
+      $('resTipText').textContent = '战术建议：返回基地提升永久血量或调整初始核心装备，再次冲击本战区。';
+    }
 
     // Smart next stage button
     resHasNextStage = false;
