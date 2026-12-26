@@ -63,9 +63,11 @@
   }
   /* 横屏 UI 响应式适配 */
   #appShell.is-landscape #hudOverlay {
-    padding: 8px calc(max(14px, var(--safe-bot)) + 4px) 10px calc(max(14px, var(--safe-top)) + 4px);
+    padding: 5px calc(max(10px, var(--safe-bot)) + 4px) 8px calc(max(10px, var(--safe-top)) + 4px);
   }
-  #appShell.is-landscape .boss-hud { max-width: 46%; }
+  #appShell.is-landscape .hud-bars { max-width: 44%; }
+  #appShell.is-landscape .hud-meta-row { max-width: 48%; }
+  #appShell.is-landscape .boss-hud { max-width: 40%; }
   #appShell.is-landscape .hud-hint { opacity: 0 !important; pointer-events: none; }
   #appShell.is-landscape #prepOverlay {
     display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto 1fr;
@@ -559,61 +561,62 @@
   }
   .route-rw img { width: 20px; height: 20px; object-fit: contain; }
 
-  /* ==================== 6. 战斗 HUD（精简透空布局） + 入场/阵亡条带 ==================== */
+  /* ==================== 6. 战斗 HUD（极致紧凑透空布局） + 入场/阵亡条带 ==================== */
   #hudOverlay {
     position: absolute; inset: 0; z-index: 22; pointer-events: none;
     display: flex; flex-direction: column; justify-content: space-between;
-    padding: calc(max(10px, var(--safe-top)) + 2px) 11px calc(max(10px, var(--safe-bot)) + 6px);
+    padding: calc(max(6px, var(--safe-top))) 9px calc(max(8px, var(--safe-bot)) + 4px);
   }
-  .hud-top { display: flex; flex-direction: column; gap: 5px; }
-  .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .hud-top { display: flex; flex-direction: column; gap: 3px; }
+  .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
   .hud-pill {
-    pointer-events: auto; display: inline-flex; align-items: center; gap: 6px;
-    padding: 4px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 900;
+    pointer-events: auto; display: inline-flex; align-items: center; gap: 4px;
+    padding: 2.5px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 900;
     background: rgba(8,12,18,0.72); border: 1px solid rgba(255,255,255,0.13); color: #f8fafc;
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   }
-  .hud-pill svg { width: 11px; height: 11px; flex-shrink: 0; }
+  .hud-pill svg { width: 10px; height: 10px; flex-shrink: 0; }
   .hud-lv-chip {
-    padding: 1px 5px; border-radius: 99px; font-size: 9px; font-weight: 900;
+    padding: 0.5px 4px; border-radius: 99px; font-size: 8.5px; font-weight: 900;
     background: rgba(245,158,11,0.22); border: 1px solid rgba(251,191,36,0.52); color: #fcd34d;
   }
   .hud-ico-btn {
-    position: relative; pointer-events: auto; width: 34px; height: 34px; border-radius: 50%;
+    position: relative; pointer-events: auto; width: 28px; height: 28px; border-radius: 50%;
     padding: 0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     background: rgba(8,12,18,0.74); border: 1px solid rgba(255,255,255,0.16); color: #f1f5f9;
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     transition: transform 0.14s ease, border-color 0.2s ease;
   }
   .hud-ico-btn:active { transform: scale(0.92); }
-  .hud-ico-btn svg { width: 16px; height: 16px; }
+  .hud-ico-btn svg { width: 14px; height: 14px; }
   .bag-badge {
-    position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 3px;
-    border-radius: 999px; background: #38bdf8; color: #04131d; font-size: 8.5px; font-weight: 900;
+    position: absolute; top: -3px; right: -3px; min-width: 14px; height: 14px; padding: 0 3px;
+    border-radius: 999px; background: #38bdf8; color: #04131d; font-size: 8px; font-weight: 900;
     display: inline-flex; align-items: center; justify-content: center;
   }
   .bag-badge.fuse { background: #f43f5e; color: #fff; animation: mythicPulse 1.4s infinite; }
-  .hud-bars { display: flex; flex-direction: column; gap: 3px; }
-  .bar-hp-row { display: flex; align-items: center; gap: 6px; }
-  .bar-wrap { flex: 1; height: 7px; border-radius: 999px; background: rgba(8,12,18,0.78); overflow: hidden; border: 1px solid rgba(255,255,255,0.14); }
-  .bar-sm { flex: none; width: 100%; height: 3px; border: none; background: rgba(8,12,18,0.68); }
+  .hud-bars { display: flex; flex-direction: column; gap: 2px; }
+  .bar-hp-row { display: flex; align-items: center; gap: 5px; }
+  .bar-wrap { flex: 1; height: 5px; border-radius: 999px; background: rgba(8,12,18,0.78); overflow: hidden; border: 1px solid rgba(255,255,255,0.14); }
+  .bar-sm { flex: none; width: 100%; height: 2.5px; border: none; background: rgba(8,12,18,0.68); }
   .bar-hp { height: 100%; background: linear-gradient(90deg, #dc2626, #f59e0b 65%, #34d399); transition: width 0.14s; }
   .bar-xp { height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); transition: width 0.14s; }
-  .hud-hp-num { font-size: 9.5px; font-weight: 900; color: #e2e8f0; text-shadow: 0 1px 4px #000; white-space: nowrap; }
+  .hud-hp-num { font-size: 8.5px; font-weight: 900; color: #e2e8f0; text-shadow: 0 1px 4px #000; white-space: nowrap; }
+  .hud-meta-row { display: flex; align-items: center; gap: 5px; min-height: 0; flex-wrap: nowrap; }
   .mission-pill {
-    align-self: flex-start; max-width: 64%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 800;
+    max-width: 58%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    padding: 2px 7px; border-radius: 999px; font-size: 9px; font-weight: 800;
     background: rgba(10,16,24,0.78); border: 1px solid rgba(251,191,36,0.42); color: #fde68a;
   }
-  .hud-mythics { display: flex; gap: 5px; flex-wrap: wrap; max-width: 66%; }
+  .hud-mythics { display: flex; gap: 3px; flex-wrap: nowrap; align-items: center; }
   .hud-m-chip {
-    width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
     background: rgba(42,10,20,0.86); border: 1.5px solid rgba(251,113,133,0.78);
-    box-shadow: 0 0 10px rgba(244,63,94,0.3);
+    box-shadow: 0 0 8px rgba(244,63,94,0.28);
   }
-  .hud-m-chip img { width: 20px; height: 20px; object-fit: contain; }
-  .boss-hud { max-width: 78%; padding: 5px 8px; border-radius: 10px; background: rgba(34,10,18,0.82); border-left: 3px solid #ef4444; border-top: 1px solid rgba(244,63,94,0.42); border-right: 1px solid rgba(244,63,94,0.42); border-bottom: 1px solid rgba(244,63,94,0.42); display: flex; flex-direction: column; gap: 3px; }
-  .boss-bar-bg { height: 6px; border-radius: 999px; background: rgba(0,0,0,0.55); overflow: hidden; }
+  .hud-m-chip img { width: 15px; height: 15px; object-fit: contain; }
+  .boss-hud { max-width: 68%; padding: 3.5px 7px; border-radius: 9px; background: rgba(34,10,18,0.82); border-left: 3px solid #ef4444; border-top: 1px solid rgba(244,63,94,0.42); border-right: 1px solid rgba(244,63,94,0.42); border-bottom: 1px solid rgba(244,63,94,0.42); display: flex; flex-direction: column; gap: 2px; }
+  .boss-bar-bg { height: 5px; border-radius: 999px; background: rgba(0,0,0,0.55); overflow: hidden; }
   .boss-hp-fill { height: 100%; background: linear-gradient(90deg, #be123c, #fb7185); }
   .boss-sub-bg { height: 3px; border-radius: 999px; background: rgba(0,0,0,0.55); overflow: hidden; }
   .boss-sh-fill { height: 100%; background: #38bdf8; }
@@ -705,7 +708,7 @@
   #appShell.is-landscape #btnDash { width: 56px; height: 56px; right: 170px; bottom: 26px; }
   #appShell.is-landscape #btnUlt  { width: 58px; height: 58px; right: 138px; bottom: 112px; }
   .ult-cancel-zone {
-    position: absolute; top: 162px; right: 16px; z-index: 30; pointer-events: none;
+    position: absolute; top: 130px; right: 14px; z-index: 30; pointer-events: none;
     padding: 8px 14px; border-radius: 999px;
     background: rgba(69,10,10,0.76); border: 1.5px solid rgba(248,113,113,0.62);
     color: #fecaca; font-size: 11px; font-weight: 900; letter-spacing: 0.08em;
@@ -714,7 +717,7 @@
     opacity: 0; transform: scale(0.9);
     transition: opacity 0.16s ease, transform 0.16s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   }
-  #appShell.is-landscape .ult-cancel-zone { top: 126px; right: 18px; }
+  #appShell.is-landscape .ult-cancel-zone { top: 102px; right: 14px; }
   .ult-cancel-zone.show { opacity: 1; transform: scale(1); }
   .ult-cancel-zone.hot {
     background: rgba(220,38,38,0.92); border-color: #fef2f2; color: #ffffff;
@@ -1185,8 +1188,10 @@
         </div>
         <div class="bar-wrap bar-sm"><div class="bar-xp" id="xpBar" style="width:0%"></div></div>
       </div>
-      <div class="mission-pill hidden" id="missionPill">任务</div>
-      <div class="hud-mythics" id="hudMythics"></div>
+      <div class="hud-meta-row">
+        <div class="mission-pill hidden" id="missionPill">任务</div>
+        <div class="hud-mythics" id="hudMythics"></div>
+      </div>
       <div class="boss-hud hidden" id="bossHud">
         <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:900;color:#fecaca;">
           <span id="bossName">BOSS</span><span id="bossHpText" class="tabular">0 / 0</span>
@@ -8360,16 +8365,39 @@ class RendererV4 {
       .slice(0, 3);
     const list = high.concat(low);
     const cx = w * 0.5, cy = h * 0.5;
+    const isLand = w > h;
+    const minX = 24, maxX = w - 24;
+    const minY = isLand ? 60 : 78;
+    const maxY = isLand ? h - 28 : h - 134;
+    const visPadYTop = isLand ? 54 : 72;
+    const visPadYBot = isLand ? 24 : 118;
+    const medR = isLand ? 12 : 13.5;
+    const spSz = isLand ? 18 : 20;
     const t = engine.elapsed || 0;
     for (let i = 0; i < list.length; i++) {
       const poi = list[i];
       const sx = poi.x - engine.camX + cx;
       const sy = poi.y - engine.camY + cy;
-      if (sx > 32 && sx < w - 32 && sy > 96 && sy < h - 102) continue;
-      const ang = Math.atan2(sy - cy, sx - cx);
-      const rad = Math.min(w * 0.42, h * 0.35);
-      const ax = clamp(cx + Math.cos(ang) * rad, 26, w - 26);
-      const ay = clamp(cy + Math.sin(ang) * rad, 118, h - 118);
+      if (sx > 22 && sx < w - 22 && sy > visPadYTop && sy < h - visPadYBot) continue;
+      const dx = sx - cx, dy = sy - cy;
+      const ang = Math.atan2(dy, dx);
+      // Ray-to-rectangle screen-edge projection so icons hug actual viewport edges
+      const tx = dx > 1e-4 ? (maxX - cx) / dx : (dx < -1e-4 ? (minX - cx) / dx : Infinity);
+      const ty = dy > 1e-4 ? (maxY - cy) / dy : (dy < -1e-4 ? (minY - cy) / dy : Infinity);
+      const sc = Math.min(tx, ty);
+      let ax = clamp(cx + dx * sc, minX, maxX);
+      let ay = clamp(cy + dy * sc, minY, maxY);
+
+      // Avoid top-right circular radar
+      const radarLimitY = isLand ? 102 : 124;
+      if (ax > w - 74 && ay < radarLimitY) {
+        if (Math.abs(ax - maxX) < Math.abs(ay - minY)) ay = radarLimitY + 2;
+        else ax = w - 76;
+      }
+      // Avoid Landscape bottom thumb-control zones (move stick / aim stick + skill buttons)
+      if (isLand && ax < 166 && ay > h - 144) ay = Math.min(ay, h - 146);
+      if (isLand && ax > w - 226 && ay > h - 166) ay = Math.min(ay, h - 168);
+
       const accent = poi.color || (poi.kind === 'boss' ? '#ef4444' : (poi.kind === 'mission' ? '#38bdf8' : (poi.kind === 'sanctuary' ? '#f43f5e' : '#fbbf24')));
       const pulse = 1 + Math.sin(t * 5.2 + i) * 0.12;
 
@@ -8381,14 +8409,14 @@ class RendererV4 {
         ctx.strokeStyle = accent;
         ctx.globalAlpha = 0.4;
         ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.arc(0, 0, 16.5 * pulse, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, (medR + 2.5) * pulse, 0, Math.PI * 2); ctx.stroke();
         ctx.globalAlpha = 1;
       }
 
       // 3D-shaded metallic directional chevron beak pointing toward target
       ctx.save();
       ctx.rotate(ang);
-      const gradBeak = ctx.createLinearGradient(10, -7, 24, 7);
+      const gradBeak = ctx.createLinearGradient(medR - 3, -6.5, medR + 9, 6.5);
       gradBeak.addColorStop(0, accent);
       gradBeak.addColorStop(0.55, '#fef08a');
       gradBeak.addColorStop(1, accent);
@@ -8396,10 +8424,10 @@ class RendererV4 {
       ctx.strokeStyle = 'rgba(8,12,18,0.85)';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.moveTo(23, 0);
-      ctx.lineTo(11, -7.2);
-      ctx.lineTo(14, 0);
-      ctx.lineTo(11, 7.2);
+      ctx.moveTo(medR + 8, 0);
+      ctx.lineTo(medR - 2.5, -6.5);
+      ctx.lineTo(medR + 0.5, 0);
+      ctx.lineTo(medR - 2.5, 6.5);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -8407,22 +8435,22 @@ class RendererV4 {
 
       // Compact dark-glass circular medallion with metallic bevel rim
       ctx.fillStyle = 'rgba(9,13,20,0.88)';
-      ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, medR, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = accent;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.8;
       ctx.stroke();
 
       // Mini 3D Blender sprite inside the medallion (zero emojis!)
       const pk = poi.propKey || (poi.kind === 'boss' ? 'zombie_boss' : (poi.kind === 'crate' ? 'prop_crate_supply' : 'prop_medkit'));
-      if (!this._drawPropSprite(ctx, pk, 0, 0, 21, 1)) {
+      if (!this._drawPropSprite(ctx, pk, 0, 0, spSz, 1)) {
         ctx.fillStyle = accent;
-        ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(5, 0); ctx.lineTo(0, 5); ctx.lineTo(-5, 0); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(0, -4.5); ctx.lineTo(4.5, 0); ctx.lineTo(0, 4.5); ctx.lineTo(-4.5, 0); ctx.closePath(); ctx.fill();
       }
 
       // Crisp distance badge below
       const dm = poi.distMeters != null ? `${poi.distMeters}m` : '';
       if (dm) {
-        this._drawPillLabel(ctx, dm, 0, 20.5, '#f8fafc', `${accent}aa`, 8.5);
+        this._drawPillLabel(ctx, dm, 0, medR + 6.5, '#f8fafc', `${accent}aa`, isLand ? 8 : 8.5);
       }
       ctx.restore();
     }
@@ -8430,9 +8458,9 @@ class RendererV4 {
 
   _drawMinimap(ctx, engine, w, h) {
     const isLand = w > h;
-    const rad = isLand ? 30 : 33;
-    const cx = w - (isLand ? 48 : 43);
-    const cy = isLand ? 84 : 108;
+    const rad = isLand ? 26 : 28;
+    const cx = w - 38;
+    const cy = isLand ? 66 : 88;
     const sc = (rad * 1.92) / engine.worldSize;
     const ox = cx - rad * 0.96;
     const oy = cy - rad * 0.96;
