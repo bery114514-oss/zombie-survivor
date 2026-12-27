@@ -400,18 +400,6 @@
     user-select: text; -webkit-user-select: text; outline: none;
   }
   .save-code-input:focus { border-color: #38bdf8; }
-  #btnCamPeek {
-    position: absolute; top: 146px; right: 20px; z-index: 28; pointer-events: auto;
-    width: 38px; height: 38px; border-radius: 50%; padding: 0; touch-action: none;
-    display: inline-flex; align-items: center; justify-content: center; cursor: grab;
-    background: rgba(8,12,18,0.74); border: 1.5px solid rgba(255,255,255,0.22); color: #e2e8f0;
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    box-shadow: 0 6px 16px rgba(0,0,0,0.45);
-    transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-  }
-  #btnCamPeek svg { width: 17px; height: 17px; }
-  #btnCamPeek.peeking { border-color: #fbbf24; color: #fde047; box-shadow: 0 0 18px rgba(251,191,36,0.62); transform: scale(1.08); }
-  #appShell.is-landscape #btnCamPeek { top: 112px; right: 26px; }
 
   /* ==================== 底部悬浮导航栏 + 丝滑滑块 ==================== */
   #bottomNav {
@@ -794,7 +782,7 @@
   #appShell.is-landscape #btnDash { width: 58px; height: 58px; right: 204px; bottom: 44px; }
   #appShell.is-landscape #btnUlt  { width: 60px; height: 60px; right: 174px; bottom: 132px; }
   .ult-cancel-zone {
-    position: absolute; top: 146px; right: 72px; z-index: 30; pointer-events: none;
+    position: absolute; top: 146px; right: 20px; z-index: 30; pointer-events: none;
     padding: 8px 14px; border-radius: 999px;
     background: rgba(69,10,10,0.76); border: 1.5px solid rgba(248,113,113,0.62);
     color: #fecaca; font-size: 11px; font-weight: 900; letter-spacing: 0.08em;
@@ -803,7 +791,7 @@
     opacity: 0; transform: scale(0.9);
     transition: opacity 0.16s ease, transform 0.16s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   }
-  #appShell.is-landscape .ult-cancel-zone { top: 112px; right: 80px; }
+  #appShell.is-landscape .ult-cancel-zone { top: 112px; right: 26px; }
   .ult-cancel-zone.show { opacity: 1; transform: scale(1); }
   .ult-cancel-zone.hot {
     background: rgba(220,38,38,0.92); border-color: #fef2f2; color: #ffffff;
@@ -1294,11 +1282,8 @@
       </div>
     </div>
     <div class="ult-cancel-zone" id="ultCancelZone">拖到此处取消</div>
-    <button id="btnCamPeek" type="button" title="按住拖动查看视野" aria-label="移动视角">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.6"/></svg>
-    </button>
     <div class="hud-bot">
-      <div class="hud-hint" id="hudHint">左移右瞄 · 手动瞄准可引爆油桶</div>
+      <div class="hud-hint" id="hudHint">左移右瞄 · 拖右上屏移动视角</div>
       <div class="action-cluster">
         <button class="act-btn" id="btnDash">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
@@ -4522,7 +4507,7 @@ class SurvivorEngineV4 {
 
   setCameraPeekOffset(ox, oy) {
     const d = Math.hypot(ox, oy);
-    const maxD = 640;
+    const maxD = 760;
     const sc = d > maxD ? maxD / d : 1;
     this.camPeek = { active: true, mode: 'offset', offsetX: ox * sc, offsetY: oy * sc, worldX: 0, worldY: 0 };
   }
@@ -7262,7 +7247,7 @@ class RendererV4 {
     ctx.restore();
   }
 
-  render(ctx, engine, joystickState = null, aimJoyState = null) {
+  render(ctx, engine, joystickState = null, aimJoyState = null, camPanState = null) {
     const w = engine.viewW;
     const h = engine.viewH;
     const ox = w * 0.5 - engine.camX;
@@ -7379,6 +7364,9 @@ class RendererV4 {
       if (engine.camPeek && engine.camPeek.active) {
         const isLand = w > h;
         this._drawPillLabel(ctx, '移动视角中 · 松手回位', w * 0.5, isLand ? 48 : 108, '#fef08a', '#f59e0bcc', 10);
+      }
+      if (camPanState && camPanState.active && camPanState.mode === 'drag' && camPanState.moved) {
+        this._drawCamPanRing(ctx, camPanState);
       }
       if (joystickState && (joystickState.active || joystickState.fixed)) this._drawJoystick(ctx, joystickState);
       if (aimJoyState && (aimJoyState.active || aimJoyState.fixed)) this._drawAimStick(ctx, aimJoyState, engine);
@@ -9076,6 +9064,32 @@ class RendererV4 {
     ctx.stroke();
     ctx.restore();
   }
+
+  _drawCamPanRing(ctx, cp) {
+    const sx = cp.sx, sy = cp.sy, cx = cp.cx, cy = cp.cy;
+    if (!Number.isFinite(sx) || !Number.isFinite(sy) || !Number.isFinite(cx) || !Number.isFinite(cy)) return;
+    ctx.save();
+    // Connecting vector from drag anchor to current finger
+    ctx.strokeStyle = 'rgba(251,191,36,0.52)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(cx, cy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // Anchor ring at initial touch point
+    ctx.strokeStyle = 'rgba(251,191,36,0.68)';
+    ctx.fillStyle = 'rgba(251,191,36,0.12)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(sx, sy, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Current finger dot
+    ctx.fillStyle = 'rgba(254,240,138,0.88)';
+    ctx.strokeStyle = 'rgba(245,158,11,0.92)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
 }
 
 module.exports = { RendererV4 };
@@ -9379,7 +9393,7 @@ module.exports = { RendererV4 };
   const joystick = { active: false, fixed: false, id: null, homeX: 76, homeY: 750, sx: 76, sy: 750, cx: 76, cy: 750, baseR: 44, moved: false };
   const aimJoy = { active: false, fixed: false, id: null, sx: 326, sy: 762, cx: 326, cy: 762, baseR: 38 };
   const ultDrag = { active: false, id: null, sx: 0, sy: 0, moved: false };
-  const camPan = { active: false, id: null, mode: null, sx: 0, sy: 0, moved: false };
+  const camPan = { active: false, id: null, mode: null, sx: 0, sy: 0, cx: 0, cy: 0, moved: false };
 
   function clientToLogical(clientX, clientY, el) {
     const r = el.getBoundingClientRect();
@@ -10069,8 +10083,6 @@ module.exports = { RendererV4 };
     aimJoy.cx = aimJoy.sx; aimJoy.cy = aimJoy.sy;
     ultDrag.active = false; ultDrag.id = null; ultDrag.moved = false;
     camPan.active = false; camPan.id = null; camPan.mode = null; camPan.moved = false;
-    const cp = $('btnCamPeek');
-    if (cp) cp.classList.remove('peeking');
     const cz = $('ultCancelZone');
     if (cz) { cz.classList.remove('show'); cz.classList.remove('hot'); }
     const ub = $('btnUlt');
@@ -10524,30 +10536,6 @@ module.exports = { RendererV4 };
     aimJoy.cy = d > maxR ? aimJoy.sy + (dy / d) * maxR : y;
     engine.setAimInput(true, d > 2 ? dx : 0, d > 2 ? dy : 0);
   };
-  const btnCamPeekEl = $('btnCamPeek');
-  btnCamPeekEl.addEventListener('pointerdown', (e) => {
-    if (engine.state !== 'playing' && engine.state !== 'ult_aim') return;
-    e.preventDefault();
-    e.stopPropagation();
-    const pt = clientToLogical(e.clientX, e.clientY, shell);
-    camPan.active = true; camPan.id = e.pointerId; camPan.mode = 'button'; camPan.sx = pt.x; camPan.sy = pt.y; camPan.moved = true;
-    try { btnCamPeekEl.setPointerCapture(e.pointerId); } catch (_) {}
-    btnCamPeekEl.classList.add('peeking');
-  });
-  btnCamPeekEl.addEventListener('pointermove', (e) => {
-    if (!camPan.active || camPan.mode !== 'button' || e.pointerId !== camPan.id) return;
-    e.preventDefault();
-    const pt = clientToLogical(e.clientX, e.clientY, shell);
-    engine.setCameraPeekOffset((pt.x - camPan.sx) * 5.2, (pt.y - camPan.sy) * 5.2);
-  });
-  const endCamBtn = (e) => {
-    if (!camPan.active || camPan.mode !== 'button' || (e.pointerId !== undefined && e.pointerId !== camPan.id)) return;
-    camPan.active = false; camPan.id = null; camPan.mode = null; camPan.moved = false;
-    btnCamPeekEl.classList.remove('peeking');
-    engine.clearCameraPeek();
-  };
-  btnCamPeekEl.addEventListener('pointerup', endCamBtn);
-  btnCamPeekEl.addEventListener('pointercancel', endCamBtn);
 
   canvas.addEventListener('pointerdown', (e) => {
     if (engine.state !== 'playing' && engine.state !== 'ult_aim') return;
@@ -10575,11 +10563,15 @@ module.exports = { RendererV4 };
       updateAimFromPoint(pt.x, pt.y);
       return;
     }
-    // 3. In Landscape, right open area supports drag-to-peek camera (tap still triggers weakpoint snipe)
+    // 3. Screen-edge / upper-right direct drag-to-pan camera (Honor-of-Kings style, both orientations)
     const distHome = Math.hypot(pt.x - joystick.homeX, pt.y - joystick.homeY);
-    if (isLandscapeBattle && pt.x >= engine.viewW * 0.56 && distHome > joystick.baseR + 36) {
+    const inCamPanZone = isLandscapeBattle
+      ? (pt.x >= engine.viewW * 0.48 || (pt.y <= engine.viewH * 0.30 && pt.x >= engine.viewW * 0.28))
+      : ((pt.x >= engine.viewW * 0.48 && pt.y <= engine.viewH * 0.60) || pt.y <= engine.viewH * 0.32);
+    if (inCamPanZone && distHome > joystick.baseR + 36) {
       if (!camPan.active) {
-        camPan.active = true; camPan.id = e.pointerId; camPan.mode = 'drag'; camPan.sx = pt.x; camPan.sy = pt.y; camPan.moved = false;
+        camPan.active = true; camPan.id = e.pointerId; camPan.mode = 'drag';
+        camPan.sx = pt.x; camPan.sy = pt.y; camPan.cx = pt.x; camPan.cy = pt.y; camPan.moved = false;
         try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       }
       return;
@@ -10611,9 +10603,10 @@ module.exports = { RendererV4 };
         const ox = mm.cx - mm.rad * 0.96, oy = mm.cy - mm.rad * 0.96;
         engine.setCameraPeekWorld((pt.x - ox) / sc, (pt.y - oy) / sc);
       } else {
+        camPan.cx = pt.x; camPan.cy = pt.y;
         const dx = pt.x - camPan.sx, dy = pt.y - camPan.sy;
-        if (Math.hypot(dx, dy) > 10) camPan.moved = true;
-        if (camPan.moved) engine.setCameraPeekOffset(dx * 2.4, dy * 2.4);
+        if (Math.hypot(dx, dy) > 8) camPan.moved = true;
+        if (camPan.moved) engine.setCameraPeekOffset(dx * 2.6, dy * 2.6);
       }
       return;
     }
@@ -10635,7 +10628,6 @@ module.exports = { RendererV4 };
         engine.handleWorldTap(camPan.sx, camPan.sy);
       }
       camPan.active = false; camPan.id = null; camPan.mode = null; camPan.moved = false;
-      btnCamPeekEl.classList.remove('peeking');
       engine.clearCameraPeek();
     }
     if (aimJoy.active && (e.pointerId === undefined || e.pointerId === aimJoy.id)) {
@@ -10694,7 +10686,7 @@ module.exports = { RendererV4 };
         else engine.setMoveInput(0, 0);
       }
       if (engine.state === 'playing' || engine.state === 'ult_aim' || engine.state === 'dying') engine.update(dt);
-      renderer.render(ctx, engine, joystick, aimJoy);
+      renderer.render(ctx, engine, joystick, aimJoy, camPan);
     }
     requestAnimationFrame(loop);
   }
