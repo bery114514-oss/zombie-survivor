@@ -19,6 +19,8 @@
     --emerald: #34d399;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bot: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
     --cell: 46px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
@@ -61,9 +63,55 @@
     transform: translate(-50%, -50%) rotate(90deg);
     transform-origin: center center;
   }
-  /* 横屏 UI 响应式适配 */
+  /* ==================== 全视图横屏 UI 响应式适配 ==================== */
+  #appShell.is-landscape #topChrome {
+    top: 8px;
+    left: max(20px, var(--safe-left), var(--safe-top));
+    right: max(20px, var(--safe-right), var(--safe-bot));
+  }
+  #appShell.is-landscape #bottomNav {
+    left: 50%; right: auto; transform: translateX(-50%);
+    width: min(460px, 68%); bottom: 6px; padding: 3px; border-radius: 15px;
+  }
+  #appShell.is-landscape #bottomNav.hidden-nav { transform: translate(-50%, 38px); }
+  #appShell.is-landscape .nav-btn { flex-direction: row; gap: 5px; padding: 6px 4px; font-size: 10px; }
+  #appShell.is-landscape .nav-btn svg { width: 15px; height: 15px; }
+  #appShell.is-landscape .tab-page {
+    padding: 46px max(22px, var(--safe-right), var(--safe-bot)) 52px max(22px, var(--safe-left), var(--safe-top));
+  }
+  #appShell.is-landscape .pg-head { margin-bottom: 6px; }
+  #appShell.is-landscape .pg-title { font-size: 16px; }
+  #appShell.is-landscape .grid-2 { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  #appShell.is-landscape #page-home {
+    display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: auto 1fr;
+    gap: 4px 18px; align-items: center;
+    padding: 44px max(24px, var(--safe-right), var(--safe-bot)) 52px max(24px, var(--safe-left), var(--safe-top));
+  }
+  #appShell.is-landscape .home-hero-text { grid-column: 1; grid-row: 1; margin-top: 0; }
+  #appShell.is-landscape .home-title { font-size: 26px; letter-spacing: 0.12em; }
+  #appShell.is-landscape .home-stage-mid { grid-column: 1; grid-row: 2; min-height: 0; height: 100%; }
+  #appShell.is-landscape .hero-pedestal { width: 176px; height: 186px; }
+  #appShell.is-landscape .floor-ring { width: 150px; height: 40px; }
+  #appShell.is-landscape .hero-aura-big { width: 152px; height: 152px; }
+  #appShell.is-landscape .hero-img-big { width: 160px; height: 178px; }
+  #appShell.is-landscape .rail-btn { width: 46px; padding: 6px 3px; font-size: 9px; }
+  #appShell.is-landscape .home-bottom { grid-column: 2; grid-row: 1 / -1; align-self: center; gap: 7px; }
+  #appShell.is-landscape .cta-start { padding: 11px 14px; font-size: 14px; }
+  #appShell.is-landscape #page-stages {
+    display: grid; grid-template-columns: 1fr 1.15fr; grid-template-rows: auto auto 1fr;
+    gap: 6px 12px; align-items: stretch;
+  }
+  #appShell.is-landscape #page-stages .pg-head { grid-column: 1 / -1; margin-bottom: 0; }
+  #appShell.is-landscape #chapTabs { grid-column: 1 / -1; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 0; }
+  #appShell.is-landscape #sectorDossier { grid-column: 1; grid-row: 3; margin-bottom: 0; overflow-y: auto; }
+  #appShell.is-landscape #stageNodes { grid-column: 2; grid-row: 3; min-height: 0; }
+  #appShell.is-landscape .unlock-inner { flex-direction: row; gap: 20px; text-align: left; max-width: 680px; }
+  #appShell.is-landscape .unlock-stage { width: 164px; height: 164px; flex-shrink: 0; }
+  #appShell.is-landscape #unlockImg { width: 148px; height: 148px; }
+  #appShell.is-landscape #unlockTreeDrawer .drawer-sheet { max-height: 88%; max-width: 720px; }
+
   #appShell.is-landscape #hudOverlay {
-    padding: 5px calc(max(10px, var(--safe-bot)) + 4px) 8px calc(max(10px, var(--safe-top)) + 4px);
+    padding: 10px calc(max(24px, var(--safe-right), var(--safe-bot)) + 4px) 12px calc(max(24px, var(--safe-left), var(--safe-top)) + 4px);
   }
   #appShell.is-landscape .hud-bars { max-width: 44%; }
   #appShell.is-landscape .hud-meta-row { max-width: 48%; }
@@ -72,7 +120,7 @@
   #appShell.is-landscape #prepOverlay {
     display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto 1fr;
     gap: 6px 12px; align-items: start;
-    padding: 8px calc(max(14px, var(--safe-bot)) + 4px) 10px calc(max(14px, var(--safe-top)) + 4px);
+    padding: 8px calc(max(20px, var(--safe-right), var(--safe-bot)) + 4px) 10px calc(max(20px, var(--safe-left), var(--safe-top)) + 4px);
   }
   #appShell.is-landscape .prep-head { grid-column: 1 / -1; }
   #appShell.is-landscape .fusion-strip { grid-column: 1 / -1; }
@@ -565,7 +613,7 @@
   #hudOverlay {
     position: absolute; inset: 0; z-index: 22; pointer-events: none;
     display: flex; flex-direction: column; justify-content: space-between;
-    padding: calc(max(6px, var(--safe-top))) 9px calc(max(8px, var(--safe-bot)) + 4px);
+    padding: calc(max(14px, var(--safe-top)) + 4px) 16px calc(max(12px, var(--safe-bot)) + 8px);
   }
   .hud-top { display: flex; flex-direction: column; gap: 3px; }
   .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
@@ -624,7 +672,7 @@
 
   .hud-bot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; pointer-events: none; }
   .hud-hint {
-    position: absolute; bottom: 184px; left: 50%; transform: translateX(-50%);
+    position: absolute; bottom: 214px; left: 50%; transform: translateX(-50%);
     font-size: 9.5px; color: rgba(226,232,240,0.80); background: rgba(8,12,18,0.66);
     padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12);
     max-width: 82%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -703,12 +751,12 @@
     0% { opacity: 0.95; transform: scale(0.86); }
     100% { opacity: 0; transform: scale(2.15); }
   }
-  #btnDash { width: 54px; height: 54px; right: 128px; bottom: 28px; }
-  #btnUlt  { width: 56px; height: 56px; right: 92px;  bottom: 112px; }
-  #appShell.is-landscape #btnDash { width: 56px; height: 56px; right: 170px; bottom: 26px; }
-  #appShell.is-landscape #btnUlt  { width: 58px; height: 58px; right: 138px; bottom: 112px; }
+  #btnDash { width: 58px; height: 58px; right: 146px; bottom: 56px; }
+  #btnUlt  { width: 60px; height: 60px; right: 112px; bottom: 144px; }
+  #appShell.is-landscape #btnDash { width: 58px; height: 58px; right: 204px; bottom: 44px; }
+  #appShell.is-landscape #btnUlt  { width: 60px; height: 60px; right: 174px; bottom: 132px; }
   .ult-cancel-zone {
-    position: absolute; top: 130px; right: 14px; z-index: 30; pointer-events: none;
+    position: absolute; top: 148px; right: 20px; z-index: 30; pointer-events: none;
     padding: 8px 14px; border-radius: 999px;
     background: rgba(69,10,10,0.76); border: 1.5px solid rgba(248,113,113,0.62);
     color: #fecaca; font-size: 11px; font-weight: 900; letter-spacing: 0.08em;
@@ -717,7 +765,7 @@
     opacity: 0; transform: scale(0.9);
     transition: opacity 0.16s ease, transform 0.16s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   }
-  #appShell.is-landscape .ult-cancel-zone { top: 102px; right: 14px; }
+  #appShell.is-landscape .ult-cancel-zone { top: 114px; right: 26px; }
   .ult-cancel-zone.show { opacity: 1; transform: scale(1); }
   .ult-cancel-zone.hot {
     background: rgba(220,38,38,0.92); border-color: #fef2f2; color: #ffffff;
@@ -805,7 +853,10 @@
   .bp-item-box { position: absolute; pointer-events: auto; border-radius: 9px; border: 1.5px solid; overflow: hidden; cursor: grab; touch-action: none; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 12px rgba(0,0,0,0.45); }
   .bp-item-box.selected { border-color: #fde047 !important; box-shadow: 0 0 0 2px rgba(253,224,71,0.45), inset 0 0 14px rgba(253,224,71,0.18); z-index: 6; }
   .bp-item-box.mythic-item { box-shadow: 0 0 16px rgba(244,63,94,0.42), inset 0 0 16px rgba(251,191,36,0.22); }
-  .bp-item-box img { width: 92%; height: 92%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.65)); }
+  .bp-item-box img {
+    position: absolute; left: 50%; top: 50%; max-width: none; max-height: none;
+    object-fit: contain; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.65));
+  }
   .bp-tag { position: absolute; bottom: 2px; right: 3px; padding: 0 4px; border-radius: 4px; background: rgba(6,10,16,0.86); font-size: 9px; font-weight: 900; color: #fde047; pointer-events: none; }
   .bp-m-badge { position: absolute; top: 2px; left: 3px; padding: 0 4px; border-radius: 4px; background: linear-gradient(90deg, #be123c, #f59e0b); font-size: 8px; font-weight: 900; color: #fff; pointer-events: none; }
   .seam-coupler { position: absolute; border-radius: 999px; z-index: 9; pointer-events: none; box-shadow: 0 0 10px currentColor; }
@@ -1242,9 +1293,10 @@
         <div class="pause-stat"><div class="ps-v" id="pauseKills">0</div><div class="ps-k">歼敌数</div></div>
         <div class="pause-stat"><div class="ps-v" id="pauseWeapons">1</div><div class="ps-k">武装数</div></div>
       </div>
-      <div class="stagger" style="--i:2;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-        <button class="btn glass" id="btnPauseMute" style="padding:9px;"></button>
-        <button class="btn glass" id="btnPauseBag" style="padding:9px;">战术背包</button>
+      <div class="stagger" style="--i:2;display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:10px;">
+        <button class="btn glass" id="btnPauseMute" style="padding:9px 4px;font-size:11px;"></button>
+        <button class="btn glass" id="btnPauseOrient" style="padding:9px 4px;font-size:11px;">画面：竖屏</button>
+        <button class="btn glass" id="btnPauseBag" style="padding:9px 4px;font-size:11px;">战术背包</button>
       </div>
       <button class="btn btn-amber chamfer-sm stagger" id="btnPauseResume" style="--i:3;width:100%;padding:12px;font-size:14px;letter-spacing:0.14em;margin-bottom:8px;">继续行动</button>
       <div class="stagger" style="--i:4;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -1559,13 +1611,13 @@ const HIDDEN_ENEMIES = {
     xp: 14, gold: 3, merit: 2, isSpecial: true, aiKind: 'prism_turret', hasWeakpoint: true, telegraphDur: 1.15, color: '#e879f9'
   },
   mirror_construct: {
-    id: 'mirror_construct', name: '镜影构装体', radius: 28, hp: 920, speed: 58, damage: 38,
-    xp: 36, gold: 10, merit: 5, isElite: true, isSpecial: true, aiKind: 'mirror', hasWeakpoint: true, telegraphDur: 1.1, color: '#fbbf24'
+    id: 'mirror_construct', name: '镜影构装体', radius: 28, hp: 1450, speed: 58, damage: 42,
+    xp: 40, gold: 12, merit: 6, isElite: true, isSpecial: true, aiKind: 'mirror', hasWeakpoint: true, telegraphDur: 1.05, color: '#fbbf24'
   },
   boss_omega: {
-    id: 'boss_omega', name: '原初仲裁者 Ω', radius: 56, hp: 26800, speed: 58, damage: 88,
-    xp: 220, gold: 68, merit: 45, isBoss: true, isSpecial: true, isSecretBoss: true,
-    hasWeakpoint: true, telegraphDur: 1.25, maxStagger: 540, color: '#e879f9'
+    id: 'boss_omega', name: '原初仲裁者 Ω', radius: 56, hp: 54000, speed: 60, damage: 126,
+    xp: 280, gold: 88, merit: 56, isBoss: true, isSpecial: true, isSecretBoss: true,
+    maxShieldHp: 14000, hasWeakpoint: true, telegraphDur: 1.15, maxStagger: 960, color: '#e879f9'
   }
 };
 
@@ -1852,6 +1904,7 @@ class HiddenChapterController {
       engine.shockwaves.push({ x: boss.x, y: boss.y, r: 30, maxR: 360, color: desiredPhase === 3 ? '#fbbf24' : '#e879f9', life: 0.55, maxLife: 0.55 });
       if (desiredPhase === 2) {
         const sync = this.syncWithPlayerBuild(backpackEval, allItemsCatalog, allArtifactRecipes);
+        boss.shieldHp = Math.min(boss.maxShieldHp || 14000, (boss.shieldHp || 0) + Math.round((boss.maxShieldHp || 14000) * 0.50));
         this._storyOnce('boss_p2', engine, '阶段 II：它正在镜像你的武装频谱，把武器全拆出来了。', 'boss');
         const droneCnt = sync.mythicCount >= 1 ? 3 : 2;
         this.drones = [];
@@ -1864,6 +1917,7 @@ class HiddenChapterController {
           });
         }
       } else if (desiredPhase === 3) {
+        boss.shieldHp = Math.min(boss.maxShieldHp || 14000, (boss.shieldHp || 0) + Math.round((boss.maxShieldHp || 14000) * 0.50));
         this._storyOnce('boss_p3', engine, '终末阶段 III：裂隙失控。抓准金矛极限闪避，这是最后窗口。', 'boss');
       }
     }
@@ -2207,11 +2261,11 @@ function getPermUpgradeCost(cfg, lv) {
 }
 
 const SUB_STAGE_TEMPLATES = [
-  { sub: 1, tag: '前哨突袭', hpMul: 1.00, dmgMul: 1.00, duration: 390, sanctuaries: 1, initCount: 3, midBoss: false, isFinal: false, goldBonus: 0,  note: '前期零星接敌蓄力，中期开始逐步压上特种尸。' },
-  { sub: 2, tag: '防线绞杀', hpMul: 1.20, dmgMul: 1.12, duration: 480, sanctuaries: 2, initCount: 4, midBoss: false, isFinal: false, goldBonus: 10, note: '远程与冲锋混编逼近，走位失误两下就见红。' },
-  { sub: 3, tag: '精英围猎', hpMul: 1.44, dmgMul: 1.25, duration: 570, sanctuaries: 2, initCount: 5, midBoss: true,  isFinal: false, goldBonus: 18, note: '半途刷出重甲精英，优先引爆红桶或抢弱点破防。' },
-  { sub: 4, tag: '死域强攻', hpMul: 1.72, dmgMul: 1.40, duration: 690, sanctuaries: 4, initCount: 6, midBoss: true,  isFinal: false, goldBonus: 26, note: '四座禁区全开，没凑出克制装备别硬闯 Boss 圈。' },
-  { sub: 5, tag: '终局血战', hpMul: 2.05, dmgMul: 1.58, duration: 900, sanctuaries: 4, initCount: 7, midBoss: true,  isFinal: true,  goldBonus: 36, note: '三段任务打完直接封圈决战战区 Boss。' }
+  { sub: 1, tag: '前哨突袭', hpMul: 1.00, dmgMul: 1.00, duration: 480, sanctuaries: 1, reqGuardians: 1, initCount: 3, midBoss: false, isFinal: false, goldBonus: 0,  note: '必须先击破 1 座禁区神话守卫获得神话武装，才能开启本关首领战。' },
+  { sub: 2, tag: '防线绞杀', hpMul: 1.20, dmgMul: 1.12, duration: 540, sanctuaries: 2, reqGuardians: 2, initCount: 4, midBoss: false, isFinal: false, goldBonus: 10, note: '必须先击破 2 座禁区神话守卫获得神话武装，再迎战本关强化首领。' },
+  { sub: 3, tag: '精英围猎', hpMul: 1.44, dmgMul: 1.25, duration: 630, sanctuaries: 2, reqGuardians: 2, initCount: 5, midBoss: true,  isFinal: false, goldBonus: 18, note: '击破 2 座禁区神话守卫并凑齐神话连接后，方可触发战区首领。' },
+  { sub: 4, tag: '死域强攻', hpMul: 1.72, dmgMul: 1.40, duration: 750, sanctuaries: 3, reqGuardians: 3, initCount: 6, midBoss: true,  isFinal: false, goldBonus: 26, note: '三座禁区神话守卫全开，全部击破后才能解封战区首领。' },
+  { sub: 5, tag: '终局血战', hpMul: 2.05, dmgMul: 1.58, duration: 960, sanctuaries: 4, reqGuardians: 4, initCount: 7, midBoss: true,  isFinal: true,  goldBonus: 36, note: '四座禁区神话守卫全部击破后封圈决战战区终极首领（难度为守卫 3-4 倍）。' }
 ];
 
 const CHAPTERS_V4 = [
@@ -2318,29 +2372,57 @@ function buildStageConfig(chapter, subStage) {
   const s = Math.max(1, Math.min(5, Number(subStage) || 1));
   const tpl = SUB_STAGE_TEMPLATES[s - 1];
   const baseM = chapter.missions || [];
+  const bossDef = ENEMY_TYPES_V4[chapter.finalBoss];
+  const bossLabel = (baseM[2] && baseM[2].label) || (bossDef ? `干掉「${bossDef.name}」` : '击败战区最终首领');
+  const sancMission = {
+    id: `${chapter.id}_s${s}_sanc`,
+    type: 'clear_sanctuaries',
+    target: tpl.reqGuardians,
+    label: `击破全部禁区神话守卫 (${tpl.reqGuardians}座)`,
+    rewardGold: 36 + tpl.goldBonus,
+    rewardExpand: 1
+  };
+  const bossMission = {
+    id: `${chapter.id}_s${s}_boss`,
+    type: 'defeat_boss',
+    bossType: chapter.finalBoss,
+    label: bossLabel
+  };
   let missions;
   if (s === 1) {
     missions = [
       { ...baseM[0], target: Math.max(2, baseM[0].target || 2), rewardGold: 18 + tpl.goldBonus },
-      { id: `${chapter.id}_s1_el`, type: 'kill_elites', target: 2, label: '击溃 2 名先遣精英', rewardGold: 22 + tpl.goldBonus, rewardExpand: 1 }
+      sancMission,
+      bossMission
     ];
   } else if (s === 2) {
     missions = [
       { ...baseM[0], target: Math.max(2, baseM[0].target || 2), rewardGold: 20 + tpl.goldBonus },
-      { id: `${chapter.id}_s2_el`, type: 'kill_elites', target: 3, label: '清除 3 名巡逻精英', rewardGold: 24 + tpl.goldBonus, rewardExpand: 1 }
+      { id: `${chapter.id}_s2_el`, type: 'kill_elites', target: 2, label: '清除 2 名巡逻精英', rewardGold: 24 + tpl.goldBonus, rewardExpand: 1 },
+      sancMission,
+      bossMission
     ];
   } else if (s === 3) {
     missions = [
       { ...baseM[0], rewardGold: 22 + tpl.goldBonus },
-      { ...baseM[1], rewardGold: 26 + tpl.goldBonus, rewardExpand: 1 }
+      { ...baseM[1], rewardGold: 26 + tpl.goldBonus, rewardExpand: 1 },
+      sancMission,
+      bossMission
     ];
   } else if (s === 4) {
     missions = [
       { ...baseM[0], target: (baseM[0].target || 2) + 1, rewardGold: 25 + tpl.goldBonus },
-      { ...baseM[1], target: (baseM[1].type === 'hold_zone' ? (baseM[1].target || 18) + 6 : (baseM[1].target || 3) + 1), rewardGold: 29 + tpl.goldBonus, rewardExpand: 1 }
+      { ...baseM[1], target: (baseM[1].type === 'hold_zone' ? (baseM[1].target || 18) + 6 : (baseM[1].target || 3) + 1), rewardGold: 29 + tpl.goldBonus, rewardExpand: 1 },
+      sancMission,
+      bossMission
     ];
   } else {
-    missions = baseM.map((m) => ({ ...m }));
+    missions = [
+      { ...baseM[0] },
+      { ...baseM[1] },
+      sancMission,
+      bossMission
+    ];
   }
   const reward = STAGE_UNLOCK_MAP[`${chapter.id}-${s}`] || null;
   return {
@@ -2354,6 +2436,7 @@ function buildStageConfig(chapter, subStage) {
     initCount: tpl.initCount,
     duration: tpl.duration,
     sanctuaryCount: tpl.sanctuaries,
+    reqGuardians: tpl.reqGuardians,
     hasMidBoss: tpl.midBoss,
     isFinalSubStage: tpl.isFinal,
     firstClearReward: reward,
@@ -2427,12 +2510,12 @@ const ENEMY_TYPES_V4 = {
   guard_juggernaut: { id: 'guard_juggernaut', name: '铁狱守卫·重铠', radius: 44, hp: 8800, speed: 64, damage: 54, xp: 105, gold: 34, merit: 16, isBoss: true, isGuardian: true, isSpecial: true, bossKit: 'tyrant', hasShield: true,    hasWeakpoint: true, telegraphDur: 1.1,  maxStagger: 360, color: '#ef4444' },
   guard_sentinel:   { id: 'guard_sentinel',   name: '天基守卫·哨兵', radius: 44, hp: 9600, speed: 56, damage: 52, xp: 115, gold: 38, merit: 18, isBoss: true, isGuardian: true, isSpecial: true, bossKit: 'mecha',  maxShieldHp: 2400,  hasWeakpoint: true, telegraphDur: 1.1,  maxStagger: 340, color: '#c084fc' },
 
-  boss_king:  { id: 'boss_king',  name: '暴君撕裂者',       radius: 48, hp: 10800, speed: 62, damage: 58, xp: 120, gold: 36, merit: 18, isBoss: true, isSpecial: true, bossKit: 'tyrant', hasWeakpoint: true, telegraphDur: 1.15, maxStagger: 380, color: '#f59e0b' },
-  boss_flame: { id: 'boss_flame', name: '炼狱毒核母体',     radius: 50, hp: 14200, speed: 58, damage: 64, xp: 135, gold: 42, merit: 22, isBoss: true, isSpecial: true, bossKit: 'mother', resistFire: 0.35, hasWeakpoint: true, telegraphDur: 1.15, maxStagger: 400, color: '#ff6b1a' },
-  boss_mecha: { id: 'boss_mecha', name: '机甲尸王·终局型',  radius: 52, hp: 17800, speed: 55, damage: 70, xp: 150, gold: 48, merit: 26, isBoss: true, isSpecial: true, bossKit: 'mecha',  maxShieldHp: 4600, hasWeakpoint: true, telegraphDur: 1.1,  maxStagger: 440, color: '#38bdf8' },
-  boss_bio:   { id: 'boss_bio',   name: '瘟疫反应堆主脑',   radius: 52, hp: 20600, speed: 54, damage: 74, xp: 160, gold: 52, merit: 30, isBoss: true, isSpecial: true, bossKit: 'mother', resistFire: 0.30, hasWeakpoint: true, telegraphDur: 1.1, maxStagger: 460, color: '#84cc16' },
-  boss_cryo:  { id: 'boss_cryo',  name: '绝对零度巨像',     radius: 54, hp: 24200, speed: 52, damage: 78, xp: 170, gold: 56, merit: 34, isBoss: true, isSpecial: true, bossKit: 'tyrant', resistIce: 0.45, hasShield: true, hasWeakpoint: true, telegraphDur: 1.1, maxStagger: 500, color: '#7dd3fc' },
-  boss_titan: { id: 'boss_titan', name: '苍穹歼星泰坦',     radius: 56, hp: 28800, speed: 56, damage: 84, xp: 180, gold: 60, merit: 40, isBoss: true, isSpecial: true, bossKit: 'mecha',  maxShieldHp: 6400, hasWeakpoint: true, telegraphDur: 1.05, maxStagger: 540, color: '#a855f7' },
+  boss_king:  { id: 'boss_king',  name: '暴君撕裂者',       radius: 48, hp: 28800, speed: 64, damage: 86,  xp: 180, gold: 48, merit: 28, isBoss: true, isSpecial: true, bossKit: 'tyrant', maxShieldHp: 3200,  hasWeakpoint: true, telegraphDur: 1.05, maxStagger: 620, color: '#f59e0b' },
+  boss_flame: { id: 'boss_flame', name: '炼狱毒核母体',     radius: 50, hp: 31500, speed: 60, damage: 94,  xp: 200, gold: 56, merit: 32, isBoss: true, isSpecial: true, bossKit: 'mother', maxShieldHp: 4500,  resistFire: 0.35, hasWeakpoint: true, telegraphDur: 1.05, maxStagger: 680, color: '#ff6b1a' },
+  boss_mecha: { id: 'boss_mecha', name: '机甲尸王·终局型',  radius: 52, hp: 35200, speed: 57, damage: 102, xp: 220, gold: 64, merit: 36, isBoss: true, isSpecial: true, bossKit: 'mecha',  maxShieldHp: 11000, hasWeakpoint: true, telegraphDur: 1.00, maxStagger: 740, color: '#38bdf8' },
+  boss_bio:   { id: 'boss_bio',   name: '瘟疫反应堆主脑',   radius: 52, hp: 37600, speed: 56, damage: 108, xp: 240, gold: 70, merit: 40, isBoss: true, isSpecial: true, bossKit: 'mother', maxShieldHp: 8500,  resistFire: 0.30, hasWeakpoint: true, telegraphDur: 1.00, maxStagger: 780, color: '#84cc16' },
+  boss_cryo:  { id: 'boss_cryo',  name: '绝对零度巨像',     radius: 54, hp: 40800, speed: 54, damage: 116, xp: 260, gold: 76, merit: 46, isBoss: true, isSpecial: true, bossKit: 'tyrant', maxShieldHp: 10500, resistIce: 0.45, hasShield: true, hasWeakpoint: true, telegraphDur: 0.98, maxStagger: 840, color: '#7dd3fc' },
+  boss_titan: { id: 'boss_titan', name: '苍穹歼星泰坦',     radius: 56, hp: 46000, speed: 58, damage: 128, xp: 280, gold: 84, merit: 54, isBoss: true, isSpecial: true, bossKit: 'mecha',  maxShieldHp: 16000, hasWeakpoint: true, telegraphDur: 0.95, maxStagger: 920, color: '#a855f7' },
 
   ...HIDDEN_ENEMIES
 };
@@ -4438,7 +4521,18 @@ class SurvivorEngineV4 {
         if (e) { e.isMissionElite = true; e.isElite = true; e.hp = Math.round(e.hp * 1.45); e.maxHp = e.hp; }
       }
       this._banner(`任务 ${idx + 1}/${missions.length}：${m.label}`, 'warn');
+    } else if (m.type === 'clear_sanctuaries') {
+      this.missionProgress = Math.min(m.target, this.guardiansKilled);
+      if (this.guardiansKilled >= m.target && !this.arenaRing) {
+        this._advanceMissionStage();
+        return;
+      }
+      this._banner(`任务 ${idx + 1}/${missions.length}：${m.label}（先取得神话武装再迎战首领）`, 'warn');
     } else if (m.type === 'defeat_boss') {
+      if (!this.chapter.isHidden && this.chapter.reqGuardians && this.guardiansKilled < this.chapter.reqGuardians) {
+        this._banner('须先击破全部禁区神话守卫才能触发最终首领！', 'warn');
+        return;
+      }
       this.finalBossSpawned = true;
       const bossType = m.bossType || this.chapter.finalBoss;
       const ang = Math.random() * Math.PI * 2;
@@ -4454,7 +4548,7 @@ class SurvivorEngineV4 {
         this.activeBossId = boss.id;
         this._openArena(boss, 520, this.chapter.accent);
         this._sfx('playBossWarning');
-        this._banner(`⚠ 最终首领降临：${boss.name}！`, 'boss');
+        this._banner(`最终首领降临：${boss.name}！`, 'boss');
       }
     }
   }
@@ -4466,7 +4560,7 @@ class SurvivorEngineV4 {
       if (m.rewardGold) this.tacticalGold += m.rewardGold;
       if (m.rewardExpand) this.backpack.expandPoints += m.rewardExpand;
       this.shopOffers = this.backpack.rollShopOffers(this.elapsed, 4, this.unlockedGearSet, this.priceMul);
-      this._banner(`✅ 完成：${m.label}！+${m.rewardGold || 0}💰 +${m.rewardExpand || 0}扩容`, 'artifact');
+      this._banner(`完成：${m.label}！+${m.rewardGold || 0} 金币 +${m.rewardExpand || 0} 扩容`, 'artifact');
     }
     this._setupMissionStage(this.missionIdx + 1);
     this._emitHud();
@@ -5153,9 +5247,7 @@ class SurvivorEngineV4 {
       const destroyed = this.missionTargets.length - alive.length;
       this.missionProgress = destroyed;
       if (alive.length === 0) {
-        if (this.missionIdx >= this.chapter.missions.length - 1 && !this.chapter.isFinalSubStage && !this.chapter.isHidden) {
-          this.finalBossKilled = true;
-        } else this._advanceMissionStage();
+        this._advanceMissionStage();
       }
     } else if (m.type === 'hold_zone') {
       const z = this.missionTargets[0];
@@ -5164,8 +5256,7 @@ class SurvivorEngineV4 {
         z.progress += dt;
         this.missionProgress = Math.min(z.target, z.progress);
         if (z.progress >= z.target) {
-          if (this.missionIdx >= this.chapter.missions.length - 1 && !this.chapter.isFinalSubStage && !this.chapter.isHidden) this.finalBossKilled = true;
-          else this._advanceMissionStage();
+          this._advanceMissionStage();
         }
       } else {
         z.progress = Math.max(0, z.progress - dt * 0.25);
@@ -5195,13 +5286,16 @@ class SurvivorEngineV4 {
       }
       this.missionProgress = doneCnt;
       if (doneCnt >= this.missionTargets.length) {
-        if (this.missionIdx >= this.chapter.missions.length - 1 && !this.chapter.isFinalSubStage && !this.chapter.isHidden) this.finalBossKilled = true;
-        else this._advanceMissionStage();
+        this._advanceMissionStage();
       }
     } else if (m.type === 'kill_elites') {
       if (this.missionProgress >= m.target) {
-        if (this.missionIdx >= this.chapter.missions.length - 1 && !this.chapter.isFinalSubStage && !this.chapter.isHidden) this.finalBossKilled = true;
-        else this._advanceMissionStage();
+        this._advanceMissionStage();
+      }
+    } else if (m.type === 'clear_sanctuaries') {
+      this.missionProgress = Math.min(m.target, this.guardiansKilled);
+      if (this.guardiansKilled >= m.target && !this.arenaRing) {
+        this._advanceMissionStage();
       }
     }
   }
@@ -6346,13 +6440,18 @@ class SurvivorEngineV4 {
   }
 
   _updateBossSkills(e, dt) {
+    const isStageBoss = e.isBoss && !e.isGuardian && !e.isSecretBoss;
     const hpPct = e.hp / Math.max(1, e.maxHp);
     if (!e.phase2 && hpPct < 0.5) {
       e.phase2 = true;
+      if (isStageBoss) {
+        e.speed *= 1.15;
+        if (e.maxShieldHp > 0) e.shieldHp = Math.min(e.maxShieldHp, e.shieldHp + Math.round(e.maxShieldHp * 0.45));
+      }
       this._triggerImpactFrame(0.09, '#ef4444');
       this.addTrauma(0.75);
       this._sfx('playPhaseShift');
-      this._banner(`⚠ ${e.name} 进入狂暴阶段 II！`, 'boss');
+      this._banner(`${e.name} 进入狂暴阶段 II！`, 'boss');
       this.shockwaves.push({ x: e.x, y: e.y, r: 24, maxR: 260, color: '#ef4444', life: 0.48, maxLife: 0.48 });
     }
 
@@ -6382,7 +6481,7 @@ class SurvivorEngineV4 {
     const p = this.player;
     const ang = Math.atan2(p.y - e.y, p.x - e.x);
     const idx = e.skillIdx++;
-    e.skillTimer = e.phase2 ? 1.9 : 2.5;
+    e.skillTimer = isStageBoss ? (e.phase2 ? 1.45 : 2.0) : (e.phase2 ? 1.9 : 2.5);
 
     if (e.bossKit === 'tyrant') {
       if (idx % 3 === 0) {
@@ -6396,7 +6495,7 @@ class SurvivorEngineV4 {
         this._sfx('playBossSlam');
       } else if (idx % 3 === 1) {
         // 双环交错红球弹幕
-        const n = e.phase2 ? 16 : 12;
+        const n = isStageBoss ? (e.phase2 ? 20 : 15) : (e.phase2 ? 16 : 12);
         for (let k = 0; k < n; k++) {
           const a = ang + (Math.PI * 2 * k) / n;
           this.enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, dmg: Math.round(e.damage * 0.55), life: 3.0, color: '#fb7185', radius: 9, sprite: 'proj_boss_shuriken', isSpin: true, spin: 0 });
@@ -6404,7 +6503,7 @@ class SurvivorEngineV4 {
         this._sfx('playBossSlam');
       } else {
         // 预判轰炸红圈
-        const cnt = e.phase2 ? 4 : 3;
+        const cnt = isStageBoss ? (e.phase2 ? 5 : 4) : (e.phase2 ? 4 : 3);
         for (let k = 0; k < cnt; k++) {
           const tx = p.x + randRange(-130, 130);
           const ty = p.y + randRange(-130, 130);
@@ -6416,7 +6515,7 @@ class SurvivorEngineV4 {
       if (idx % 2 === 0) {
         // 双道 180° 旋转扫射激光
         for (let k = 0; k < 2; k++) {
-          this.bossBeams.push({ ownerId: e.id, x: e.x, y: e.y, angle: ang + k * Math.PI, angSpeed: e.phase2 ? 0.65 : 0.45, len: 400, width: 14, life: 2.3, color: '#a3e635', dmg: 24 });
+          this.bossBeams.push({ ownerId: e.id, x: e.x, y: e.y, angle: ang + k * Math.PI, angSpeed: e.phase2 ? 0.65 : 0.45, len: 400, width: 14, life: 2.3, color: '#a3e635', dmg: Math.round(e.damage * (isStageBoss ? 0.44 : 0.34)) });
         }
         e.weakpointActive = true;
         e.telegraphTimer = 1.6;
@@ -6434,7 +6533,7 @@ class SurvivorEngineV4 {
       if (idx % 3 === 0) {
         // 十字激光网格
         for (let k = 0; k < 4; k++) {
-          this.bossBeams.push({ ownerId: e.id, x: e.x, y: e.y, angle: ang + (Math.PI * 0.5) * k, angSpeed: 0.42, len: 420, width: 13, life: 2.2, color: '#38bdf8', dmg: 28 });
+          this.bossBeams.push({ ownerId: e.id, x: e.x, y: e.y, angle: ang + (Math.PI * 0.5) * k, angSpeed: 0.42, len: 420, width: 13, life: 2.2, color: '#38bdf8', dmg: Math.round(e.damage * (isStageBoss ? 0.44 : 0.34)) });
         }
         this._sfx('playLaserWarn');
       } else if (idx % 3 === 1) {
@@ -8366,11 +8465,11 @@ class RendererV4 {
     const list = high.concat(low);
     const cx = w * 0.5, cy = h * 0.5;
     const isLand = w > h;
-    const minX = 24, maxX = w - 24;
-    const minY = isLand ? 60 : 78;
-    const maxY = isLand ? h - 28 : h - 134;
-    const visPadYTop = isLand ? 54 : 72;
-    const visPadYBot = isLand ? 24 : 118;
+    const minX = isLand ? 34 : 26, maxX = w - (isLand ? 34 : 26);
+    const minY = isLand ? 68 : 92;
+    const maxY = isLand ? h - 34 : h - 166;
+    const visPadYTop = isLand ? 60 : 86;
+    const visPadYBot = isLand ? 30 : 150;
     const medR = isLand ? 12 : 13.5;
     const spSz = isLand ? 18 : 20;
     const t = engine.elapsed || 0;
@@ -8378,7 +8477,7 @@ class RendererV4 {
       const poi = list[i];
       const sx = poi.x - engine.camX + cx;
       const sy = poi.y - engine.camY + cy;
-      if (sx > 22 && sx < w - 22 && sy > visPadYTop && sy < h - visPadYBot) continue;
+      if (sx > minX && sx < maxX && sy > visPadYTop && sy < h - visPadYBot) continue;
       const dx = sx - cx, dy = sy - cy;
       const ang = Math.atan2(dy, dx);
       // Ray-to-rectangle screen-edge projection so icons hug actual viewport edges
@@ -8389,14 +8488,14 @@ class RendererV4 {
       let ay = clamp(cy + dy * sc, minY, maxY);
 
       // Avoid top-right circular radar
-      const radarLimitY = isLand ? 102 : 124;
-      if (ax > w - 74 && ay < radarLimitY) {
-        if (Math.abs(ax - maxX) < Math.abs(ay - minY)) ay = radarLimitY + 2;
-        else ax = w - 76;
+      const radarLimitY = isLand ? 114 : 140;
+      if (ax > w - 88 && ay < radarLimitY) {
+        if (Math.abs(ax - maxX) < Math.abs(ay - minY)) ay = radarLimitY + 4;
+        else ax = w - 92;
       }
       // Avoid Landscape bottom thumb-control zones (move stick / aim stick + skill buttons)
-      if (isLand && ax < 166 && ay > h - 144) ay = Math.min(ay, h - 146);
-      if (isLand && ax > w - 226 && ay > h - 166) ay = Math.min(ay, h - 168);
+      if (isLand && ax < 196 && ay > h - 166) ay = Math.min(ay, h - 168);
+      if (isLand && ax > w - 266 && ay > h - 196) ay = Math.min(ay, h - 198);
 
       const accent = poi.color || (poi.kind === 'boss' ? '#ef4444' : (poi.kind === 'mission' ? '#38bdf8' : (poi.kind === 'sanctuary' ? '#f43f5e' : '#fbbf24')));
       const pulse = 1 + Math.sin(t * 5.2 + i) * 0.12;
@@ -8459,8 +8558,8 @@ class RendererV4 {
   _drawMinimap(ctx, engine, w, h) {
     const isLand = w > h;
     const rad = isLand ? 26 : 28;
-    const cx = w - 38;
-    const cy = isLand ? 66 : 88;
+    const cx = w - (isLand ? 56 : 48);
+    const cy = isLand ? 76 : 104;
     const sc = (rad * 1.92) / engine.worldSize;
     const ox = cx - rad * 0.96;
     const oy = cy - rad * 0.96;
@@ -8899,51 +8998,30 @@ module.exports = { RendererV4 };
     playOrientation = 'portrait';
     try { localStorage.setItem('zc_v6_orient', 'portrait'); } catch (e) {}
     syncOrientBtns();
+    applyShellOrientation(inBattleShell);
   };
   $('btnOrientLandscape').onclick = () => {
     playOrientation = 'landscape';
     try { localStorage.setItem('zc_v6_orient', 'landscape'); } catch (e) {}
     syncOrientBtns();
+    applyShellOrientation(inBattleShell);
   };
 
-  function applyShellOrientation(inBattle) {
-    inBattleShell = !!inBattle;
-    isLandscapeBattle = inBattleShell && playOrientation === 'landscape';
-    shellRotated = isLandscapeBattle && window.innerHeight > window.innerWidth;
-    shell.classList.toggle('is-landscape', isLandscapeBattle);
-    shell.classList.toggle('landscape-rot', shellRotated);
-    shell.classList.toggle('landscape-native', isLandscapeBattle && !shellRotated);
-    joystick.fixed = inBattleShell;
-    joystick.active = false;
-    joystick.id = null;
-    aimJoy.fixed = inBattleShell;
-    aimJoy.active = false;
-    aimJoy.id = null;
-    engine.setAimInput(false, 0, 0);
-    resizeCanvas();
-  }
-
-  function resizeCanvas() {
-    const w = shell.offsetWidth || window.innerWidth || 440;
-    const h = shell.offsetHeight || window.innerHeight || 956;
-    dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    engine.resize(w, h);
+  let orientSettleTimers = [];
+  function updateLayoutMetrics(w, h) {
     if (isLandscapeBattle) {
       const cellH = Math.floor((h - 92) / 6);
       const cell = Math.max(34, Math.min(50, cellH));
       document.documentElement.style.setProperty('--cell', cell + 'px');
-      joystick.homeX = 104;
-      joystick.homeY = h - 88;
-      joystick.baseR = 52;
+      joystick.homeX = Math.max(122, Math.round(w * 0.145));
+      joystick.homeY = h - 104;
+      joystick.baseR = 50;
       if (!joystick.active) {
         joystick.sx = joystick.homeX; joystick.sy = joystick.homeY;
         joystick.cx = joystick.homeX; joystick.cy = joystick.homeY;
       }
-      aimJoy.sx = w - 96;
-      aimJoy.sy = h - 84;
+      aimJoy.sx = w - Math.max(118, Math.round(w * 0.135));
+      aimJoy.sy = h - 102;
       aimJoy.baseR = 46;
       if (!aimJoy.active) { aimJoy.cx = aimJoy.sx; aimJoy.cy = aimJoy.sy; }
     } else {
@@ -8951,20 +9029,85 @@ module.exports = { RendererV4 };
       const cellH = Math.floor((h - 376) / 6);
       const cell = Math.max(36, Math.min(54, Math.min(cellW, cellH)));
       document.documentElement.style.setProperty('--cell', cell + 'px');
-      joystick.homeX = 76;
-      joystick.homeY = h - 86;
+      joystick.homeX = 92;
+      joystick.homeY = h - 118;
       joystick.baseR = 44;
       if (!joystick.active) {
         joystick.sx = joystick.homeX; joystick.sy = joystick.homeY;
         joystick.cx = joystick.homeX; joystick.cy = joystick.homeY;
       }
-      aimJoy.sx = w - 64;
-      aimJoy.sy = h - 82;
-      aimJoy.baseR = 38;
+      aimJoy.sx = w - 82;
+      aimJoy.sy = h - 112;
+      aimJoy.baseR = 40;
       if (!aimJoy.active) { aimJoy.cx = aimJoy.sx; aimJoy.cy = aimJoy.sy; }
     }
   }
+
+  function syncCanvasBackingSize(force = false) {
+    const w = Math.max(200, Math.round(shell.clientWidth || shell.offsetWidth || window.innerWidth || 440));
+    const h = Math.max(200, Math.round(shell.clientHeight || shell.offsetHeight || window.innerHeight || 956));
+    const curDpr = Math.min(2, window.devicePixelRatio || 1);
+    const targetW = Math.round(w * curDpr);
+    const targetH = Math.round(h * curDpr);
+    if (force || canvas.width !== targetW || canvas.height !== targetH || engine.viewW !== w || engine.viewH !== h || dpr !== curDpr) {
+      dpr = curDpr;
+      canvas.width = targetW;
+      canvas.height = targetH;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      engine.resize(w, h);
+      updateLayoutMetrics(w, h);
+    }
+  }
+
+  function applyShellOrientation(inBattle) {
+    inBattleShell = !!inBattle;
+    const vpW = (window.visualViewport && window.visualViewport.width) || window.innerWidth;
+    const vpH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+    const isLandscapeMode = (playOrientation === 'landscape') || (vpW > vpH && vpH <= 560);
+    isLandscapeBattle = inBattleShell && isLandscapeMode;
+    shellRotated = isLandscapeMode && vpH > vpW;
+
+    shell.classList.toggle('is-landscape', isLandscapeMode);
+    shell.classList.toggle('landscape-rot', shellRotated);
+    shell.classList.toggle('landscape-native', isLandscapeMode && !shellRotated);
+
+    if (shellRotated) {
+      shell.style.width = Math.round(vpH) + 'px';
+      shell.style.height = Math.round(vpW) + 'px';
+    } else {
+      shell.style.width = '';
+      shell.style.height = '';
+    }
+
+    joystick.fixed = inBattleShell;
+    joystick.active = false;
+    joystick.id = null;
+    aimJoy.fixed = inBattleShell;
+    aimJoy.active = false;
+    aimJoy.id = null;
+    engine.setAimInput(false, 0, 0);
+
+    const po = $('btnPauseOrient');
+    if (po) po.textContent = playOrientation === 'landscape' ? '画面：横屏' : '画面：竖屏';
+
+    syncCanvasBackingSize(true);
+    orientSettleTimers.forEach((t) => clearTimeout(t));
+    orientSettleTimers = [
+      setTimeout(() => syncCanvasBackingSize(true), 140),
+      setTimeout(() => syncCanvasBackingSize(true), 320)
+    ];
+    requestAnimationFrame(() => syncCanvasBackingSize(true));
+  }
+
+  function resizeCanvas() { syncCanvasBackingSize(true); }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => syncCanvasBackingSize(false)).observe(shell);
+  }
   window.addEventListener('resize', () => applyShellOrientation(inBattleShell));
+  window.addEventListener('orientationchange', () => setTimeout(() => applyShellOrientation(inBattleShell), 60));
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => applyShellOrientation(inBattleShell));
+  }
   applyShellOrientation(false);
   window.addEventListener('pointerdown', () => sound.unlock(), { once: true, passive: true });
 
@@ -9540,6 +9683,8 @@ module.exports = { RendererV4 };
     $('pauseKills').textContent = engine.kills;
     $('pauseWeapons').textContent = (ev.weapons || []).length;
     syncPauseMuteBtn();
+    const po = $('btnPauseOrient');
+    if (po) po.textContent = playOrientation === 'landscape' ? '画面：横屏' : '画面：竖屏';
     rig.className = 'cam-pause';
     $('pauseOverlay').classList.add('show');
   }
@@ -9550,6 +9695,12 @@ module.exports = { RendererV4 };
   $('btnPause').onclick = openPauseUI;
   $('btnPauseResume').onclick = closePauseUI;
   $('btnPauseMute').onclick = () => { sound.toggleMute(); updateMuteBtn(); syncPauseMuteBtn(); };
+  $('btnPauseOrient').onclick = () => {
+    playOrientation = playOrientation === 'landscape' ? 'portrait' : 'landscape';
+    try { localStorage.setItem('zc_v6_orient', playOrientation); } catch (e) {}
+    syncOrientBtns();
+    applyShellOrientation(true);
+  };
   $('btnPauseBag').onclick = () => {
     $('pauseOverlay').classList.remove('show');
     engine.resumeRun();
@@ -9699,12 +9850,18 @@ module.exports = { RendererV4 };
       fp.cells.forEach((p) => { if (p.r < minR) minR = p.r; if (p.r > maxR) maxR = p.r; if (p.c < minC) minC = p.c; if (p.c > maxC) maxC = p.c; });
       const el = document.createElement('div');
       el.className = 'bp-item-box' + (selectedBpUid === inst.uid ? ' selected' : '') + (def.mythicOnly ? ' mythic-item' : '');
+      const boxW = (maxC - minC + 1) * step - 3;
+      const boxH = (maxR - minR + 1) * step - 3;
+      const rot = ((inst.rot || 0) % 4 + 4) % 4;
+      const isOdd = (rot % 2 === 1);
+      const imgW = Math.round((isOdd ? boxH : boxW) * 0.92);
+      const imgH = Math.round((isOdd ? boxW : boxH) * 0.92);
       el.style.left = (minC * step) + 'px'; el.style.top = (minR * step) + 'px';
-      el.style.width = ((maxC - minC + 1) * step - 3) + 'px'; el.style.height = ((maxR - minR + 1) * step - 3) + 'px';
+      el.style.width = boxW + 'px'; el.style.height = boxH + 'px';
       el.style.background = rar.bg; el.style.borderColor = rar.border;
       const badge = def.mythicOnly ? `<span class="bp-m-badge">神话</span>` : '';
       const tag = inst.level > 1 ? `<span class="bp-tag">L${inst.level}</span>` : (ev.starHitsByUid[inst.uid] > 0 ? `<span class="bp-tag">+${ev.starHitsByUid[inst.uid]}</span>` : '');
-      el.innerHTML = `${badge}<img src="${SPRITE_DATA[def.img] || ''}" style="transform:rotate(${((inst.rot||0)%4)*90}deg);" alt="">${tag}`;
+      el.innerHTML = `${badge}<img src="${SPRITE_DATA[def.img] || ''}" style="width:${imgW}px;height:${imgH}px;transform:translate(-50%,-50%) rotate(${rot * 90}deg);" alt="">${tag}`;
       el.addEventListener('pointerdown', (e) => startItemDrag(e, inst, 'grid'));
       layer.appendChild(el);
     });
@@ -10044,6 +10201,7 @@ module.exports = { RendererV4 };
   function loop(ts) {
     const dt = Math.min(0.05, (ts - lastTs) / 1000);
     lastTs = ts;
+    syncCanvasBackingSize(false);
     if (engine.state === 'lobby') {
       const ch = selectedChapterId === 99
         ? { bgKey: 'bg_harbor', accent: '#e879f9', weather: 'storm', tint: 'rgba(139,92,246,0.16)' }
