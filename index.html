@@ -2186,13 +2186,23 @@ class HiddenChapterController {
   renderScreenOverlay(ctx, engine, w, h) {
     if (!this.active) return;
     ctx.save();
-    for (let i = 0; i < this.stars.length; i++) {
+    const cx = w * 0.5, cy = h * 0.5;
+    const radRef = Math.max(120, Math.min(w, h) * 0.50);
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 0.9;
+    ctx.strokeStyle = this.bossPhase === 3 ? 'rgba(220,164,178,0.65)' : 'rgba(208,180,224,0.65)';
+    for (let i = 0; i < this.stars.length; i += 2) {
       const st = this.stars[i];
-      const x = ((st.x * w - engine.camX * 0.08) % w + w) % w;
-      const y = ((st.y * h - engine.camY * 0.08) % h + h) % h;
-      ctx.globalAlpha = 0.22 + 0.30 * Math.sin(engine.elapsed * 2 + st.p);
-      ctx.fillStyle = this.bossPhase === 3 ? '#fda4af' : '#f0abfc';
-      ctx.fillRect(x, y, st.s, st.s);
+      const x = ((st.x * w - engine.camX * 0.06) % w + w) % w;
+      const y = ((st.y * h - engine.camY * 0.06) % h + h) % h;
+      const edgeFade = Math.min(1, Math.hypot(x - cx, y - cy) / radRef);
+      if (edgeFade < 0.25) continue;
+      const len = 5 + st.s * 2.2;
+      ctx.globalAlpha = (0.06 + 0.07 * Math.sin(engine.elapsed * 1.4 + st.p)) * edgeFade;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - len * 0.72, y + len * 0.42);
+      ctx.stroke();
     }
     if (this.climaxTimer > 0) {
       ctx.globalAlpha = Math.min(0.82, this.climaxTimer * 0.56);
@@ -6934,10 +6944,12 @@ function mapEnemySprite(type) {
 class RendererV4 {
   constructor() {
     this.sprites = {};
-    this.weatherParts = Array.from({ length: 42 }, () => ({
+    this.weatherParts = Array.from({ length: 34 }, (_, i) => ({
       x: Math.random(), y: Math.random(),
-      spd: 0.2 + Math.random() * 0.45,
-      size: 1.5 + Math.random() * 2.4
+      spd: 0.18 + Math.random() * 0.40,
+      size: 1.2 + Math.random() * 1.8,
+      len: 7 + Math.random() * 9,
+      isWisp: i % 4 === 0
     }));
   }
 
@@ -7001,28 +7013,9 @@ class RendererV4 {
     }
     ctx.globalAlpha = 1;
 
-    // Drifting atmospheric particles matching chapter weather
+    // Drifting non-distracting atmospheric mist & thin streaks matching chapter weather
     const weather = ch.weather || 'ember';
-    for (let i = 0; i < this.weatherParts.length; i++) {
-      const wp = this.weatherParts[i];
-      if (weather === 'rain' || weather === 'storm') {
-        const x = ((wp.x * w + t * -95) % w + w) % w;
-        const y = ((wp.y * h + t * 440 * wp.spd) % h + h) % h;
-        ctx.strokeStyle = weather === 'storm' ? 'rgba(216,180,254,0.22)' : 'rgba(186,230,253,0.18)';
-        ctx.lineWidth = 1.1;
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 6, y + 16); ctx.stroke();
-      } else if (weather === 'snow') {
-        const x = ((wp.x * w + Math.sin(t * 0.8 + i) * 28) % w + w) % w;
-        const y = ((wp.y * h + t * 52 * wp.spd) % h + h) % h;
-        ctx.fillStyle = 'rgba(224,242,254,0.45)';
-        ctx.beginPath(); ctx.arc(x, y, wp.size, 0, Math.PI * 2); ctx.fill();
-      } else {
-        const x = ((wp.x * w + Math.sin(t * 0.7 + i) * 24) % w + w) % w;
-        const y = ((wp.y * h - t * 28 * wp.spd) % h + h) % h;
-        ctx.fillStyle = weather === 'acid' ? 'rgba(132,204,22,0.34)' : (weather === 'blaze' ? 'rgba(255,115,40,0.42)' : 'rgba(251,191,36,0.32)');
-        ctx.beginPath(); ctx.arc(x, y, wp.size * 0.9, 0, Math.PI * 2); ctx.fill();
-      }
-    }
+    this._drawWeatherLayer(ctx, weather, t, w, h, 0.72);
 
     ctx.restore();
   }
@@ -7048,6 +7041,11 @@ class RendererV4 {
 
     this._drawTerrain(ctx, engine, w, h);
     if (engine.hiddenCtrl && engine.hiddenCtrl.active) engine.hiddenCtrl.renderWorld(ctx, engine);
+    // Atmospheric weather drawn behind combat actors & bullets so projectiles stay 100% crisp
+    ctx.save();
+    ctx.translate(-ox, -oy);
+    this._drawWeather(ctx, engine, w, h);
+    ctx.restore();
     this._drawDecals(ctx, engine);
     this._drawAcidPools(ctx, engine);
     this._drawFireZones(ctx, engine);
@@ -7088,7 +7086,6 @@ class RendererV4 {
     ctx.restore();
 
     // 屏幕空间特效
-    this._drawWeather(ctx, engine, w, h);
     if (engine.hiddenCtrl && engine.hiddenCtrl.active) engine.hiddenCtrl.renderScreenOverlay(ctx, engine, w, h);
     if (engine.parryFlash > 0) {
       ctx.fillStyle = `rgba(56, 189, 248, ${engine.parryFlash * 0.28})`;
@@ -8424,35 +8421,91 @@ class RendererV4 {
     ctx.restore();
   }
 
-  _drawWeather(ctx, engine, w, h) {
-    const weather = engine.chapter ? engine.chapter.weather : 'ember';
-    if (weather === 'fracture') return;
+  _drawWeatherLayer(ctx, weather, t, w, h, alphaScale = 1) {
+    if (!weather || weather === 'fracture') return;
+    const cx = w * 0.5, cy = h * 0.5;
+    const radRef = Math.max(120, Math.min(w, h) * 0.48);
     ctx.save();
+    ctx.lineCap = 'round';
     for (let i = 0; i < this.weatherParts.length; i++) {
       const wp = this.weatherParts[i];
       if (weather === 'rain' || weather === 'storm') {
-        const x = ((wp.x * w + engine.elapsed * (weather === 'storm' ? -150 : -90)) % w + w) % w;
-        const y = ((wp.y * h + engine.elapsed * (weather === 'storm' ? 680 : 560) * wp.spd) % h + h) % h;
-        ctx.strokeStyle = weather === 'storm' ? 'rgba(216,180,254,0.34)' : 'rgba(186,230,253,0.28)'; ctx.lineWidth = 1.25;
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - (weather === 'storm' ? 9 : 6), y + 18); ctx.stroke();
+        const x = ((wp.x * w + t * (weather === 'storm' ? -150 : -92)) % w + w) % w;
+        const y = ((wp.y * h + t * (weather === 'storm' ? 620 : 510) * wp.spd) % h + h) % h;
+        const edgeFade = 0.22 + 0.78 * clamp(Math.hypot(x - cx, y - cy) / radRef, 0, 1);
+        const len = 18 + wp.len * 1.1;
+        ctx.globalAlpha = edgeFade * alphaScale;
+        ctx.strokeStyle = weather === 'storm' ? 'rgba(186,164,220,0.18)' : 'rgba(148,184,214,0.18)';
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - (weather === 'storm' ? 8 : 5), y + len);
+        ctx.stroke();
       } else if (weather === 'snow') {
-        const x = ((wp.x * w + Math.sin(engine.elapsed * 0.9 + i) * 32) % w + w) % w;
-        const y = ((wp.y * h + engine.elapsed * 78 * wp.spd) % h + h) % h;
-        ctx.fillStyle = 'rgba(224,242,254,0.68)';
-        ctx.beginPath(); ctx.arc(x, y, wp.size * 1.15, 0, Math.PI * 2); ctx.fill();
+        const x = ((wp.x * w + Math.sin(t * 0.65 + i) * 34 + t * 18) % w + w) % w;
+        const y = ((wp.y * h + t * 62 * wp.spd) % h + h) % h;
+        const edgeFade = 0.22 + 0.78 * clamp(Math.hypot(x - cx, y - cy) / radRef, 0, 1);
+        if (wp.isWisp) {
+          const r = 28 + wp.size * 10;
+          const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+          g.addColorStop(0, `rgba(196,216,232,${(0.065 * edgeFade * alphaScale).toFixed(3)})`);
+          g.addColorStop(1, 'rgba(196,216,232,0)');
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.globalAlpha = edgeFade * alphaScale;
+          ctx.strokeStyle = 'rgba(196,216,232,0.20)';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + 5, y + 3.5);
+          ctx.stroke();
+        }
       } else if (weather === 'acid') {
-        const x = ((wp.x * w + Math.sin(engine.elapsed + i) * 26) % w + w) % w;
-        const y = ((wp.y * h - engine.elapsed * 32 * wp.spd) % h + h) % h;
-        ctx.fillStyle = 'rgba(132,204,22,0.42)';
-        ctx.beginPath(); ctx.arc(x, y, wp.size * 1.25, 0, Math.PI * 2); ctx.fill();
+        const x = ((wp.x * w + Math.sin(t * 0.4 + i) * 28 + t * 14 * wp.spd) % w + w) % w;
+        const y = ((wp.y * h - t * 16 * wp.spd) % h + h) % h;
+        const edgeFade = 0.22 + 0.78 * clamp(Math.hypot(x - cx, y - cy) / radRef, 0, 1);
+        const r = wp.isWisp ? (38 + wp.size * 13) : (20 + wp.size * 8);
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, `rgba(105,138,88,${((wp.isWisp ? 0.085 : 0.045) * edgeFade * alphaScale).toFixed(3)})`);
+        g.addColorStop(1, 'rgba(105,138,88,0)');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
       } else {
-        const x = ((wp.x * w + Math.sin(engine.elapsed + i) * 22) % w + w) % w;
-        const y = ((wp.y * h - engine.elapsed * 44 * wp.spd) % h + h) % h;
-        ctx.fillStyle = weather === 'blaze' ? 'rgba(255,130,50,0.52)' : 'rgba(251,191,36,0.40)';
-        ctx.beginPath(); ctx.arc(x, y, wp.size, 0, Math.PI * 2); ctx.fill();
+        // ember / blaze: soft warm-gray drifting smoke wisps + elongated matte ash flakes (no round bullet-like dots!)
+        const x = ((wp.x * w + Math.sin(t * 0.55 + i) * 26 + t * 24 * wp.spd) % w + w) % w;
+        const y = ((wp.y * h - t * 26 * wp.spd) % h + h) % h;
+        const edgeFade = 0.22 + 0.78 * clamp(Math.hypot(x - cx, y - cy) / radRef, 0, 1);
+        if (wp.isWisp) {
+          const r = 36 + wp.size * 14;
+          const col = weather === 'blaze' ? '156,120,104' : '148,144,136';
+          const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+          g.addColorStop(0, `rgba(${col},${(0.065 * edgeFade * alphaScale).toFixed(3)})`);
+          g.addColorStop(1, `rgba(${col},0)`);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        } else {
+          const ang = -0.55 + Math.sin(t * 0.9 + i) * 0.35;
+          const hl = wp.len * 0.48;
+          ctx.globalAlpha = edgeFade * alphaScale;
+          ctx.strokeStyle = weather === 'blaze' ? 'rgba(198,158,136,0.18)' : 'rgba(198,176,154,0.18)';
+          ctx.lineWidth = 1.15;
+          ctx.beginPath();
+          ctx.moveTo(x - Math.cos(ang) * hl, y - Math.sin(ang) * hl);
+          ctx.lineTo(x + Math.cos(ang) * hl, y + Math.sin(ang) * hl);
+          ctx.stroke();
+        }
       }
     }
     ctx.restore();
+  }
+
+  _drawWeather(ctx, engine, w, h) {
+    const weather = engine.chapter ? engine.chapter.weather : 'ember';
+    this._drawWeatherLayer(ctx, weather, engine.elapsed || 0, w, h, 1);
   }
 
   _drawPoiArrows(ctx, engine, w, h) {
