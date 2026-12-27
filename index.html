@@ -1169,7 +1169,7 @@
         <span class="home-kicker-line"></span>
       </div>
       <h1 class="home-title title-shadow">烬土防线</h1>
-      <div id="offlineBadge" class="hidden" style="display:inline-block;margin-top:6px;font-size:9px;font-weight:800;padding:2px 8px;border-radius:99px;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.45);color:#fde68a;">正在缓存离线包...</div>
+      <div id="offlineBadge" class="hidden" style="display:inline-block;margin-top:6px;font-size:9px;font-weight:800;padding:2px 8px;border-radius:99px;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.45);color:#fde68a;cursor:pointer;pointer-events:auto;">正在缓存离线包...</div>
     </div>
 
     <div class="home-stage-mid stagger" style="--i:1" id="homeMidStage"></div>
@@ -9388,6 +9388,7 @@ module.exports = { RendererV4 };
     if (savedOrient === 'landscape' || savedOrient === 'portrait') playOrientation = savedOrient;
   } catch (e) {}
   let inBattleShell = false;
+  window.__ZC_IS_IN_BATTLE = () => !!inBattleShell;
   let isLandscapeBattle = false;
   let shellRotated = false;
   const joystick = { active: false, fixed: false, id: null, homeX: 76, homeY: 750, sx: 76, sy: 750, cx: 76, cy: 750, baseR: 44, moved: false };
@@ -9478,6 +9479,9 @@ module.exports = { RendererV4 };
 
   function applyShellOrientation(inBattle) {
     inBattleShell = !!inBattle;
+    if (!inBattleShell) {
+      try { window.dispatchEvent(new CustomEvent('zc:lobby-entered')); } catch (e) {}
+    }
     const vpW = (window.visualViewport && window.visualViewport.width) || window.innerWidth;
     const vpH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
     const isLandscapeMode = (playOrientation === 'landscape') || (vpW > vpH && vpH <= 560);
@@ -10698,21 +10702,202 @@ module.exports = { RendererV4 };
 <script>
 (function(){
   if (!('serviceWorker' in navigator) || !/^https?:/.test(location.protocol)) return;
+  const LOCAL_VER = 'd856db3b';
+  const hadController = !!navigator.serviceWorker.controller;
   const badge = document.getElementById('offlineBadge');
   if (badge) badge.classList.remove('hidden');
-  const markReady = () => {
+
+  const pill = document.createElement('div');
+  pill.id = 'pwaUpdatePill';
+  pill.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top, 12px) + 10px);left:50%;transform:translateX(-50%) translateY(-14px);z-index:95;display:none;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:0.02em;color:#fef3c7;background:rgba(15,23,42,0.88);border:1px solid rgba(251,191,36,0.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(0,0,0,0.45);opacity:0;transition:opacity 0.22s ease,transform 0.22s ease;pointer-events:auto;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;';
+  document.body.appendChild(pill);
+
+  let pillTimer = null;
+  let badgeTimer = null;
+  let fallbackTimer = null;
+  let swReg = null;
+  let updateReady = false;
+  let pendingVer = '';
+  let lastCheckAt = 0;
+  let reloading = false;
+  let isReady = false;
+
+  const setBadgeStyle = (text, bg, border, color) => {
     if (!badge) return;
-    badge.textContent = '已离线就绪（iPhone 主屏幕可断网全屏玩）';
-    badge.style.background = 'rgba(16,185,129,0.16)';
-    badge.style.borderColor = 'rgba(52,211,153,0.6)';
-    badge.style.color = '#a7f3d0';
+    badge.textContent = text;
+    badge.style.background = bg;
+    badge.style.borderColor = border;
+    badge.style.color = color;
   };
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js', { scope: './' })
-      .then(() => navigator.serviceWorker.ready)
-      .then(markReady)
-      .catch(() => { if (badge) badge.textContent = '离线缓存失败，请刷新重试'; });
+  const restoreBadge = () => {
+    if (isReady) {
+      setBadgeStyle('离线就绪 v' + LOCAL_VER + ' · 点此检查更新', 'rgba(16,185,129,0.16)', 'rgba(52,211,153,0.6)', '#a7f3d0');
+    } else {
+      setBadgeStyle('正在缓存离线包...', 'rgba(245,158,11,0.16)', 'rgba(251,191,36,0.45)', '#fde68a');
+    }
+  };
+  const flashBadge = (text, bg, border, color, ms) => {
+    setBadgeStyle(text, bg, border, color);
+    if (badgeTimer) clearTimeout(badgeTimer);
+    badgeTimer = setTimeout(restoreBadge, ms || 2200);
+  };
+  const showPill = (text, tone, autoHideMs, onClick) => {
+    if (pillTimer) { clearTimeout(pillTimer); pillTimer = null; }
+    pill.textContent = text;
+    if (tone === 'ok') {
+      pill.style.background = 'rgba(6,78,59,0.92)';
+      pill.style.borderColor = 'rgba(52,211,153,0.72)';
+      pill.style.color = '#d1fae5';
+    } else {
+      pill.style.background = 'rgba(15,23,42,0.90)';
+      pill.style.borderColor = 'rgba(251,191,36,0.62)';
+      pill.style.color = '#fef3c7';
+    }
+    pill.style.cursor = onClick ? 'pointer' : 'default';
+    pill.onclick = onClick || null;
+    pill.style.display = 'inline-flex';
+    requestAnimationFrame(() => {
+      pill.style.opacity = '1';
+      pill.style.transform = 'translateX(-50%) translateY(0)';
+    });
+    if (autoHideMs > 0) {
+      pillTimer = setTimeout(() => {
+        pill.style.opacity = '0';
+        pill.style.transform = 'translateX(-50%) translateY(-14px)';
+        setTimeout(() => { if (pill.style.opacity === '0') pill.style.display = 'none'; }, 240);
+      }, autoHideMs);
+    }
+  };
+
+  try {
+    if (sessionStorage.getItem('zc_just_updated')) {
+      sessionStorage.removeItem('zc_just_updated');
+      showPill('已自动更新至最新版 · v' + LOCAL_VER, 'ok', 3200, null);
+    }
+  } catch (e) {}
+
+  const safeReload = (targetVer) => {
+    if (reloading) return;
+    const tv = targetVer || pendingVer || LOCAL_VER;
+    try {
+      const raw = sessionStorage.getItem('zc_upd_guard') || '';
+      const parts = raw.split(':');
+      const gv = parts[0] || '';
+      const gt = Number(parts[1]) || 0;
+      if (gv === tv && Date.now() - gt < 15000) return;
+      sessionStorage.setItem('zc_upd_guard', tv + ':' + Date.now());
+      sessionStorage.setItem('zc_just_updated', '1');
+    } catch (e) {}
+    reloading = true;
+    if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+    showPill('正在应用新版本...', 'warn', 0, null);
+    setTimeout(() => { location.reload(); }, 380);
+  };
+
+  const onUpdateReady = (targetVer) => {
+    updateReady = true;
+    if (targetVer) pendingVer = targetVer;
+    const inBattle = (typeof window.__ZC_IS_IN_BATTLE === 'function') && window.__ZC_IS_IN_BATTLE();
+    if (inBattle) {
+      showPill('新版本已就绪 · 返回大厅自动更新（点此立即更新）', 'warn', 0, () => safeReload(pendingVer));
+      setBadgeStyle('新版本已就绪 · 返回大厅更新', 'rgba(245,158,11,0.22)', 'rgba(251,191,36,0.72)', '#fde68a');
+    } else {
+      safeReload(pendingVer);
+    }
+  };
+
+  const checkForUpdate = (manual) => {
+    const now = Date.now();
+    if (!manual && now - lastCheckAt < 20000) return;
+    lastCheckAt = now;
+    if (!navigator.onLine) {
+      if (manual) flashBadge('当前离线 · v' + LOCAL_VER, 'rgba(100,116,139,0.24)', 'rgba(148,163,184,0.5)', '#e2e8f0', 2000);
+      return;
+    }
+    if (manual) setBadgeStyle('正在检查更新...', 'rgba(56,189,248,0.18)', 'rgba(56,189,248,0.55)', '#bae6fd');
+    if (swReg) swReg.update().catch(() => {});
+
+    const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const tId = ctrl ? setTimeout(() => ctrl.abort(), 6000) : null;
+    fetch('./version.json?t=' + now, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+      .then((r) => (r && r.ok) ? r.json() : null)
+      .then((info) => {
+        if (tId) clearTimeout(tId);
+        const remoteVer = info && info.version ? String(info.version) : '';
+        if (remoteVer && remoteVer !== LOCAL_VER) {
+          pendingVer = remoteVer;
+          setBadgeStyle('发现新版 v' + remoteVer + ' · 更新中...', 'rgba(245,158,11,0.22)', 'rgba(251,191,36,0.72)', '#fde68a');
+          if (swReg) swReg.update().catch(() => {});
+          if (fallbackTimer) clearTimeout(fallbackTimer);
+          fallbackTimer = setTimeout(() => {
+            if (!updateReady) {
+              const clean = (typeof caches !== 'undefined')
+                ? caches.keys().then((ks) => Promise.all(ks.map((k) => caches.delete(k)))).catch(() => {})
+                : Promise.resolve();
+              clean.then(() => onUpdateReady(remoteVer));
+            }
+          }, 6000);
+        } else if (manual) {
+          flashBadge('已是最新版本 · v' + LOCAL_VER, 'rgba(16,185,129,0.22)', 'rgba(52,211,153,0.72)', '#d1fae5', 2200);
+        }
+      })
+      .catch(() => {
+        if (tId) clearTimeout(tId);
+        if (manual) flashBadge('检查失败，当前 v' + LOCAL_VER, 'rgba(244,63,94,0.18)', 'rgba(251,113,133,0.55)', '#fecdd3', 2200);
+      });
+  };
+
+  if (badge) {
+    badge.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      checkForUpdate(true);
+    };
+  }
+
+  window.addEventListener('zc:lobby-entered', () => {
+    if (updateReady) safeReload(pendingVer);
   });
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController) onUpdateReady(pendingVer);
+  });
+
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
+      .then((reg) => {
+        swReg = reg;
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          reg.waiting.postMessage('SKIP_WAITING');
+        }
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              try { nw.postMessage('SKIP_WAITING'); } catch (e) {}
+              onUpdateReady(pendingVer);
+            }
+          });
+        });
+        return navigator.serviceWorker.ready;
+      })
+      .then(() => {
+        isReady = true;
+        restoreBadge();
+        checkForUpdate(false);
+      })
+      .catch(() => {
+        setBadgeStyle('离线缓存失败，点此重试', 'rgba(244,63,94,0.18)', 'rgba(251,113,133,0.55)', '#fecdd3');
+      });
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkForUpdate(false);
+  });
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) checkForUpdate(false);
+  });
+  window.addEventListener('online', () => checkForUpdate(false));
 })();
 </script>
 </body>
