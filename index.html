@@ -10159,16 +10159,8 @@ module.exports = { RendererV4 };
     const dx = x - joystick.sx, dy = y - joystick.sy, d = Math.hypot(dx, dy);
     if (d > 8) joystick.moved = true;
     const maxR = joystick.baseR || 48;
-    if (d > maxR) {
-      const nx = dx / d, ny = dy / d;
-      joystick.sx = Math.max(36, Math.min(engine.viewW - 36, x - nx * maxR));
-      joystick.sy = Math.max(48, Math.min(engine.viewH - 36, y - ny * maxR));
-      joystick.cx = joystick.sx + nx * maxR;
-      joystick.cy = joystick.sy + ny * maxR;
-    } else {
-      joystick.cx = x;
-      joystick.cy = y;
-    }
+    joystick.cx = d > maxR ? joystick.sx + (dx / d) * maxR : x;
+    joystick.cy = d > maxR ? joystick.sy + (dy / d) * maxR : y;
     engine.setMoveInput(d > 2 ? dx / Math.max(d, 14) : 0, d > 2 ? dy / Math.max(d, 14) : 0);
   };
   const updateAimFromPoint = (x, y) => {
@@ -10195,8 +10187,15 @@ module.exports = { RendererV4 };
     }
     if (joystick.active) return;
     const distHome = Math.hypot(pt.x - joystick.homeX, pt.y - joystick.homeY);
-    if (isLandscapeBattle && pt.x >= engine.viewW * 0.58 && distHome > joystick.baseR + 36) {
-      engine.handleWorldTap(pt.x, pt.y);
+    if (isLandscapeBattle) {
+      if (pt.x >= engine.viewW * 0.58 && distHome > joystick.baseR + 36) {
+        engine.handleWorldTap(pt.x, pt.y);
+        return;
+      }
+      joystick.active = true; joystick.fixed = true; joystick.id = e.pointerId; joystick.moved = false;
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      joystick.sx = joystick.homeX; joystick.sy = joystick.homeY;
+      updateJoyFromPoint(pt.x, pt.y);
       return;
     }
     joystick.active = true; joystick.fixed = true; joystick.id = e.pointerId; joystick.moved = false;
