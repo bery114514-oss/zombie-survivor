@@ -374,6 +374,44 @@
     background: linear-gradient(90deg, transparent, #ef4444, #fb7185, transparent);
   }
   #resetModal.show .reset-card { transform: translateY(0) scale(1); }
+  #saveModal {
+    position: absolute; inset: 0; z-index: 95;
+    background: rgba(5,8,13,0.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity 0.24s ease;
+  }
+  #saveModal.show { opacity: 1; pointer-events: auto; }
+  .save-card {
+    position: relative; width: 100%; max-width: 338px; padding: 18px 16px 15px;
+    background: linear-gradient(165deg, rgba(14,22,32,0.96), rgba(8,12,18,0.98));
+    border: 1px solid rgba(56,189,248,0.38);
+    box-shadow: 0 24px 64px rgba(0,0,0,0.75);
+    transform: translateY(18px) scale(0.95);
+    transition: transform 0.30s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .save-card::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, #38bdf8, #fbbf24, transparent);
+  }
+  #saveModal.show .save-card { transform: translateY(0) scale(1); }
+  .save-code-input {
+    width: 100%; padding: 8px 10px; border-radius: 10px; font-size: 11px;
+    background: rgba(4,8,14,0.88); border: 1px solid rgba(148,163,184,0.28); color: #e2e8f0;
+    user-select: text; -webkit-user-select: text; outline: none;
+  }
+  .save-code-input:focus { border-color: #38bdf8; }
+  #btnCamPeek {
+    position: absolute; top: 146px; right: 20px; z-index: 28; pointer-events: auto;
+    width: 38px; height: 38px; border-radius: 50%; padding: 0; touch-action: none;
+    display: inline-flex; align-items: center; justify-content: center; cursor: grab;
+    background: rgba(8,12,18,0.74); border: 1.5px solid rgba(255,255,255,0.22); color: #e2e8f0;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+    transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  #btnCamPeek svg { width: 17px; height: 17px; }
+  #btnCamPeek.peeking { border-color: #fbbf24; color: #fde047; box-shadow: 0 0 18px rgba(251,191,36,0.62); transform: scale(1.08); }
+  #appShell.is-landscape #btnCamPeek { top: 112px; right: 26px; }
 
   /* ==================== 底部悬浮导航栏 + 丝滑滑块 ==================== */
   #bottomNav {
@@ -756,7 +794,7 @@
   #appShell.is-landscape #btnDash { width: 58px; height: 58px; right: 204px; bottom: 44px; }
   #appShell.is-landscape #btnUlt  { width: 60px; height: 60px; right: 174px; bottom: 132px; }
   .ult-cancel-zone {
-    position: absolute; top: 148px; right: 20px; z-index: 30; pointer-events: none;
+    position: absolute; top: 146px; right: 72px; z-index: 30; pointer-events: none;
     padding: 8px 14px; border-radius: 999px;
     background: rgba(69,10,10,0.76); border: 1.5px solid rgba(248,113,113,0.62);
     color: #fecaca; font-size: 11px; font-weight: 900; letter-spacing: 0.08em;
@@ -765,7 +803,7 @@
     opacity: 0; transform: scale(0.9);
     transition: opacity 0.16s ease, transform 0.16s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   }
-  #appShell.is-landscape .ult-cancel-zone { top: 114px; right: 26px; }
+  #appShell.is-landscape .ult-cancel-zone { top: 112px; right: 80px; }
   .ult-cancel-zone.show { opacity: 1; transform: scale(1); }
   .ult-cancel-zone.hot {
     background: rgba(220,38,38,0.92); border-color: #fef2f2; color: #ffffff;
@@ -1100,6 +1138,9 @@
         <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.2 8.5 22 9.4 17 14.2 18.2 21 12 17.7 5.8 21 7 14.2 2 9.4 8.8 8.5 12 2"/></svg>
         <span id="lbMerit">20</span>
       </span>
+      <button class="icon-btn glass" id="btnSaveMgr" title="本地存档同步" aria-label="本地存档同步">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      </button>
       <button class="icon-btn glass" id="btnMute" title="音效开关"></button>
       <button class="icon-btn glass icon-btn-danger" id="btnResetSave" title="重置存档" aria-label="重置存档">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
@@ -1253,6 +1294,9 @@
       </div>
     </div>
     <div class="ult-cancel-zone" id="ultCancelZone">拖到此处取消</div>
+    <button id="btnCamPeek" type="button" title="按住拖动查看视野" aria-label="移动视角">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.6"/></svg>
+    </button>
     <div class="hud-bot">
       <div class="hud-hint" id="hudHint">左移右瞄 · 手动瞄准可引爆油桶</div>
       <div class="action-cluster">
@@ -1454,6 +1498,30 @@
     </div>
   </div>
 
+  <!-- 本地存档管理弹窗（iOS Safari / 主屏幕互通 + 文件备份防删） -->
+  <div id="saveModal">
+    <div class="save-card chamfer">
+      <div style="text-align:center;">
+        <div style="font-size:10px;font-weight:900;letter-spacing:0.24em;color:#38bdf8;">LOCAL SAVE // SYNC</div>
+        <div style="font-size:19px;font-weight:900;color:#f8fafc;margin-top:3px;letter-spacing:0.06em;">本地存档管理</div>
+        <p style="font-size:10.5px;line-height:1.5;color:#cbd5e1;margin:8px 0 12px;">iOS Safari 与主屏幕应用存储彼此隔离。导出 <b style="color:#fde047;">.json</b> 到手机「文件」后，删掉主屏幕图标也不丢存档，且 Safari 与主屏幕可随时互导；同时已自动开启本地 IndexedDB 双写备份。</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <button class="btn btn-amber chamfer-sm" id="btnExportFile" style="width:100%;padding:10px;font-size:12.5px;">导出到手机「文件」(.json)</button>
+        <button class="btn glass chamfer-sm" id="btnImportFile" style="width:100%;padding:9.5px;font-size:12px;">从本地「文件」恢复</button>
+        <input type="file" id="saveFileInput" accept=".json,application/json,text/plain" style="display:none;">
+        <div style="display:flex;gap:6px;margin-top:2px;">
+          <input class="save-code-input" id="saveCodeInput" type="text" placeholder="粘贴 ASH1:... 存档码">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+          <button class="btn glass chamfer-sm" id="btnCopyCode" style="padding:8.5px;font-size:11.5px;">复制存档码</button>
+          <button class="btn glass chamfer-sm" id="btnApplyCode" style="padding:8.5px;font-size:11.5px;border-color:rgba(56,189,248,0.45);color:#7dd3fc;">导入存档码</button>
+        </div>
+        <button class="btn glass chamfer-sm" id="btnSaveClose" style="width:100%;padding:8.5px;font-size:11.5px;margin-top:2px;">关闭</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 重置存档二次确认弹窗 -->
   <div id="resetModal">
     <div class="reset-card chamfer">
@@ -1574,7 +1642,7 @@ const HIDDEN_ITEMS = {
     tags: ['weapon', 'heavy', 'omega'],
     shape: [[0, 0], [0, 1], [1, 0], [1, 1]],
     stars: [],
-    weapon: { kind: 'blackhole', dmg: 145, cd: 3.1, range: 540, projSpeed: 280, aoe: 125, duration: 2.2, elem: 'omega' },
+    weapon: { kind: 'blackhole', dmg: 108, cd: 3.4, range: 520, projSpeed: 280, aoe: 118, duration: 2.2, elem: 'omega' },
     starEffectDesc: '发射引力奇点，吸附敌群与弹幕后坍缩爆裂',
     desc: '只在隐藏终章时空锚点中析出的终极兵器。'
   },
@@ -1585,8 +1653,8 @@ const HIDDEN_ITEMS = {
     shape: [[0, 0]],
     stars: [{ dr: -1, dc: 0 }, { dr: 1, dc: 0 }, { dr: 0, dc: -1 }, { dr: 0, dc: 1 }],
     starFilter: ['weapon'],
-    starBonus: { dmgPct: 0.38, ratePct: 0.28, pierce: 2, prismSplit: true },
-    starEffectDesc: '十字武器伤+38% 射速+28% 穿透+2 并折射棱光',
+    starBonus: { dmgPct: 0.28, ratePct: 0.20, pierce: 1, prismSplit: true },
+    starEffectDesc: '十字武器伤+28% 射速+20% 穿透+1 并折射棱光',
     desc: '将相邻武器跃升至折射维度。'
   },
   omega_blade: {
@@ -1595,7 +1663,7 @@ const HIDDEN_ITEMS = {
     tags: ['weapon', 'omega'],
     shape: [[0, 0], [1, 0], [1, 1]],
     stars: [],
-    weapon: { kind: 'crescent_blade', dmg: 118, cd: 1.55, range: 260, aoe: 138, elem: 'omega' },
+    weapon: { kind: 'crescent_blade', dmg: 92, cd: 1.65, range: 250, aoe: 130, elem: 'omega' },
     starEffectDesc: '360° 等离子月刃，可直接斩碎敌方弹幕！',
     desc: '攻守一体的高维近战斩击。'
   }
@@ -1615,7 +1683,7 @@ const HIDDEN_ENEMIES = {
     xp: 40, gold: 12, merit: 6, isElite: true, isSpecial: true, aiKind: 'mirror', hasWeakpoint: true, telegraphDur: 1.05, color: '#fbbf24'
   },
   boss_omega: {
-    id: 'boss_omega', name: '原初仲裁者 Ω', radius: 56, hp: 54000, speed: 60, damage: 126,
+    id: 'boss_omega', name: '原初仲裁者 Ω', radius: 56, hp: 48000, speed: 60, damage: 126,
     xp: 280, gold: 88, merit: 56, isBoss: true, isSpecial: true, isSecretBoss: true,
     maxShieldHp: 14000, hasWeakpoint: true, telegraphDur: 1.15, maxStagger: 960, color: '#e879f9'
   }
@@ -2778,49 +2846,49 @@ const BACKPACK_ITEMS = {
   mythic_metal_storm: {
     id: 'mythic_metal_storm', name: '金属风暴·零式', img: 'bp_mythic_metal_storm', icon: '🔱', cat: 'weapon', rarity: 'mythic', cost: 220,
     mythicOnly: true, tags: ['weapon', 'gun', 'mythic'], shape: [[0, 0], [0, 1]], stars: [],
-    weapon: { kind: 'mythic_storm', dmg: 68, cd: 0.24, range: 520, projSpeed: 820, pierce: 3, pellets: 2, spread: 0.10, elem: 'phys', projSprite: 'proj_mythic_gold' },
-    starEffectDesc: '【神话】双发 3D 黄金重弹 · 命中四向分裂折射飞刃', desc: '步枪与红点熔铸而成，枪管烧成赤金却稳如钳台。'
+    weapon: { kind: 'mythic_storm', dmg: 34, cd: 0.34, range: 500, projSpeed: 780, pierce: 2, pellets: 2, spread: 0.10, elem: 'phys', projSprite: 'proj_mythic_gold' },
+    starEffectDesc: '【神话】双发 3D 黄金重弹 · 命中双向分裂折射飞刃', desc: '步枪与红点熔铸而成，枪管烧成赤金却稳如钳台。'
   },
   mythic_hell_tornado: {
     id: 'mythic_hell_tornado', name: '焚世火龙卷', img: 'bp_mythic_hell_tornado', icon: '🌋', cat: 'weapon', rarity: 'mythic', cost: 240,
     mythicOnly: true, tags: ['weapon', 'fire', 'wind', 'mythic'], shape: [[0, 0], [0, 1], [1, 0], [1, 1]], stars: [],
-    weapon: { kind: 'mythic_tornado', dmg: 92, cd: 2.45, range: 460, aoe: 128, duration: 4.6, elem: 'fire' },
+    weapon: { kind: 'mythic_tornado', dmg: 46, cd: 3.10, range: 450, aoe: 112, duration: 3.6, elem: 'fire' },
     starEffectDesc: '【神话】巨型烈焰黑烟旋涡 · 强力吸附+沿途铺火海', desc: '风助火势，吸进去的尸群连骨灰都落不下地。'
   },
   mythic_superconductor: {
     id: 'mythic_superconductor', name: '超导霜雷炮', img: 'bp_mythic_superconductor', icon: '💠', cat: 'weapon', rarity: 'mythic', cost: 235,
     mythicOnly: true, tags: ['weapon', 'ice', 'elec', 'mythic'], shape: [[0, 0], [1, 0]], stars: [],
-    weapon: { kind: 'mythic_super', dmg: 96, cd: 0.85, range: 540, projSpeed: 640, pierce: 4, pellets: 2, spread: 0.22, chains: 5, elem: 'elec', projSprite: 'proj_cryo_lance' },
-    starEffectDesc: '【神话】冰晶长矛冻结瞬间 · 炸开 5 链分形高压雷', desc: '冷到极致反生电弧，一枪冻结全场连环劈爆。'
+    weapon: { kind: 'mythic_super', dmg: 54, cd: 1.15, range: 520, projSpeed: 620, pierce: 3, pellets: 2, spread: 0.22, chains: 3, elem: 'elec', projSprite: 'proj_cryo_lance' },
+    starEffectDesc: '【神话】冰晶长矛冻结瞬间 · 炸开 3 链分形高压雷', desc: '冷到极致反生电弧，一枪冻结全场连环劈爆。'
   },
   mythic_scorched_tank: {
     id: 'mythic_scorched_tank', name: '焦土审判战车', img: 'bp_mythic_scorched_tank', icon: '🔥', cat: 'weapon', rarity: 'mythic', cost: 260,
     mythicOnly: true, tags: ['weapon', 'fire', 'heavy', 'mythic'], shape: [[0, 0], [0, 1], [1, 0], [1, 1]], stars: [],
-    weapon: { kind: 'mythic_tank', dmg: 168, cd: 2.55, range: 560, projSpeed: 365, aoe: 78, elem: 'fire', sprite: 'tank' },
+    weapon: { kind: 'mythic_tank', dmg: 120, cd: 2.90, range: 540, projSpeed: 355, aoe: 74, elem: 'fire', sprite: 'tank' },
     starEffectDesc: '【神话】烈焰重坦碾压 · 车辙铺满火海并附温压侧射', desc: '履带滚过去路面冒青烟，侧面副炮顺带炸平两排。'
   },
   mythic_orbital_cannon: {
     id: 'mythic_orbital_cannon', name: '天基苍穹射线', img: 'bp_mythic_orbital_cannon', icon: '🛰️', cat: 'weapon', rarity: 'mythic', cost: 280,
     mythicOnly: true, tags: ['weapon', 'elec', 'heavy', 'mythic'], shape: [[0, 0], [0, 1], [0, 2]], stars: [],
-    weapon: { kind: 'mythic_orbital', dmg: 245, cd: 1.45, range: 760, pierce: 18, elem: 'elec' },
-    starEffectDesc: '【神话】双螺旋贯屏轨炮 · 每两发召唤卫星离子天罚', desc: '直接把天基信标焊进炮身，抬手就能点名轰顶。'
+    weapon: { kind: 'mythic_orbital', dmg: 168, cd: 1.75, range: 740, pierce: 12, elem: 'elec' },
+    starEffectDesc: '【神话】双螺旋贯屏轨炮 · 每三发召唤卫星离子天罚', desc: '直接把天基信标焊进炮身，抬手就能点名轰顶。'
   },
   mythic_doomsday_hive: {
     id: 'mythic_doomsday_hive', name: '末日狂怒蜂巢', img: 'bp_mythic_doomsday_hive', icon: '☄️', cat: 'weapon', rarity: 'mythic', cost: 270,
     mythicOnly: true, tags: ['weapon', 'gun', 'heavy', 'mythic'], shape: [[0, 0], [0, 1], [0, 2]], stars: [],
-    weapon: { kind: 'mythic_hive', dmg: 44, cd: 0.13, range: 500, projSpeed: 860, pierce: 2, pellets: 2, spread: 0.18, elem: 'fire', projSprite: 'proj_dragon_flechette' },
+    weapon: { kind: 'mythic_hive', dmg: 26, cd: 0.20, range: 490, projSpeed: 820, pierce: 2, pellets: 2, spread: 0.18, elem: 'fire', projSprite: 'proj_dragon_flechette' },
     starEffectDesc: '【神话】双联龙息狂射 · 附带追踪微型飞弹与击杀回血', desc: '射速拉爆到炮管发红，子弹多得像下暴雨。'
   },
   mythic_valkyrie_swarm: {
     id: 'mythic_valkyrie_swarm', name: '女武神蜂群', img: 'bp_mythic_valkyrie_swarm', icon: '🪽', cat: 'weapon', rarity: 'mythic', cost: 265,
     mythicOnly: true, tags: ['weapon', 'elec', 'heavy', 'mythic'], shape: [[0, 0], [0, 1], [1, 0], [1, 1]], stars: [],
-    weapon: { kind: 'mythic_swarm', dmg: 76, cd: 0.65, range: 520, count: 4, elem: 'elec' },
+    weapon: { kind: 'mythic_swarm', dmg: 36, cd: 0.72, range: 500, count: 4, elem: 'elec' },
     starEffectDesc: '【神话】4 架黄金 3D 僚机 · 自动拦截敌弹并集火 Boss', desc: '四架白金小鬼头围着转，飞来的骨刺全给你撞碎。'
   },
   mythic_plasma_reaper: {
     id: 'mythic_plasma_reaper', name: '等离子斩舰刃', img: 'bp_mythic_plasma_reaper', icon: '🌙', cat: 'weapon', rarity: 'mythic', cost: 255,
     mythicOnly: true, tags: ['weapon', 'melee', 'elec', 'mythic'], shape: [[0, 0], [1, 0]], stars: [],
-    weapon: { kind: 'mythic_reaper', dmg: 175, cd: 1.05, range: 260, aoe: 158, elem: 'omega', projSprite: 'proj_plasma_wave' },
+    weapon: { kind: 'mythic_reaper', dmg: 118, cd: 1.25, range: 250, aoe: 144, elem: 'omega', projSprite: 'proj_plasma_wave' },
     starEffectDesc: '【神话】360° 等离子刃波斩碎敌弹 · 命中按比例吸血', desc: '一刀挥出紫红光月，弹幕和尸群一块切两半。'
   },
 
@@ -2829,11 +2897,11 @@ const BACKPACK_ITEMS = {
 
 // ===== 方案A：8 组「背包紧贴 → 一键融合为独立 3D 神话武器」配方 =====
 const MYTHIC_FUSIONS = [
-  { id: 'fuse_metal_storm',    resultItemId: 'mythic_metal_storm',    name: '金属风暴·零式', ingredients: ['rifle', 'optic_reddot'],     color: '#fbbf24', badge: '1×2 · 省1格', desc: '突击步枪 + 红点瞄具 → 双发3D黄金重弹+四向分裂' },
+  { id: 'fuse_metal_storm',    resultItemId: 'mythic_metal_storm',    name: '金属风暴·零式', ingredients: ['rifle', 'optic_reddot'],     color: '#fbbf24', badge: '1×2 · 省1格', desc: '突击步枪 + 红点瞄具 → 双发3D黄金重弹+双向分裂' },
   { id: 'fuse_hell_tornado',   resultItemId: 'mythic_hell_tornado',   name: '焚世火龙卷',     ingredients: ['cyclone', 'molotov'],        altSecond: ['flamer'], color: '#ff6b1a', badge: '2×2 · 省1格', desc: '旋风加农 + 燃油/喷火器 → 烈焰黑烟巨涡+铺火海' },
-  { id: 'fuse_superconductor', resultItemId: 'mythic_superconductor', name: '超导霜雷炮',     ingredients: ['dryice', 'electric'],        color: '#38bdf8', badge: '2×1 · 省2格', desc: '干冰弹炮 + 电磁穿刺 → 冰晶长矛炸开5链高压雷' },
+  { id: 'fuse_superconductor', resultItemId: 'mythic_superconductor', name: '超导霜雷炮',     ingredients: ['dryice', 'electric'],        color: '#38bdf8', badge: '2×1 · 省2格', desc: '干冰弹炮 + 电磁穿刺 → 冰晶长矛炸开3链高压雷' },
   { id: 'fuse_scorched_tank',  resultItemId: 'mythic_scorched_tank',  name: '焦土审判战车',   ingredients: ['tank', 'thermobaric'],       color: '#ff6b1a', badge: '2×2 · 省4格', desc: '装甲车信标 + 温压火箭巢 → 烈焰重坦+温压侧射' },
-  { id: 'fuse_orbital_cannon', resultItemId: 'mythic_orbital_cannon', name: '天基苍穹射线',   ingredients: ['railgun', 'relic_emp'],      color: '#c084fc', badge: '1×3 · 省4格', desc: '电磁轨道炮 + 电磁核心 → 螺旋轨炮+卫星离子天罚' },
+  { id: 'fuse_orbital_cannon', resultItemId: 'mythic_orbital_cannon', name: '天基苍穹射线',   ingredients: ['railgun', 'relic_emp'],      color: '#c084fc', badge: '1×3 · 省4格', desc: '电磁轨道炮 + 电磁核心 → 螺旋轨炮+每三发卫星天罚' },
   { id: 'fuse_doomsday_hive',  resultItemId: 'mythic_doomsday_hive',  name: '末日狂怒蜂巢',   ingredients: ['gatling', 'ammo_belt'],      altSecond: ['overclock_cpu'], color: '#ef4444', badge: '1×3 · 省3格', desc: '加特林 + 弹链/超频板 → 双联龙息+追踪飞弹+回血' },
   { id: 'fuse_valkyrie_swarm', resultItemId: 'mythic_valkyrie_swarm', name: '女武神蜂群',     ingredients: ['drone_bay', 't_capacitor'],  altSecond: ['battery_hi'], color: '#facc15', badge: '2×2 · 省4格', desc: '无人机舱 + T电容/电池 → 4架黄金僚机拦截弹幕' },
   { id: 'fuse_plasma_reaper',  resultItemId: 'mythic_plasma_reaper',  name: '等离子斩舰刃',   ingredients: ['plasma_blade', 'vamp_cell'], altSecond: ['prism_lens'], color: '#e879f9', badge: '2×1 · 省1格', desc: '等离子光刃 + 吸血匣/棱镜 → 360°斩弹+吸血光月' }
@@ -3459,6 +3527,79 @@ const {
 } = require('./config_v4');
 
 const STORAGE_KEY = 'zc_survivor_v4';
+const IDB_NAME = 'zc_survivor_db';
+const IDB_STORE = 'saves';
+const IDB_KEY = 'primary';
+
+function openSaveDb() {
+  return new Promise((resolve) => {
+    try {
+      if (typeof indexedDB === 'undefined' || !indexedDB) return resolve(null);
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch (e) { resolve(null); }
+  });
+}
+
+async function idbPutSave(obj) {
+  const db = await openSaveDb();
+  if (!db) return false;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(obj, IDB_KEY);
+      tx.oncomplete = () => { db.close(); resolve(true); };
+      tx.onerror = () => { db.close(); resolve(false); };
+    } catch (e) { db.close(); resolve(false); }
+  });
+}
+
+async function idbGetSave() {
+  const db = await openSaveDb();
+  if (!db) return null;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+      req.onsuccess = () => { db.close(); resolve(req.result || null); };
+      req.onerror = () => { db.close(); resolve(null); };
+    } catch (e) { db.close(); resolve(null); }
+  });
+}
+
+async function idbDeleteSave() {
+  const db = await openSaveDb();
+  if (!db) return false;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).delete(IDB_KEY);
+      tx.oncomplete = () => { db.close(); resolve(true); };
+      tx.onerror = () => { db.close(); resolve(false); };
+    } catch (e) { db.close(); resolve(false); }
+  });
+}
+
+function utf8ToBase64(str) {
+  if (typeof Buffer !== 'undefined') return Buffer.from(str, 'utf8').toString('base64');
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function base64ToUtf8(b64) {
+  if (typeof Buffer !== 'undefined') return Buffer.from(b64, 'base64').toString('utf8');
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
 
 function createDefaultMetaV4() {
   return {
@@ -3514,11 +3655,15 @@ function writeStorage(obj) {
 class MetaManagerV4 {
   constructor() {
     this.data = this._load();
+    try {
+      if (typeof navigator !== 'undefined' && navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
+      }
+    } catch (e) {}
   }
 
-  _load() {
+  _normalizeMeta(raw) {
     const def = createDefaultMetaV4();
-    const raw = readStorage();
     if (!raw || typeof raw !== 'object') return def;
     const merged = Object.assign({}, def, raw, {
       starterLevels: Object.assign({}, def.starterLevels, raw.starterLevels || {}),
@@ -3554,8 +3699,32 @@ class MetaManagerV4 {
     return merged;
   }
 
+  _load() {
+    const raw = readStorage();
+    return this._normalizeMeta(raw);
+  }
+
+  async hydrateFromIdb(onRecovered) {
+    try {
+      const hasLs = !!readStorage();
+      if (hasLs) {
+        idbPutSave(this.data);
+        return false;
+      }
+      const saved = await idbGetSave();
+      if (saved && typeof saved === 'object') {
+        this.data = this._normalizeMeta(saved);
+        writeStorage(this.data);
+        if (typeof onRecovered === 'function') onRecovered(this.data);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
   save() {
     writeStorage(this.data);
+    idbPutSave(this.data);
   }
 
   resetSave() {
@@ -3564,9 +3733,52 @@ class MetaManagerV4 {
         localStorage.removeItem(STORAGE_KEY);
       }
     } catch (e) {}
+    idbDeleteSave();
     this.data = createDefaultMetaV4();
     this.save();
     return this.data;
+  }
+
+  exportSaveJson() {
+    return JSON.stringify({
+      app: 'ashline',
+      version: 6,
+      savedAt: new Date().toISOString(),
+      data: this.data
+    }, null, 2);
+  }
+
+  encodeSaveCode() {
+    const payload = JSON.stringify({ app: 'ashline', data: this.data });
+    return 'ASH1:' + utf8ToBase64(payload);
+  }
+
+  importSave(input) {
+    try {
+      let parsed = null;
+      if (typeof input === 'string') {
+        const trimmed = input.trim();
+        if (!trimmed) return { ok: false, reason: '存档内容为空' };
+        if (trimmed.startsWith('ASH1:')) {
+          const jsonStr = base64ToUtf8(trimmed.slice(5).trim());
+          parsed = JSON.parse(jsonStr);
+        } else {
+          parsed = JSON.parse(trimmed);
+        }
+      } else if (input && typeof input === 'object') {
+        parsed = input;
+      }
+      if (!parsed || typeof parsed !== 'object') return { ok: false, reason: '存档格式无法识别' };
+      const rawData = (parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
+      if (typeof rawData.gold !== 'number' && !Array.isArray(rawData.unlockedGear)) {
+        return { ok: false, reason: '缺少有效存档字段' };
+      }
+      this.data = this._normalizeMeta(rawData);
+      this.save();
+      return { ok: true, data: this.data };
+    } catch (e) {
+      return { ok: false, reason: '存档解析失败，请确认内容完整' };
+    }
   }
 
   getStarterItemsList() {
@@ -4139,6 +4351,7 @@ class SurvivorEngineV4 {
     this.moveInput = { x: 0, y: 0 };
     this.aimInput = { active: false, x: 0, y: 0, angle: 0, lockedHazardId: null };
     this.ultAim = { active: false, x: 0, y: 0, maxRange: 380, cancel: false };
+    this.camPeek = { active: false, mode: 'offset', offsetX: 0, offsetY: 0, worldX: 0, worldY: 0 };
     this._resetEntities();
   }
 
@@ -4191,6 +4404,7 @@ class SurvivorEngineV4 {
     this.ultTargetPos = null;
     this.aimInput = { active: false, x: 0, y: 0, angle: 0, lockedHazardId: null };
     this.ultAim = { active: false, x: 0, y: 0, maxRange: 380, cancel: false };
+    this.camPeek = { active: false, mode: 'offset', offsetX: 0, offsetY: 0, worldX: 0, worldY: 0 };
 
     this.enemies = [];
     this.bullets = [];
@@ -4304,6 +4518,28 @@ class SurvivorEngineV4 {
     this.aimInput.angle = finalAng;
     this.aimInput.lockedHazardId = bestHz ? bestHz.id : null;
     this.player.facing = finalAng;
+  }
+
+  setCameraPeekOffset(ox, oy) {
+    const d = Math.hypot(ox, oy);
+    const maxD = 640;
+    const sc = d > maxD ? maxD / d : 1;
+    this.camPeek = { active: true, mode: 'offset', offsetX: ox * sc, offsetY: oy * sc, worldX: 0, worldY: 0 };
+  }
+
+  setCameraPeekWorld(wx, wy) {
+    this.camPeek = {
+      active: true,
+      mode: 'world',
+      offsetX: 0,
+      offsetY: 0,
+      worldX: clamp(wx, this.viewW * 0.35, this.worldSize - this.viewW * 0.35),
+      worldY: clamp(wy, this.viewH * 0.35, this.worldSize - this.viewH * 0.35)
+    };
+  }
+
+  clearCameraPeek() {
+    if (this.camPeek) this.camPeek.active = false;
   }
 
   addTrauma(amount) {
@@ -5119,6 +5355,7 @@ class SurvivorEngineV4 {
     this.aimInput.active = false;
     this.aimInput.lockedHazardId = null;
     if (this.ultAim) { this.ultAim.active = false; this.ultAim.cancel = false; }
+    if (this.camPeek) this.camPeek.active = false;
     this.ultTargetPos = null;
     this._emitHud();
     return true;
@@ -5143,6 +5380,7 @@ class SurvivorEngineV4 {
     this.aimInput.active = false;
     this.aimInput.lockedHazardId = null;
     if (this.ultAim) { this.ultAim.active = false; this.ultAim.cancel = false; }
+    if (this.camPeek) this.camPeek.active = false;
     this.ultTargetPos = null;
     this.hitstopTimer = 0.08;
     this._triggerImpactFrame(0.14, '#ef4444');
@@ -5215,10 +5453,14 @@ class SurvivorEngineV4 {
     this._updatePois(dt);
     this._updateFx(dt);
 
-    const targetCamX = clamp(this.player.x, this.viewW * 0.35, this.worldSize - this.viewW * 0.35);
-    const targetCamY = clamp(this.player.y, this.viewH * 0.35, this.worldSize - this.viewH * 0.35);
-    this.camX += (targetCamX - this.camX) * Math.min(1, baseDt * 9);
-    this.camY += (targetCamY - this.camY) * Math.min(1, baseDt * 9);
+    const peek = this.camPeek && this.camPeek.active ? this.camPeek : null;
+    const rawCamX = peek ? (peek.mode === 'world' ? peek.worldX : this.player.x + peek.offsetX) : this.player.x;
+    const rawCamY = peek ? (peek.mode === 'world' ? peek.worldY : this.player.y + peek.offsetY) : this.player.y;
+    const targetCamX = clamp(rawCamX, this.viewW * 0.35, this.worldSize - this.viewW * 0.35);
+    const targetCamY = clamp(rawCamY, this.viewH * 0.35, this.worldSize - this.viewH * 0.35);
+    const camRate = peek ? 14 : 10;
+    this.camX += (targetCamX - this.camX) * Math.min(1, baseDt * camRate);
+    this.camY += (targetCamY - this.camY) * Math.min(1, baseDt * camRate);
 
     this.hazardRespawnTimer -= dt;
     if (this.hazardRespawnTimer <= 0) {
@@ -5570,8 +5812,8 @@ class SurvivorEngineV4 {
             critBonus: w.critBonus || 0, knockback: w.knockback || 0,
             projSprite: pSp, sz: w.isMythic ? 32 : (w.kind === 'dryice' ? 28 : 22), mythic: !!w.isMythic,
             splitOnHit: (metalStorm && w.itemId === 'rifle') || w.prismSplit || w.kind === 'mythic_storm',
-            splitCount: w.kind === 'mythic_storm' ? 4 : 2,
-            chainOnHit: w.kind === 'mythic_super' ? (w.chains || 5) : 0,
+            splitCount: 2,
+            chainOnHit: w.kind === 'mythic_super' ? (w.chains || 3) : 0,
             manualAim: isManual,
             lockedHazardId: lockedHzId,
             trail: [],
@@ -5580,11 +5822,11 @@ class SurvivorEngineV4 {
           });
         }
         // 末日狂怒蜂巢额外追踪微型飞弹
-        if (w.kind === 'mythic_hive' && Math.random() < 0.32 && this.bullets.length < 185) {
+        if (w.kind === 'mythic_hive' && Math.random() < 0.20 && this.bullets.length < 185) {
           this.bullets.push({
             x: this.player.x, y: this.player.y,
             vx: Math.cos(baseAng) * 520, vy: Math.sin(baseAng) * 520,
-            dmg: Math.round(wDmg * 1.8), pierce: 1, elem: 'fire', homing: !isManual,
+            dmg: Math.round(wDmg * 1.35), pierce: 1, elem: 'fire', homing: !isManual,
             manualAim: isManual, lockedHazardId: lockedHzId,
             projSprite: 'proj_mythic_gold', sz: 24, mythic: true, trail: [],
             radius: 7, life: 1.1, hitIds: new Set()
@@ -5638,7 +5880,7 @@ class SurvivorEngineV4 {
           this.bullets.push({
             x: this.player.x + Math.cos(baseAng) * 20, y: this.player.y + Math.sin(baseAng) * 20,
             vx: Math.cos(baseAng) * 560, vy: Math.sin(baseAng) * 560,
-            dmg: Math.round(wDmg * 0.9), pierce: 8, elem: 'omega',
+            dmg: Math.round(wDmg * 0.65), pierce: 5, elem: 'omega',
             manualAim: isManual, lockedHazardId: lockedHzId,
             projSprite: 'proj_plasma_wave', sz: 54, mythic: true, trail: [],
             radius: 24, life: 0.52, hitIds: new Set()
@@ -5660,7 +5902,7 @@ class SurvivorEngineV4 {
             }
           }
           if (isMyth && hitAny > 0 && this.player.hp < this.player.maxHp) {
-            this.player.hp = Math.min(this.player.maxHp, this.player.hp + Math.min(12, hitAny * 2));
+            this.player.hp = Math.min(this.player.maxHp, this.player.hp + Math.min(6, hitAny * 1.5));
           }
         }
         if (isManual) {
@@ -5731,12 +5973,12 @@ class SurvivorEngineV4 {
           }
           if (isMyth) {
             this.orbitalShotCount += 1;
-            if (this.orbitalShotCount % 2 === 0 && effTgt) {
+            if (this.orbitalShotCount % 3 === 0 && effTgt) {
               this.orbitalBeams.push({ x: effTgt.x, y: effTgt.y, radius: 118, color: '#e879f9', life: 0.52, maxLife: 0.52 });
               for (let ei = 0; ei < this.enemies.length; ei++) {
                 const e = this.enemies[ei];
                 if (dist(effTgt.x, effTgt.y, e.x, e.y) <= 125 + e.radius) {
-                  this._damageEnemy(e, Math.round(wDmg * 1.1), { elem: 'omega', isCrit: true, noShield: true });
+                  this._damageEnemy(e, Math.round(wDmg * 0.95), { elem: 'omega', noShield: true });
                 }
               }
             }
@@ -5924,7 +6166,7 @@ class SurvivorEngineV4 {
         const tgt = this._nearestTarget(dr.range);
         if (tgt) {
           dr.ang = Math.atan2(tgt.y - dr.y, tgt.x - dr.x);
-          dr.shootCd = dr.mythic ? 0.55 : 0.88;
+          dr.shootCd = dr.mythic ? 0.72 : 0.88;
           this.tracers.push({ x1: dr.x, y1: dr.y, x2: tgt.x, y2: tgt.y, color: dr.mythic ? '#facc15' : '#38bdf8', width: dr.mythic ? 3.2 : 2.2, life: 0.14, maxLife: 0.14 });
           this._damageEnemy(tgt, dr.dmg, { elem: 'elec', noShield: dr.mythic });
         } else { dr.ang = a + Math.PI * 0.5; dr.shootCd = 0.15; }
@@ -6056,8 +6298,8 @@ class SurvivorEngineV4 {
               if (!nx) break;
               vis.add(nx.id);
               this.bolts.push({ x1: px, y1: py, x2: nx.x, y2: nx.y, color: '#38bdf8', life: 0.22, maxLife: 0.22 });
-              this._damageEnemy(nx, Math.round(b.dmg * 0.72), { elem: 'elec' });
-              nx.freezeTimer = Math.max(nx.freezeTimer, 0.8);
+              this._damageEnemy(nx, Math.round(b.dmg * 0.50), { elem: 'elec' });
+              nx.freezeTimer = Math.max(nx.freezeTimer, 0.55);
               px = nx.x; py = nx.y; chains--;
             }
             b.chainOnHit = 0;
@@ -6069,7 +6311,7 @@ class SurvivorEngineV4 {
             for (const da of angles) {
               this.bullets.push({
                 x: b.x, y: b.y, vx: Math.cos(ba + da) * 620, vy: Math.sin(ba + da) * 620,
-                dmg: Math.round(b.dmg * 0.65), pierce: 1, elem: b.elem,
+                dmg: Math.round(b.dmg * 0.45), pierce: 1, elem: b.elem,
                 projSprite: b.mythic ? 'proj_mythic_gold' : 'needle', sz: b.mythic ? 20 : 14, trail: [],
                 radius: 4, life: 0.42, hitIds: new Set([e.id])
               });
@@ -6232,7 +6474,7 @@ class SurvivorEngineV4 {
       if (tk.mythic) {
         tk.salvoTimer -= dt;
         if (tk.salvoTimer <= 0) {
-          tk.salvoTimer = 0.55;
+          tk.salvoTimer = 0.75;
           for (const side of [-1, 1]) {
             const sa = tk.ang + side * Math.PI * 0.5;
             const bx = tk.x + Math.cos(sa) * 95;
@@ -6240,7 +6482,7 @@ class SurvivorEngineV4 {
             this._addExplosion(bx, by, 72, '#ff6b1a');
             for (let k = 0; k < this.enemies.length; k++) {
               const ee = this.enemies[k];
-              if (dist(bx, by, ee.x, ee.y) <= 78 + ee.radius) this._damageEnemy(ee, Math.round(tk.dmg * 0.65), { elem: 'fire' });
+              if (dist(bx, by, ee.x, ee.y) <= 78 + ee.radius) this._damageEnemy(ee, Math.round(tk.dmg * 0.52), { elem: 'fire' });
             }
           }
         }
@@ -6268,8 +6510,8 @@ class SurvivorEngineV4 {
       if (c.mythic) {
         c.trailTimer = (c.trailTimer || 0) - dt;
         if (c.trailTimer <= 0) {
-          c.trailTimer = 0.35;
-          this.fireZones.push({ x: c.x, y: c.y, radius: 66, dps: Math.round(c.dmg * 0.6), life: 2.5, tick: 0 });
+          c.trailTimer = 0.55;
+          this.fireZones.push({ x: c.x, y: c.y, radius: 62, dps: Math.round(c.dmg * 0.45), life: 2.2, tick: 0 });
         }
       }
       const doDmg = c.tick <= 0;
@@ -6287,7 +6529,7 @@ class SurvivorEngineV4 {
           this._addExplosion(c.x, c.y, c.radius * 1.25, '#ff6b1a');
           for (let j = 0; j < this.enemies.length; j++) {
             const e = this.enemies[j];
-            if (dist(c.x, c.y, e.x, e.y) <= c.radius * 1.25 + e.radius) this._damageEnemy(e, c.dmg * 2, { elem: 'fire', isCrit: true });
+            if (dist(c.x, c.y, e.x, e.y) <= c.radius * 1.25 + e.radius) this._damageEnemy(e, Math.round(c.dmg * 1.4), { elem: 'fire' });
           }
         }
         this.cyclones.splice(i, 1);
@@ -7134,6 +7376,10 @@ class RendererV4 {
     if (engine.state === 'playing' || engine.state === 'ult_aim') {
       this._drawPoiArrows(ctx, engine, w, h);
       this._drawMinimap(ctx, engine, w, h);
+      if (engine.camPeek && engine.camPeek.active) {
+        const isLand = w > h;
+        this._drawPillLabel(ctx, '移动视角中 · 松手回位', w * 0.5, isLand ? 48 : 108, '#fef08a', '#f59e0bcc', 10);
+      }
       if (joystickState && (joystickState.active || joystickState.fixed)) this._drawJoystick(ctx, joystickState);
       if (aimJoyState && (aimJoyState.active || aimJoyState.fixed)) this._drawAimStick(ctx, aimJoyState, engine);
     }
@@ -8519,9 +8765,9 @@ class RendererV4 {
     const cx = w * 0.5, cy = h * 0.5;
     const isLand = w > h;
     const minX = isLand ? 34 : 26, maxX = w - (isLand ? 34 : 26);
-    const minY = isLand ? 68 : 92;
+    const minY = isLand ? 68 : 98;
     const maxY = isLand ? h - 34 : h - 166;
-    const visPadYTop = isLand ? 60 : 86;
+    const visPadYTop = isLand ? 60 : 92;
     const visPadYBot = isLand ? 30 : 150;
     const medR = isLand ? 12 : 13.5;
     const spSz = isLand ? 18 : 20;
@@ -8539,6 +8785,13 @@ class RendererV4 {
       const sc = Math.min(tx, ty);
       let ax = clamp(cx + dx * sc, minX, maxX);
       let ay = clamp(cy + dy * sc, minY, maxY);
+
+      // Avoid iPhone 16 Pro Max Dynamic Island safe zone
+      if (!isLand && Math.abs(ax - cx) < 88 && ay < 108) ay = 110;
+      if (isLand && Math.abs(ay - cy) < 88) {
+        if (ax < 78) ax = 78;
+        if (ax > w - 78) ax = w - 78;
+      }
 
       // Avoid top-right circular radar
       const radarLimitY = isLand ? 114 : 140;
@@ -8608,19 +8861,29 @@ class RendererV4 {
     }
   }
 
-  _drawMinimap(ctx, engine, w, h) {
+  getMinimapMetrics(w, h) {
     const isLand = w > h;
-    const rad = isLand ? 26 : 28;
-    const cx = w - (isLand ? 56 : 48);
-    const cy = isLand ? 76 : 104;
+    return {
+      isLand,
+      rad: isLand ? 26 : 28,
+      cx: w - (isLand ? 56 : 48),
+      cy: isLand ? 76 : 104
+    };
+  }
+
+  _drawMinimap(ctx, engine, w, h) {
+    const { rad, cx, cy } = this.getMinimapMetrics(w, h);
+    const isPeeking = !!(engine.camPeek && engine.camPeek.active);
     const sc = (rad * 1.92) / engine.worldSize;
     const ox = cx - rad * 0.96;
     const oy = cy - rad * 0.96;
     ctx.save();
     // Circular radar frame & clip
     ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(8,12,18,0.74)'; ctx.fill();
-    ctx.strokeStyle = 'rgba(148,163,184,0.38)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = 'rgba(8,12,18,0.78)'; ctx.fill();
+    ctx.strokeStyle = isPeeking ? '#fbbf24' : 'rgba(148,163,184,0.42)';
+    ctx.lineWidth = isPeeking ? 2 : 1.5;
+    ctx.stroke();
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, rad - 1.5, 0, Math.PI * 2); ctx.clip();
 
@@ -8649,6 +8912,13 @@ class RendererV4 {
       const s = e.isBoss ? 3.8 : 1.5;
       ctx.fillRect(ox + e.x * sc - s * 0.5, oy + e.y * sc - s * 0.5, s, s);
     }
+    // Current camera viewport box (highlights amber while peeking)
+    const vx = ox + (engine.camX - w * 0.5) * sc;
+    const vy = oy + (engine.camY - h * 0.5) * sc;
+    ctx.strokeStyle = isPeeking ? '#fbbf24' : 'rgba(255,255,255,0.34)';
+    ctx.lineWidth = isPeeking ? 1.4 : 0.9;
+    ctx.strokeRect(vx, vy, Math.max(4, w * sc), Math.max(4, h * sc));
+
     ctx.fillStyle = '#34d399';
     ctx.beginPath(); ctx.arc(ox + engine.player.x * sc, oy + engine.player.y * sc, 2.8, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.8; ctx.stroke();
@@ -8874,6 +9144,85 @@ module.exports = { RendererV4 };
     goView('home');
     showBanner('存档已重置为初始状态', 'info');
   };
+
+  // 本地存档同步（IndexedDB 双写恢复 + .json 文件导出/导入 + ASH1 存档码）
+  meta.hydrateFromIdb(() => {
+    syncTopChrome();
+    if (currentView === 'home') renderHome();
+  });
+  $('btnSaveMgr').onclick = () => {
+    $('saveCodeInput').value = '';
+    $('saveModal').classList.add('show');
+  };
+  $('btnSaveClose').onclick = () => { $('saveModal').classList.remove('show'); };
+  $('saveModal').addEventListener('click', (e) => {
+    if (e.target === $('saveModal')) $('saveModal').classList.remove('show');
+  });
+  const afterSaveImported = () => {
+    selectedChapterId = 1;
+    selectedSubStage = 1;
+    $('saveModal').classList.remove('show');
+    syncTopChrome();
+    goView('home');
+    showBanner('本地存档已恢复同步', 'artifact');
+  };
+  $('btnExportFile').onclick = async () => {
+    const json = meta.exportSaveJson();
+    const d = new Date();
+    const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    const fname = `ashline_save_${stamp}.json`;
+    try {
+      const blob = new Blob([json], { type: 'application/json' });
+      const file = typeof File !== 'undefined' ? new File([blob], fname, { type: 'application/json' }) : null;
+      if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+        await navigator.share({ files: [file], title: '烬土防线存档' });
+        showBanner('已调起系统分享，请选择「存储到文件」', 'artifact');
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = fname;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showBanner('存档文件已导出到下载/文件', 'artifact');
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      $('saveCodeInput').value = meta.encodeSaveCode();
+      showBanner('已生成存档码，请复制保存', 'warn');
+    }
+  };
+  $('btnImportFile').onclick = () => { $('saveFileInput').click(); };
+  $('saveFileInput').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const res = meta.importSave(String(reader.result || ''));
+      if (!res.ok) showBanner(res.reason, 'boss');
+      else afterSaveImported();
+    };
+    reader.readAsText(f, 'utf-8');
+    e.target.value = '';
+  });
+  $('btnCopyCode').onclick = async () => {
+    const code = meta.encodeSaveCode();
+    $('saveCodeInput').value = code;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(code);
+        showBanner('存档码已复制，可粘贴到 Safari 或备忘录', 'artifact');
+        return;
+      }
+    } catch (e) {}
+    $('saveCodeInput').select();
+    try { document.execCommand('copy'); } catch (e) {}
+    showBanner('存档码已填入输入框，请手动复制', 'info');
+  };
+  $('btnApplyCode').onclick = () => {
+    const res = meta.importSave($('saveCodeInput').value || '');
+    if (!res.ok) showBanner(res.reason, 'boss');
+    else afterSaveImported();
+  };
   $('homeTreeIco').innerHTML = `${SVG_TREE}<span>30关解锁路线</span>`;
   $('homeStageIco').innerHTML = `${SVG_MAP}<span>切换战区部署</span>`;
   $('hudKills').innerHTML = `${SVG_SKULL}<span>0</span>`;
@@ -9030,6 +9379,7 @@ module.exports = { RendererV4 };
   const joystick = { active: false, fixed: false, id: null, homeX: 76, homeY: 750, sx: 76, sy: 750, cx: 76, cy: 750, baseR: 44, moved: false };
   const aimJoy = { active: false, fixed: false, id: null, sx: 326, sy: 762, cx: 326, cy: 762, baseR: 38 };
   const ultDrag = { active: false, id: null, sx: 0, sy: 0, moved: false };
+  const camPan = { active: false, id: null, mode: null, sx: 0, sy: 0, moved: false };
 
   function clientToLogical(clientX, clientY, el) {
     const r = el.getBoundingClientRect();
@@ -9718,12 +10068,16 @@ module.exports = { RendererV4 };
     aimJoy.active = false; aimJoy.id = null;
     aimJoy.cx = aimJoy.sx; aimJoy.cy = aimJoy.sy;
     ultDrag.active = false; ultDrag.id = null; ultDrag.moved = false;
+    camPan.active = false; camPan.id = null; camPan.mode = null; camPan.moved = false;
+    const cp = $('btnCamPeek');
+    if (cp) cp.classList.remove('peeking');
     const cz = $('ultCancelZone');
     if (cz) { cz.classList.remove('show'); cz.classList.remove('hot'); }
     const ub = $('btnUlt');
     if (ub) { ub.classList.remove('dragging'); ub.classList.remove('drag-cancel'); }
     engine.setMoveInput(0, 0);
     engine.setAimInput(false, 0, 0);
+    engine.clearCameraPeek();
     if (engine.ultAim && engine.ultAim.active) engine.cancelUltAim();
   }
   function openPauseUI() {
@@ -10170,6 +10524,31 @@ module.exports = { RendererV4 };
     aimJoy.cy = d > maxR ? aimJoy.sy + (dy / d) * maxR : y;
     engine.setAimInput(true, d > 2 ? dx : 0, d > 2 ? dy : 0);
   };
+  const btnCamPeekEl = $('btnCamPeek');
+  btnCamPeekEl.addEventListener('pointerdown', (e) => {
+    if (engine.state !== 'playing' && engine.state !== 'ult_aim') return;
+    e.preventDefault();
+    e.stopPropagation();
+    const pt = clientToLogical(e.clientX, e.clientY, shell);
+    camPan.active = true; camPan.id = e.pointerId; camPan.mode = 'button'; camPan.sx = pt.x; camPan.sy = pt.y; camPan.moved = true;
+    try { btnCamPeekEl.setPointerCapture(e.pointerId); } catch (_) {}
+    btnCamPeekEl.classList.add('peeking');
+  });
+  btnCamPeekEl.addEventListener('pointermove', (e) => {
+    if (!camPan.active || camPan.mode !== 'button' || e.pointerId !== camPan.id) return;
+    e.preventDefault();
+    const pt = clientToLogical(e.clientX, e.clientY, shell);
+    engine.setCameraPeekOffset((pt.x - camPan.sx) * 5.2, (pt.y - camPan.sy) * 5.2);
+  });
+  const endCamBtn = (e) => {
+    if (!camPan.active || camPan.mode !== 'button' || (e.pointerId !== undefined && e.pointerId !== camPan.id)) return;
+    camPan.active = false; camPan.id = null; camPan.mode = null; camPan.moved = false;
+    btnCamPeekEl.classList.remove('peeking');
+    engine.clearCameraPeek();
+  };
+  btnCamPeekEl.addEventListener('pointerup', endCamBtn);
+  btnCamPeekEl.addEventListener('pointercancel', endCamBtn);
+
   canvas.addEventListener('pointerdown', (e) => {
     if (engine.state !== 'playing' && engine.state !== 'ult_aim') return;
     e.preventDefault();
@@ -10178,6 +10557,17 @@ module.exports = { RendererV4 };
       if (!ultDrag.active) engine.castUltimateAt(pt.x, pt.y);
       return;
     }
+    // 1. Check circular minimap radar first (Honor-of-Kings map peek)
+    const mm = renderer.getMinimapMetrics(engine.viewW, engine.viewH);
+    if (!camPan.active && Math.hypot(pt.x - mm.cx, pt.y - mm.cy) <= mm.rad + 18) {
+      camPan.active = true; camPan.id = e.pointerId; camPan.mode = 'minimap'; camPan.sx = pt.x; camPan.sy = pt.y; camPan.moved = true;
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      const sc = (mm.rad * 1.92) / engine.worldSize;
+      const ox = mm.cx - mm.rad * 0.96, oy = mm.cy - mm.rad * 0.96;
+      engine.setCameraPeekWorld((pt.x - ox) / sc, (pt.y - oy) / sc);
+      return;
+    }
+    // 2. Check right-bottom manual aim joystick
     const distAim = Math.hypot(pt.x - aimJoy.sx, pt.y - aimJoy.sy);
     if (!aimJoy.active && distAim <= aimJoy.baseR + 32) {
       aimJoy.active = true; aimJoy.id = e.pointerId;
@@ -10185,13 +10575,17 @@ module.exports = { RendererV4 };
       updateAimFromPoint(pt.x, pt.y);
       return;
     }
-    if (joystick.active) return;
+    // 3. In Landscape, right open area supports drag-to-peek camera (tap still triggers weakpoint snipe)
     const distHome = Math.hypot(pt.x - joystick.homeX, pt.y - joystick.homeY);
-    if (isLandscapeBattle) {
-      if (pt.x >= engine.viewW * 0.58 && distHome > joystick.baseR + 36) {
-        engine.handleWorldTap(pt.x, pt.y);
-        return;
+    if (isLandscapeBattle && pt.x >= engine.viewW * 0.56 && distHome > joystick.baseR + 36) {
+      if (!camPan.active) {
+        camPan.active = true; camPan.id = e.pointerId; camPan.mode = 'drag'; camPan.sx = pt.x; camPan.sy = pt.y; camPan.moved = false;
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       }
+      return;
+    }
+    if (joystick.active) return;
+    if (isLandscapeBattle) {
       joystick.active = true; joystick.fixed = true; joystick.id = e.pointerId; joystick.moved = false;
       try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       joystick.sx = joystick.homeX; joystick.sy = joystick.homeY;
@@ -10208,6 +10602,21 @@ module.exports = { RendererV4 };
     }
   });
   canvas.addEventListener('pointermove', (e) => {
+    if (camPan.active && e.pointerId === camPan.id && (camPan.mode === 'minimap' || camPan.mode === 'drag')) {
+      e.preventDefault();
+      const pt = clientToLogical(e.clientX, e.clientY, shell);
+      if (camPan.mode === 'minimap') {
+        const mm = renderer.getMinimapMetrics(engine.viewW, engine.viewH);
+        const sc = (mm.rad * 1.92) / engine.worldSize;
+        const ox = mm.cx - mm.rad * 0.96, oy = mm.cy - mm.rad * 0.96;
+        engine.setCameraPeekWorld((pt.x - ox) / sc, (pt.y - oy) / sc);
+      } else {
+        const dx = pt.x - camPan.sx, dy = pt.y - camPan.sy;
+        if (Math.hypot(dx, dy) > 10) camPan.moved = true;
+        if (camPan.moved) engine.setCameraPeekOffset(dx * 2.4, dy * 2.4);
+      }
+      return;
+    }
     if (aimJoy.active && e.pointerId === aimJoy.id) {
       e.preventDefault();
       const pt = clientToLogical(e.clientX, e.clientY, shell);
@@ -10221,6 +10630,14 @@ module.exports = { RendererV4 };
     }
   });
   const endPointer = (e) => {
+    if (camPan.active && (e.pointerId === undefined || e.pointerId === camPan.id)) {
+      if (camPan.mode === 'drag' && !camPan.moved && engine.state === 'playing') {
+        engine.handleWorldTap(camPan.sx, camPan.sy);
+      }
+      camPan.active = false; camPan.id = null; camPan.mode = null; camPan.moved = false;
+      btnCamPeekEl.classList.remove('peeking');
+      engine.clearCameraPeek();
+    }
     if (aimJoy.active && (e.pointerId === undefined || e.pointerId === aimJoy.id)) {
       aimJoy.active = false; aimJoy.id = null;
       aimJoy.cx = aimJoy.sx; aimJoy.cy = aimJoy.sy;
