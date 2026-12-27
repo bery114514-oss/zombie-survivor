@@ -10157,45 +10157,50 @@ module.exports = { RendererV4 };
   const keys = {};
   const updateJoyFromPoint = (x, y) => {
     const dx = x - joystick.sx, dy = y - joystick.sy, d = Math.hypot(dx, dy);
-    if (d > 10) joystick.moved = true;
-    const maxR = 54;
-    joystick.cx = d > maxR ? joystick.sx + (dx / d) * maxR : x;
-    joystick.cy = d > maxR ? joystick.sy + (dy / d) * maxR : y;
-    engine.setMoveInput(d > 6 ? dx / Math.max(d, 22) : 0, d > 6 ? dy / Math.max(d, 22) : 0);
+    if (d > 8) joystick.moved = true;
+    const maxR = joystick.baseR || 48;
+    if (d > maxR) {
+      const nx = dx / d, ny = dy / d;
+      joystick.sx = Math.max(36, Math.min(engine.viewW - 36, x - nx * maxR));
+      joystick.sy = Math.max(48, Math.min(engine.viewH - 36, y - ny * maxR));
+      joystick.cx = joystick.sx + nx * maxR;
+      joystick.cy = joystick.sy + ny * maxR;
+    } else {
+      joystick.cx = x;
+      joystick.cy = y;
+    }
+    engine.setMoveInput(d > 2 ? dx / Math.max(d, 14) : 0, d > 2 ? dy / Math.max(d, 14) : 0);
   };
   const updateAimFromPoint = (x, y) => {
     const dx = x - aimJoy.sx, dy = y - aimJoy.sy, d = Math.hypot(dx, dy);
     const maxR = aimJoy.baseR + 6;
     aimJoy.cx = d > maxR ? aimJoy.sx + (dx / d) * maxR : x;
     aimJoy.cy = d > maxR ? aimJoy.sy + (dy / d) * maxR : y;
-    engine.setAimInput(true, d > 6 ? dx : 0, d > 6 ? dy : 0);
+    engine.setAimInput(true, d > 2 ? dx : 0, d > 2 ? dy : 0);
   };
   canvas.addEventListener('pointerdown', (e) => {
     if (engine.state !== 'playing' && engine.state !== 'ult_aim') return;
-    const pt = clientToLogical(e.clientX, e.clientY, canvas);
+    e.preventDefault();
+    const pt = clientToLogical(e.clientX, e.clientY, shell);
     if (engine.state === 'ult_aim') {
       if (!ultDrag.active) engine.castUltimateAt(pt.x, pt.y);
       return;
     }
     const distAim = Math.hypot(pt.x - aimJoy.sx, pt.y - aimJoy.sy);
-    if (!aimJoy.active && distAim <= aimJoy.baseR + 30) {
+    if (!aimJoy.active && distAim <= aimJoy.baseR + 32) {
       aimJoy.active = true; aimJoy.id = e.pointerId;
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       updateAimFromPoint(pt.x, pt.y);
       return;
     }
     if (joystick.active) return;
-    if (isLandscapeBattle) {
-      const distAnchor = Math.hypot(pt.x - joystick.sx, pt.y - joystick.sy);
-      if (pt.x < engine.viewW * 0.45 || distAnchor <= 135) {
-        joystick.active = true; joystick.fixed = true; joystick.id = e.pointerId; joystick.moved = false;
-        updateJoyFromPoint(pt.x, pt.y);
-      } else {
-        engine.handleWorldTap(pt.x, pt.y);
-      }
+    const distHome = Math.hypot(pt.x - joystick.homeX, pt.y - joystick.homeY);
+    if (isLandscapeBattle && pt.x >= engine.viewW * 0.58 && distHome > joystick.baseR + 36) {
+      engine.handleWorldTap(pt.x, pt.y);
       return;
     }
-    const distHome = Math.hypot(pt.x - joystick.homeX, pt.y - joystick.homeY);
     joystick.active = true; joystick.fixed = true; joystick.id = e.pointerId; joystick.moved = false;
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
     if (distHome <= joystick.baseR + 26) {
       joystick.sx = joystick.homeX; joystick.sy = joystick.homeY;
       updateJoyFromPoint(pt.x, pt.y);
@@ -10204,12 +10209,15 @@ module.exports = { RendererV4 };
     }
   });
   canvas.addEventListener('pointermove', (e) => {
-    const pt = clientToLogical(e.clientX, e.clientY, canvas);
     if (aimJoy.active && e.pointerId === aimJoy.id) {
+      e.preventDefault();
+      const pt = clientToLogical(e.clientX, e.clientY, shell);
       updateAimFromPoint(pt.x, pt.y);
       return;
     }
     if (joystick.active && e.pointerId === joystick.id) {
+      e.preventDefault();
+      const pt = clientToLogical(e.clientX, e.clientY, shell);
       updateJoyFromPoint(pt.x, pt.y);
     }
   });
@@ -10220,7 +10228,7 @@ module.exports = { RendererV4 };
       engine.setAimInput(false, 0, 0);
     }
     if (joystick.active && (e.pointerId === undefined || e.pointerId === joystick.id)) {
-      if (!isLandscapeBattle && !joystick.moved && engine.state === 'playing') engine.handleWorldTap(joystick.sx, joystick.sy);
+      if (!joystick.moved && engine.state === 'playing') engine.handleWorldTap(joystick.sx, joystick.sy);
       joystick.active = false; joystick.id = null;
       joystick.sx = joystick.homeX; joystick.sy = joystick.homeY;
       joystick.cx = joystick.homeX; joystick.cy = joystick.homeY;
@@ -10229,6 +10237,8 @@ module.exports = { RendererV4 };
   };
   canvas.addEventListener('pointerup', endPointer);
   canvas.addEventListener('pointercancel', endPointer);
+  window.addEventListener('pointerup', endPointer);
+  window.addEventListener('pointercancel', endPointer);
 
   window.addEventListener('keydown', (e) => {
     keys[e.code] = true;
