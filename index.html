@@ -119,13 +119,21 @@
   #appShell.is-landscape .hud-hint { opacity: 0 !important; pointer-events: none; }
   #appShell.is-landscape #prepOverlay {
     display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto 1fr;
-    gap: 6px 12px; align-items: start;
-    padding: 8px calc(max(20px, var(--safe-right), var(--safe-bot)) + 4px) 10px calc(max(20px, var(--safe-left), var(--safe-top)) + 4px);
+    gap: 5px 12px; align-items: start;
+    padding: 6px calc(max(20px, var(--safe-right), var(--safe-bot)) + 4px) 8px calc(max(20px, var(--safe-left), var(--safe-top)) + 4px);
   }
-  #appShell.is-landscape .prep-head { grid-column: 1 / -1; }
-  #appShell.is-landscape .fusion-strip { grid-column: 1 / -1; }
-  #appShell.is-landscape .grid-stage { align-self: start; }
-  #appShell.is-landscape .prep-right { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  #appShell.is-landscape .prep-head { grid-column: 1 / -1; padding: 5px 9px; }
+  #appShell.is-landscape .prep-title { font-size: 13px; }
+  #appShell.is-landscape .fusion-strip { grid-column: 1 / -1; min-height: 20px; }
+  #appShell.is-landscape .grid-stage { align-self: start; padding: 5px 7px 6px; }
+  #appShell.is-landscape .case-rail { margin-bottom: 4px; }
+  #appShell.is-landscape .bp-foam-well { padding: 4px; }
+  #appShell.is-landscape .prep-right { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  #appShell.is-landscape .inspector-bar { padding: 6px 8px; min-height: 44px; }
+  #appShell.is-landscape .tray-box { padding: 5px 8px; }
+  #appShell.is-landscape .tray-row { min-height: 36px; }
+  #appShell.is-landscape .shop-card { padding: 5px 4px 6px; }
+  #appShell.is-landscape .shop-card img { width: 36px; height: 28px; }
   #appShell.is-landscape .pause-card { max-width: 520px; padding: 16px 20px; }
   #appShell.is-landscape #pauseOverlay .pause-stats { margin: 8px 0; }
   #appShell.is-landscape #resultOverlay { padding: 12px 24px; justify-content: space-between; }
@@ -849,60 +857,294 @@
   .pause-stat .ps-v { font-size: 16px; font-weight: 900; color: #fcd34d; }
   .pause-stat .ps-k { font-size: 9.5px; color: #94a3b8; margin-top: 2px; }
 
-  /* ==================== 7. 战术背包整备（平滑淡入缩放） ==================== */
+  /* ==================== 7. 战术背包整备（军工手提箱 × 空间拼图） ==================== */
+  @keyframes expPulse {
+    0%, 100% { box-shadow: inset 0 0 10px rgba(16,185,129,0.14), 0 0 0 rgba(52,211,153,0); }
+    50% { box-shadow: inset 0 0 14px rgba(16,185,129,0.28), 0 0 8px rgba(52,211,153,0.24); }
+  }
+  @keyframes starWaitPulse {
+    0%, 100% { transform: translate(-50%, -50%) rotate(45deg) scale(0.92); opacity: 0.72; }
+    50% { transform: translate(-50%, -50%) rotate(45deg) scale(1.12); opacity: 1; }
+  }
+  @keyframes mythicTileGlow {
+    0%, 100% { filter: brightness(1) drop-shadow(0 0 6px rgba(244,63,94,0.35)); }
+    50% { filter: brightness(1.12) drop-shadow(0 0 10px rgba(251,191,36,0.48)); }
+  }
+  @keyframes fuseBadgePulse {
+    0%, 100% { box-shadow: 0 0 0 rgba(251,191,36,0); }
+    50% { box-shadow: 0 0 10px rgba(251,191,36,0.58); }
+  }
   #prepOverlay {
     position: absolute; inset: 0; z-index: 50;
-    background: rgba(7, 10, 16, 0.90); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    background:
+      radial-gradient(ellipse at 24% 26%, rgba(56,189,248,0.08), transparent 52%),
+      radial-gradient(ellipse at 78% 18%, rgba(245,158,11,0.09), transparent 48%),
+      linear-gradient(rgba(148,163,184,0.03) 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(90deg, rgba(148,163,184,0.03) 1px, transparent 1px) 0 0 / 24px 24px,
+      rgba(6, 9, 14, 0.94);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
     padding: calc(max(10px, var(--safe-top)) + 4px) 12px calc(max(12px, var(--safe-bot)) + 6px);
     display: flex; flex-direction: column; gap: 7px; overflow-y: auto;
     opacity: 0; transform: scale(0.95); pointer-events: none;
     transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
   }
   #prepOverlay.prep-open { opacity: 1; transform: scale(1); pointer-events: auto; }
-  .prep-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .prep-title { font-size: 15px; font-weight: 900; }
-  .prep-sub { font-size: 10px; color: #94a3b8; }
-  .fusion-strip { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-height: 26px; }
-  .art-chip { padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 900; background: rgba(15,23,34,0.85); border: 1px solid; color: #fef08a; }
-  .grid-stage { position: relative; align-self: center; padding: 5px; border-radius: 14px; background: rgba(7,11,17,0.92); border: 1px solid rgba(255,255,255,0.12); touch-action: none; }
-  #bpGrid { display: grid; grid-template-columns: repeat(7, var(--cell)); gap: 3px; }
-  .bp-cell { position: relative; width: var(--cell); height: var(--cell); border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px dashed rgba(255,255,255,0.07); display: flex; align-items: center; justify-content: center; font-size: 16px; color: #34d399; font-weight: 900; }
-  .bp-cell.unlocked { background: rgba(18,26,38,0.82); border: 1px solid rgba(148,163,184,0.22); }
-  .bp-cell.expandable { border: 1.5px dashed #34d399; background: rgba(16,185,129,0.12); cursor: pointer; }
-  .bp-cell.expandable.cant-afford { border-color: rgba(251,191,36,0.58); background: rgba(245,158,11,0.08); color: #fbbf24; }
-  .bp-cell.dock-hit { box-shadow: inset 0 0 0 2px rgba(56,189,248,0.88), inset 0 0 14px rgba(56,189,248,0.28); background: rgba(14, 52, 78, 0.45); }
-  .bp-cell.dock-miss { box-shadow: inset 0 0 0 1.5px rgba(251,191,36,0.65); background: rgba(245,158,11,0.08); }
-  .bp-cell.dock-hit::before, .bp-cell.dock-miss::before { content: ""; position: absolute; inset: 3px; border-radius: 5px; pointer-events: none; border: 1.5px dashed rgba(255,255,255,0.38); }
-  .bp-cell.ghost-ok { background: rgba(52,211,153,0.28) !important; border-color: #34d399 !important; }
-  .bp-cell.ghost-swap { background: rgba(245,158,11,0.28) !important; border-color: #fbbf24 !important; }
-  .bp-cell.ghost-bad { background: rgba(239,68,68,0.32) !important; border-color: #f87171 !important; }
-  #bpItemsLayer, #bpCouplersLayer { position: absolute; left: 5px; top: 5px; pointer-events: none; }
-  .bp-item-box { position: absolute; pointer-events: auto; border-radius: 9px; border: 1.5px solid; overflow: hidden; cursor: grab; touch-action: none; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 12px rgba(0,0,0,0.45); }
-  .bp-item-box.selected { border-color: #fde047 !important; box-shadow: 0 0 0 2px rgba(253,224,71,0.45), inset 0 0 14px rgba(253,224,71,0.18); z-index: 6; }
-  .bp-item-box.mythic-item { box-shadow: 0 0 16px rgba(244,63,94,0.42), inset 0 0 16px rgba(251,191,36,0.22); }
-  .bp-item-box img {
-    position: absolute; left: 50%; top: 50%; max-width: none; max-height: none;
-    object-fit: contain; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.65));
+  .prep-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 7px 10px; border-radius: 13px;
+    border: 1px solid rgba(255,255,255,0.11);
+    background: linear-gradient(180deg, rgba(19,27,39,0.92), rgba(10,15,23,0.94));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.09), 0 8px 20px rgba(0,0,0,0.45);
   }
-  .bp-tag { position: absolute; bottom: 2px; right: 3px; padding: 0 4px; border-radius: 4px; background: rgba(6,10,16,0.86); font-size: 9px; font-weight: 900; color: #fde047; pointer-events: none; }
-  .bp-m-badge { position: absolute; top: 2px; left: 3px; padding: 0 4px; border-radius: 4px; background: linear-gradient(90deg, #be123c, #f59e0b); font-size: 8px; font-weight: 900; color: #fff; pointer-events: none; }
-  .seam-coupler { position: absolute; border-radius: 999px; z-index: 9; pointer-events: none; box-shadow: 0 0 10px currentColor; }
-  .seam-coupler.fusion { animation: mythicPulse 1.4s infinite; }
-  .inspector-bar { border-radius: 12px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 50px; }
-  .inspector-info { font-size: 11px; line-height: 1.35; flex: 1; }
-  .inspector-btns { display: flex; gap: 5px; flex-shrink: 0; }
-  .tray-box { border-radius: 12px; padding: 7px 9px; background: rgba(12,18,28,0.82); border: 1px solid rgba(255,255,255,0.10); }
-  .tray-head { display: flex; justify-content: space-between; align-items: center; font-size: 10px; margin-bottom: 5px; }
-  .tray-row { display: flex; gap: 6px; overflow-x: auto; min-height: 46px; align-items: center; padding: 2px; border-radius: 8px; }
+  .prep-title { font-size: 14px; font-weight: 900; letter-spacing: 0.03em; color: #f8fafc; line-height: 1.2; }
+  .prep-meta-pills { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 3px; }
+  .meta-pill {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 800; color: #cbd5e1;
+    background: rgba(5,8,13,0.78); border: 1px solid rgba(148,163,184,0.18);
+  }
+  .meta-pill svg { width: 11px; height: 11px; flex-shrink: 0; }
+  .meta-pill.gold { color: #fbbf24; border-color: rgba(251,191,36,0.28); }
+  .meta-pill.cells { color: #38bdf8; border-color: rgba(56,189,248,0.26); }
+  .meta-pill.exp { color: #34d399; border-color: rgba(52,211,153,0.28); }
+  .fusion-strip { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-height: 24px; }
+  .art-chip { padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 900; background: rgba(15,23,34,0.88); border: 1px solid; color: #fef08a; box-shadow: 0 0 10px rgba(0,0,0,0.4); }
+
+  /* 军工 Pelican / RE4 手提箱外壳 + 凹槽泡棉格 */
+  .grid-stage {
+    position: relative; align-self: center;
+    padding: 6px 8px 8px; border-radius: 16px;
+    background: linear-gradient(165deg, #212a36 0%, #121822 45%, #0a0f16 100%);
+    border: 1.5px solid rgba(148,163,184,0.28);
+    box-shadow: 0 18px 44px rgba(0,0,0,0.78), inset 0 1px 0 rgba(255,255,255,0.16), inset 0 -2px 6px rgba(0,0,0,0.65);
+    touch-action: none;
+  }
+  .grid-stage::before, .grid-stage::after {
+    content: ""; position: absolute; bottom: 5px; width: 4px; height: 4px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #64748b, #0f172a); box-shadow: 0 0 0 1px rgba(255,255,255,0.12); pointer-events: none;
+  }
+  .grid-stage::before { left: 6px; }
+  .grid-stage::after { right: 6px; }
+  .case-rail {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    margin-bottom: 5px; padding: 0 2px;
+  }
+  .case-id { display: flex; align-items: center; gap: 6px; font-size: 8.5px; font-weight: 900; letter-spacing: 0.14em; color: #94a3b8; }
+  .case-cap-bar { width: 42px; height: 4px; border-radius: 99px; background: rgba(0,0,0,0.68); border: 1px solid rgba(148,163,184,0.2); overflow: hidden; display: inline-block; }
+  .case-cap-bar i { display: block; height: 100%; width: 21%; background: linear-gradient(90deg, #38bdf8, #34d399); border-radius: 99px; transition: width 0.3s ease; }
+  .case-latches { display: flex; gap: 8px; align-items: center; }
+  .case-latch {
+    width: 18px; height: 6px; border-radius: 2px;
+    background: linear-gradient(180deg, #475569 0%, #1e293b 55%, #0f172a 100%);
+    border: 1px solid rgba(148,163,184,0.34);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 1px 3px rgba(0,0,0,0.6);
+  }
+  .case-power { font-size: 9px; font-weight: 900; color: #fcd34d; letter-spacing: 0.04em; white-space: nowrap; }
+  .bp-foam-well {
+    position: relative; padding: 5px; border-radius: 11px;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,0.035) 1px, transparent 0) 0 0 / 8px 8px,
+      linear-gradient(180deg, #06090f 0%, #0b1019 100%);
+    border: 1px solid rgba(0,0,0,0.85);
+    box-shadow: inset 0 4px 14px rgba(0,0,0,0.88), 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .bp-grid-inner { position: relative; }
+  #bpGrid { display: grid; grid-template-columns: repeat(7, var(--cell)); gap: 3px; }
+  .bp-cell {
+    position: relative; width: var(--cell); height: var(--cell); border-radius: 7px;
+    background-color: rgba(8,12,18,0.88);
+    background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.024) 0 4px, transparent 4px 8px);
+    border: 1px solid rgba(255,255,255,0.05);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+    color: #34d399; font-weight: 900; transition: border-color 0.14s ease, background-color 0.14s ease;
+  }
+  .bp-cell:not(.unlocked):not(.expandable)::after {
+    content: ""; width: 4px; height: 4px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(148,163,184,0.22), rgba(15,23,42,0.9));
+    box-shadow: inset 0 1px 1px rgba(0,0,0,0.85);
+  }
+  .bp-cell.unlocked {
+    background-color: #0e1622;
+    background-image:
+      radial-gradient(circle at 50% 50%, rgba(148,163,184,0.16) 1px, transparent 1.6px),
+      linear-gradient(180deg, rgba(13,21,33,0.95), rgba(22,33,49,0.86));
+    border: 1px solid rgba(148,163,184,0.24);
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.62), inset 0 0 0 1px rgba(255,255,255,0.03);
+  }
+  .bp-cell.expandable {
+    border: 1.5px dashed #34d399;
+    background-color: rgba(16,185,129,0.11);
+    background-image: none;
+    cursor: pointer; animation: expPulse 2.1s ease-in-out infinite;
+  }
+  .bp-cell.expandable .exp-plus { font-size: 14px; line-height: 1; font-weight: 900; }
+  .bp-cell.expandable .exp-fee { font-size: 7.5px; line-height: 1.1; font-weight: 900; opacity: 0.92; margin-top: 1px; }
+  .bp-cell.expandable.cant-afford {
+    border-color: rgba(251,191,36,0.62);
+    background-color: rgba(245,158,11,0.09);
+    color: #fbbf24; animation: none;
+  }
+  .bp-cell.dock-hit { box-shadow: inset 0 0 0 1.5px rgba(56,189,248,0.82), inset 0 0 12px rgba(56,189,248,0.24); }
+  .bp-cell.dock-miss { box-shadow: inset 0 0 0 1.5px rgba(251,191,36,0.58), inset 0 0 10px rgba(245,158,11,0.14); }
+  .bp-cell.ghost-ok { background: rgba(52,211,153,0.28) !important; border-color: #34d399 !important; box-shadow: inset 0 0 10px rgba(52,211,153,0.34) !important; }
+  .bp-cell.ghost-swap { background: rgba(245,158,11,0.28) !important; border-color: #fbbf24 !important; box-shadow: inset 0 0 10px rgba(245,158,11,0.34) !important; }
+  .bp-cell.ghost-bad { background: rgba(239,68,68,0.32) !important; border-color: #f87171 !important; box-shadow: inset 0 0 10px rgba(239,68,68,0.38) !important; }
+  .bp-cell.ghost-star-hit::before, .bp-cell.ghost-star-miss::before {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px;
+    transform: translate(-50%, -50%) rotate(45deg); z-index: 9; pointer-events: none;
+  }
+  .bp-cell.ghost-star-hit::before { background: #38bdf8; border: 1.5px solid #e0f2fe; box-shadow: 0 0 10px rgba(56,189,248,0.95); }
+  .bp-cell.ghost-star-miss::before { background: rgba(15,23,34,0.4); border: 1.5px solid #fbbf24; box-shadow: 0 0 8px rgba(251,191,36,0.75); }
+
+  #bpItemsLayer, #bpCouplersLayer, #bpStarsLayer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  #bpItemsLayer { z-index: 4; }
+  #bpStarsLayer { z-index: 8; }
+  #bpCouplersLayer { z-index: 10; }
+  .star-pip {
+    position: absolute; width: 9px; height: 9px; transform: translate(-50%, -50%) rotate(45deg);
+    pointer-events: none; border-radius: 2px;
+  }
+  .star-pip.hit {
+    background: linear-gradient(135deg, #fde047, #38bdf8);
+    border: 1px solid #fff;
+    box-shadow: 0 0 8px rgba(56,189,248,0.95), 0 0 3px rgba(253,224,71,0.9);
+  }
+  .star-pip.miss {
+    background: rgba(15,23,34,0.65);
+    border: 1.5px solid #fbbf24;
+    box-shadow: 0 0 8px rgba(251,191,36,0.65);
+    animation: starWaitPulse 1.6s ease-in-out infinite;
+  }
+
+  /* 非矩形连续拼接道具块（L/T/长条无空角边框） */
+  .bp-item-box { position: absolute; pointer-events: none; z-index: 4; }
+  .bp-item-box.selected { z-index: 7; }
+  .bp-item-box.mythic-item { animation: mythicTileGlow 2.4s ease-in-out infinite; }
+  .bp-tile {
+    position: absolute; pointer-events: auto; cursor: grab; touch-action: none;
+    border-style: solid; border-color: #94a3b8;
+    background: linear-gradient(155deg, rgba(51,65,85,0.72), rgba(15,23,42,0.88));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -4px 10px rgba(0,0,0,0.48);
+    transition: filter 0.14s ease;
+  }
+  .bp-item-box.rar-common .bp-tile { border-color: rgba(148,163,184,0.72); background: linear-gradient(155deg, rgba(71,85,105,0.52), rgba(15,23,34,0.88)); }
+  .bp-item-box.rar-rare .bp-tile   { border-color: rgba(56,189,248,0.82);  background: linear-gradient(155deg, rgba(14,116,144,0.50), rgba(12,26,44,0.90)); }
+  .bp-item-box.rar-epic .bp-tile   { border-color: rgba(192,132,252,0.86); background: linear-gradient(155deg, rgba(126,34,206,0.48), rgba(26,14,42,0.92)); }
+  .bp-item-box.rar-legend .bp-tile { border-color: rgba(251,191,36,0.92);  background: linear-gradient(155deg, rgba(180,83,9,0.54), rgba(36,20,8,0.92)); box-shadow: inset 0 0 14px rgba(251,191,36,0.18), inset 0 1px 0 rgba(254,240,138,0.34); }
+  .bp-item-box.rar-mythic .bp-tile { border-color: rgba(251,113,133,0.96); background: linear-gradient(155deg, rgba(190,18,60,0.56), rgba(45,14,22,0.92)); box-shadow: inset 0 0 16px rgba(251,191,36,0.24), inset 0 1px 0 rgba(254,205,211,0.42); }
+  .bp-item-box.is-buffed .bp-tile  { box-shadow: inset 0 2px 0 rgba(56,189,248,0.55), inset 0 -4px 10px rgba(0,0,0,0.48); }
+  .bp-item-box.selected .bp-tile   { border-color: #fde047 !important; filter: brightness(1.14); }
+  .bp-item-img {
+    position: absolute; left: 50%; top: 50%; max-width: none; max-height: none;
+    object-fit: contain; pointer-events: none; z-index: 2;
+    filter: drop-shadow(0 5px 7px rgba(0,0,0,0.76));
+  }
+  .bp-tag {
+    position: absolute; padding: 0 4px; border-radius: 4px; z-index: 3;
+    background: rgba(6,10,16,0.9); border: 1px solid rgba(253,224,71,0.4);
+    font-size: 8.5px; font-weight: 900; color: #fde047; pointer-events: none; line-height: 1.35;
+  }
+  .bp-m-badge {
+    position: absolute; padding: 0 4px; border-radius: 4px; z-index: 3;
+    background: linear-gradient(90deg, #be123c, #f59e0b);
+    font-size: 8px; font-weight: 900; color: #fff; pointer-events: none; line-height: 1.35;
+  }
+  .seam-coupler {
+    position: absolute; border-radius: 999px; z-index: 10; pointer-events: none;
+    box-shadow: 0 0 10px currentColor, inset 0 0 3px #fff;
+  }
+  .seam-coupler.fusion { animation: mythicPulse 1.3s infinite; }
+
+  /* 战术检视面板 */
+  .inspector-bar {
+    border-radius: 12px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 54px;
+    background: linear-gradient(180deg, rgba(16,24,36,0.9), rgba(9,14,21,0.94));
+    border: 1px solid rgba(148,163,184,0.2);
+  }
+  .insp-thumb {
+    width: 44px; height: 44px; border-radius: 9px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(5,8,13,0.82); border: 1.5px solid;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.65);
+  }
+  .insp-thumb img { width: 38px; height: 38px; object-fit: contain; }
+  .inspector-info { font-size: 10.5px; line-height: 1.35; flex: 1; min-width: 0; }
+  .insp-title-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .insp-rar { font-size: 8.5px; font-weight: 900; padding: 1px 5px; border-radius: 4px; border: 1px solid; line-height: 1.25; }
+  .insp-stats { font-size: 9.5px; font-weight: 800; color: #38bdf8; margin-top: 1px; }
+  .inspector-btns { display: flex; gap: 4px; flex-shrink: 0; }
+
+  /* 暂存导轨 */
+  .tray-box {
+    border-radius: 12px; padding: 6px 9px 7px;
+    background: linear-gradient(180deg, rgba(13,20,30,0.88), rgba(8,12,19,0.92));
+    border: 1px solid rgba(148,163,184,0.16);
+    box-shadow: inset 0 2px 0 rgba(56,189,248,0.18);
+  }
+  .tray-head { display: flex; justify-content: space-between; align-items: center; font-size: 10px; margin-bottom: 4px; }
+  .tray-row { display: flex; gap: 6px; overflow-x: auto; min-height: 44px; align-items: center; padding: 2px; border-radius: 8px; }
   .tray-row.drop-hover { background: rgba(56,189,248,0.16); outline: 1.5px dashed #38bdf8; }
   .tray-empty { font-size: 10px; color: #64748b; }
-  .tray-pill { flex: 0 0 auto; display: flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 9px; border: 1.5px solid; font-size: 10px; font-weight: 800; cursor: grab; touch-action: none; }
-  .tray-pill img { width: 28px; height: 28px; object-fit: contain; pointer-events: none; }
+  .tray-pill {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 5px; padding: 4px 8px 4px 6px;
+    border-radius: 9px; border: 1px solid; border-left-width: 3.5px;
+    font-size: 10px; font-weight: 800; cursor: grab; touch-action: none;
+    background: rgba(12,18,28,0.9);
+  }
+  .tray-pill img { width: 26px; height: 26px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.65)); }
+  .tray-pill-size { font-size: 8.5px; color: #94a3b8; font-weight: 800; padding: 0 4px; border-radius: 4px; background: rgba(255,255,255,0.06); }
+
+  /* 补给商店卡（含迷你形状预览 + 可融合提醒） */
   .shop-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .shop-card { border-radius: 11px; padding: 6px 4px; background: rgba(15,23,34,0.88); border: 1.5px solid; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; cursor: pointer; }
-  .shop-card.cant { opacity: 0.45; }
-  .shop-card img { width: 42px; height: 34px; object-fit: contain; }
-  #dragGhost { position: absolute; z-index: 160; pointer-events: none; transform: translate(-50%, -120%); padding: 5px 10px; border-radius: 10px; background: rgba(10,16,26,0.94); border: 1.5px solid #fde047; font-size: 11px; font-weight: 900; color: #fef08a; box-shadow: 0 8px 20px rgba(0,0,0,0.65); }
+  .shop-card {
+    position: relative; overflow: hidden; border-radius: 11px; padding: 8px 4px 6px;
+    background: linear-gradient(180deg, rgba(18,26,38,0.94), rgba(9,14,22,0.96));
+    border: 1px solid rgba(148,163,184,0.28);
+    display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; cursor: pointer;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.42);
+    transition: transform 0.12s ease, border-color 0.15s ease;
+  }
+  .shop-card:active { transform: scale(0.96); }
+  .shop-card.cant { opacity: 0.48; }
+  .shop-card-bar { position: absolute; left: 0; right: 0; top: 0; height: 3px; }
+  .shop-card-art { position: relative; width: 48px; height: 36px; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+  .shop-card-aura { position: absolute; inset: -4px; border-radius: 50%; opacity: 0.28; filter: blur(8px); pointer-events: none; }
+  .shop-card img { position: relative; z-index: 1; width: 42px; height: 34px; object-fit: contain; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.7)); }
+  .shape-mini {
+    position: absolute; right: 4px; top: 6px; display: grid; gap: 1.5px; z-index: 2;
+    padding: 2px; border-radius: 3px; background: rgba(5,8,13,0.72); border: 1px solid rgba(255,255,255,0.08);
+  }
+  .shape-mini i { display: block; width: 5px; height: 5px; border-radius: 1px; background: rgba(255,255,255,0.08); }
+  .shop-fuse-badge {
+    position: absolute; left: 3px; top: 6px; z-index: 3;
+    padding: 1px 4px; border-radius: 4px; font-size: 7.5px; font-weight: 900; color: #1c1002;
+    background: linear-gradient(90deg, #fbbf24, #fb923c);
+    animation: fuseBadgePulse 1.5s ease-in-out infinite;
+  }
+  .shop-price {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 1px 6px; border-radius: 999px; font-size: 9px; font-weight: 900; color: #fbbf24;
+    background: rgba(245,158,11,0.12); border: 1px solid rgba(251,191,36,0.32);
+  }
+  .shop-price::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #fbbf24; }
+
+  #dragGhost {
+    position: absolute; z-index: 160; pointer-events: none; transform: translate(-50%, -120%);
+    display: flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 10px;
+    background: rgba(9,14,22,0.95); border: 1.5px solid #fde047;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.72);
+  }
+  #dragGhost img { width: 24px; height: 24px; object-fit: contain; flex-shrink: 0; }
+  #dragGhost .dg-name { font-size: 10.5px; font-weight: 900; color: #f8fafc; line-height: 1.15; white-space: nowrap; }
+  #dragGhost .dg-sub { font-size: 8.5px; font-weight: 800; color: #cbd5e1; line-height: 1.15; white-space: nowrap; }
+  #dragGhost.dg-ok { border-color: #34d399; }
+  #dragGhost.dg-ok .dg-sub { color: #34d399; }
+  #dragGhost.dg-swap { border-color: #fbbf24; }
+  #dragGhost.dg-swap .dg-sub { color: #fbbf24; }
+  #dragGhost.dg-bad { border-color: #f87171; }
+  #dragGhost.dg-bad .dg-sub { color: #f87171; }
+  #dragGhost.dg-tray { border-color: #38bdf8; }
+  #dragGhost.dg-tray .dg-sub { color: #38bdf8; }
 
   /* ==================== 8. 扫描光束解锁 / 神话合体演出 ==================== */
   #page-unlock {
@@ -1339,11 +1581,15 @@
   <!-- ==================== 7. 战术背包整备 ==================== -->
   <div id="prepOverlay">
     <div class="prep-head">
-      <div>
+      <div style="min-width:0;">
         <div class="prep-title" id="prepTitle">战术背包整备</div>
-        <div class="prep-sub tabular">军费 <b id="prepGold" style="color:#fbbf24;">0</b> · 格数 <b id="prepCells" style="color:#38bdf8;">9/42</b> · 扩容 <b id="prepExpand" style="color:#34d399;">0</b><span id="prepExpandFee" style="color:#94a3b8;"></span></div>
+        <div class="prep-meta-pills tabular">
+          <span class="meta-pill gold"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.6"/><path d="M8 4.5v7M6.2 6.5h2.6a1.1 1.1 0 0 1 0 2.2H7.2a1.1 1.1 0 0 0 0 2.2h2.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><b id="prepGold">0</b></span>
+          <span class="meta-pill cells"><svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/></svg><b id="prepCells">9/42</b></span>
+          <span class="meta-pill exp"><svg viewBox="0 0 16 16" fill="none"><path d="M8 2.2 13 5v6l-5 2.8L3 11V5l5-2.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 5.4v5.2M5.4 8h5.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><b id="prepExpand">0</b><span id="prepExpandFee" style="color:#94a3b8;font-weight:700;"></span></span>
+        </div>
       </div>
-      <div style="display:flex;gap:5px;">
+      <div style="display:flex;gap:5px;flex-shrink:0;">
         <button class="btn btn-sm" id="btnClearToTray">全收</button>
         <button class="btn btn-sm btn-cyan" id="btnRefreshShop">刷新 (22)</button>
         <button class="btn btn-sm btn-amber" id="btnResumeBattle">继续战斗</button>
@@ -1351,9 +1597,22 @@
     </div>
     <div class="fusion-strip" id="prepArtStrip"></div>
     <div class="grid-stage">
-      <div id="bpGrid"></div>
-      <div id="bpCouplersLayer"></div>
-      <div id="bpItemsLayer"></div>
+      <div class="case-rail">
+        <div class="case-id">
+          <span>TAC-CASE // MK.V</span>
+          <span class="case-cap-bar"><i id="prepCapFill"></i></span>
+        </div>
+        <div class="case-latches"><span class="case-latch"></span><span class="case-latch"></span></div>
+        <div class="case-power tabular" id="prepPowerReadout">火力 0 · 联动 0</div>
+      </div>
+      <div class="bp-foam-well">
+        <div class="bp-grid-inner">
+          <div id="bpGrid"></div>
+          <div id="bpCouplersLayer"></div>
+          <div id="bpItemsLayer"></div>
+          <div id="bpStarsLayer"></div>
+        </div>
+      </div>
     </div>
     <div class="prep-right">
       <div class="inspector-bar glass">
@@ -9473,8 +9732,8 @@ module.exports = { RendererV4 };
   let orientSettleTimers = [];
   function updateLayoutMetrics(w, h) {
     if (isLandscapeBattle) {
-      const cellH = Math.floor((h - 92) / 6);
-      const cell = Math.max(34, Math.min(50, cellH));
+      const cellH = Math.floor((h - 114) / 6);
+      const cell = Math.max(32, Math.min(48, cellH));
       document.documentElement.style.setProperty('--cell', cell + 'px');
       joystick.homeX = Math.max(122, Math.round(w * 0.145));
       joystick.homeY = h - 104;
@@ -9488,9 +9747,9 @@ module.exports = { RendererV4 };
       aimJoy.baseR = 46;
       if (!aimJoy.active) { aimJoy.cx = aimJoy.sx; aimJoy.cy = aimJoy.sy; }
     } else {
-      const cellW = Math.floor((w - 44) / 7);
-      const cellH = Math.floor((h - 376) / 6);
-      const cell = Math.max(36, Math.min(54, Math.min(cellW, cellH)));
+      const cellW = Math.floor((w - 56) / 7);
+      const cellH = Math.floor((h - 404) / 6);
+      const cell = Math.max(34, Math.min(52, Math.min(cellW, cellH)));
       document.documentElement.style.setProperty('--cell', cell + 'px');
       joystick.homeX = 92;
       joystick.homeY = h - 118;
@@ -10267,15 +10526,47 @@ module.exports = { RendererV4 };
     rig.className = 'cam-battle';
     engine.closePrep();
   }
+  function renderMiniShapeHtml(shape, color) {
+    if (!shape || !shape.length) return '';
+    let maxR = 0, maxC = 0;
+    const set = new Set();
+    shape.forEach(([r, c]) => { if (r > maxR) maxR = r; if (c > maxC) maxC = c; set.add(`${r},${c}`); });
+    const rows = maxR + 1, cols = maxC + 1;
+    let html = `<div class="shape-mini" style="grid-template-columns:repeat(${cols},5px);">`;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        html += set.has(`${r},${c}`) ? `<i style="background:${color};"></i>` : `<i></i>`;
+      }
+    }
+    return html + `</div>`;
+  }
+  function getFusionPartnerIds(bp) {
+    const owned = new Set();
+    bp.items.forEach((it) => owned.add(it.itemId));
+    bp.holdingTray.forEach((it) => owned.add(it.itemId));
+    const partners = new Set();
+    MYTHIC_FUSIONS.forEach((rec) => {
+      const first = rec.ingredients[0];
+      const seconds = [rec.ingredients[1], ...(rec.altSecond || [])];
+      if (owned.has(first)) seconds.forEach((id) => { if (!owned.has(id)) partners.add(id); });
+      if (seconds.some((id) => owned.has(id)) && !owned.has(first)) partners.add(first);
+    });
+    return partners;
+  }
   function renderPrep() {
     const bp = engine.backpack;
     const ev = bp.evaluateGrid();
     const expCost = bp.getNextExpandGoldCost();
     const canAffordExp = engine.tacticalGold >= expCost;
+    const unlockedCnt = bp.getUnlockedCount();
+    const totalCnt = bp.rows * bp.cols;
     $('prepGold').textContent = engine.tacticalGold;
-    $('prepCells').textContent = `${bp.getUnlockedCount()}/${bp.rows * bp.cols}`;
+    $('prepCells').textContent = `${unlockedCnt}/${totalCnt}`;
     $('prepExpand').textContent = bp.expandPoints;
-    $('prepExpandFee').textContent = bp.expandPoints > 0 ? (expCost === 0 ? '（免费）' : `（${expCost}金/格）`) : '';
+    $('prepExpandFee').textContent = bp.expandPoints > 0 ? (expCost === 0 ? ' 免费' : ` ${expCost}金`) : '';
+    if ($('prepCapFill')) $('prepCapFill').style.width = `${Math.round((unlockedCnt / totalCnt) * 100)}%`;
+    const totalHits = Object.values(ev.starHitsByUid || {}).reduce((s, n) => s + (n || 0), 0);
+    if ($('prepPowerReadout')) $('prepPowerReadout').textContent = `火力 ${ev.weapons.length} · 联动 ${totalHits}`;
     $('prepTrayCount').textContent = `${bp.holdingTray.length} 件`;
     $('btnRefreshShop').textContent = `刷新 (${engine.getRefreshCost()})`;
 
@@ -10308,34 +10599,117 @@ module.exports = { RendererV4 };
         div.dataset.r = r; div.dataset.c = c;
         const unlocked = bp.isUnlocked(r, c), canExp = bp.canExpandCell(r, c), key = `${r},${c}`;
         div.className = 'bp-cell' + (unlocked ? ' unlocked' : '') + (canExp ? ' expandable' : '') + (canExp && !canAffordExp ? ' cant-afford' : '') + (dockHits.has(key) ? ' dock-hit' : (dockMisses.has(key) ? ' dock-miss' : ''));
-        if (canExp) { div.textContent = '+'; div.onclick = () => { const res = engine.expandBackpackCell(r, c); if (!res.ok) showBanner(res.reason, 'warn'); else renderPrep(); }; }
+        if (canExp) {
+          div.innerHTML = `<span class="exp-plus">+</span><span class="exp-fee">${expCost === 0 ? '免费' : `${expCost}金`}</span>`;
+          div.onclick = () => { const res = engine.expandBackpackCell(r, c); if (!res.ok) showBanner(res.reason, 'warn'); else renderPrep(); };
+        }
         gridEl.appendChild(div);
       }
     }
 
-    const layer = $('bpItemsLayer'); layer.innerHTML = '';
     const cell = getCellPx(), step = cell + 3;
+    const starsEl = $('bpStarsLayer');
+    if (starsEl) {
+      starsEl.innerHTML = '';
+      dockHits.forEach((key) => {
+        const [rr, cc] = key.split(',').map(Number);
+        const pip = document.createElement('span');
+        pip.className = 'star-pip hit';
+        pip.style.left = (cc * step + cell * 0.5) + 'px';
+        pip.style.top = (rr * step + cell * 0.5) + 'px';
+        starsEl.appendChild(pip);
+      });
+      dockMisses.forEach((key) => {
+        if (dockHits.has(key)) return;
+        const [rr, cc] = key.split(',').map(Number);
+        const pip = document.createElement('span');
+        pip.className = 'star-pip miss';
+        pip.style.left = (cc * step + cell * 0.5) + 'px';
+        pip.style.top = (rr * step + cell * 0.5) + 'px';
+        starsEl.appendChild(pip);
+      });
+    }
+
+    const layer = $('bpItemsLayer'); layer.innerHTML = '';
     bp.items.forEach((inst) => {
       const def = BACKPACK_ITEMS[inst.itemId]; if (!def) return;
-      const rar = RARITIES_V4[def.rarity] || RARITIES_V4.common;
       const fp = bp.getItemFootprint(inst);
+      if (!fp.cells.length) return;
       let minR = 99, maxR = -1, minC = 99, maxC = -1;
-      fp.cells.forEach((p) => { if (p.r < minR) minR = p.r; if (p.r > maxR) maxR = p.r; if (p.c < minC) minC = p.c; if (p.c > maxC) maxC = p.c; });
+      const cellSet = new Set();
+      fp.cells.forEach((p) => {
+        if (p.r < minR) minR = p.r; if (p.r > maxR) maxR = p.r;
+        if (p.c < minC) minC = p.c; if (p.c > maxC) maxC = p.c;
+        cellSet.add(`${p.r},${p.c}`);
+      });
+      const isBuffed = !!(ev.buffsByUid[inst.uid] && ev.buffsByUid[inst.uid].sources && ev.buffsByUid[inst.uid].sources.length);
+      const rarKey = RARITIES_V4[def.rarity] ? def.rarity : 'common';
       const el = document.createElement('div');
-      el.className = 'bp-item-box' + (selectedBpUid === inst.uid ? ' selected' : '') + (def.mythicOnly ? ' mythic-item' : '');
+      el.className = `bp-item-box rar-${rarKey}` + (selectedBpUid === inst.uid ? ' selected' : '') + (def.mythicOnly ? ' mythic-item' : '') + (isBuffed ? ' is-buffed' : '');
       const boxW = (maxC - minC + 1) * step - 3;
       const boxH = (maxR - minR + 1) * step - 3;
-      const rot = ((inst.rot || 0) % 4 + 4) % 4;
-      const isOdd = (rot % 2 === 1);
-      const imgW = Math.round((isOdd ? boxH : boxW) * 0.92);
-      const imgH = Math.round((isOdd ? boxW : boxH) * 0.92);
       el.style.left = (minC * step) + 'px'; el.style.top = (minR * step) + 'px';
       el.style.width = boxW + 'px'; el.style.height = boxH + 'px';
-      el.style.background = rar.bg; el.style.borderColor = rar.border;
-      const badge = def.mythicOnly ? `<span class="bp-m-badge">神话</span>` : '';
-      const tag = inst.level > 1 ? `<span class="bp-tag">L${inst.level}</span>` : (ev.starHitsByUid[inst.uid] > 0 ? `<span class="bp-tag">+${ev.starHitsByUid[inst.uid]}</span>` : '');
-      el.innerHTML = `${badge}<img src="${SPRITE_DATA[def.img] || ''}" style="width:${imgW}px;height:${imgH}px;transform:translate(-50%,-50%) rotate(${rot * 90}deg);" alt="">${tag}`;
-      el.addEventListener('pointerdown', (e) => startItemDrag(e, inst, 'grid'));
+
+      // 按真实占用格生成连续异形底块（L/T/长条无空角）
+      const sortedTopLeft = fp.cells.slice().sort((a, b) => (a.r - b.r) || (a.c - b.c));
+      const firstCell = sortedTopLeft[0];
+      const lastCell = sortedTopLeft[sortedTopLeft.length - 1];
+      fp.cells.forEach((p) => {
+        const hasT = cellSet.has(`${p.r - 1},${p.c}`);
+        const hasB = cellSet.has(`${p.r + 1},${p.c}`);
+        const hasL = cellSet.has(`${p.r},${p.c - 1}`);
+        const hasR = cellSet.has(`${p.r},${p.c + 1}`);
+        const tile = document.createElement('div');
+        tile.className = 'bp-tile';
+        tile.style.left = ((p.c - minC) * step) + 'px';
+        tile.style.top = ((p.r - minR) * step) + 'px';
+        tile.style.width = (cell + (hasR ? 3 : 0)) + 'px';
+        tile.style.height = (cell + (hasB ? 3 : 0)) + 'px';
+        tile.style.borderTopWidth = hasT ? '0' : '1.5px';
+        tile.style.borderBottomWidth = hasB ? '0' : '1.5px';
+        tile.style.borderLeftWidth = hasL ? '0' : '1.5px';
+        tile.style.borderRightWidth = hasR ? '0' : '1.5px';
+        tile.style.borderTopLeftRadius = (!hasT && !hasL) ? '8px' : '0';
+        tile.style.borderTopRightRadius = (!hasT && !hasR) ? '8px' : '0';
+        tile.style.borderBottomLeftRadius = (!hasB && !hasL) ? '8px' : '0';
+        tile.style.borderBottomRightRadius = (!hasB && !hasR) ? '8px' : '0';
+        tile.addEventListener('pointerdown', (e) => startItemDrag(e, inst, 'grid'));
+        el.appendChild(tile);
+      });
+
+      const isRect = fp.cells.length === (maxR - minR + 1) * (maxC - minC + 1);
+      const scale = isRect ? 0.92 : 0.86;
+      const rot = ((inst.rot || 0) % 4 + 4) % 4;
+      const isOdd = (rot % 2 === 1);
+      const imgW = Math.round((isOdd ? boxH : boxW) * scale);
+      const imgH = Math.round((isOdd ? boxW : boxH) * scale);
+      const img = document.createElement('img');
+      img.className = 'bp-item-img';
+      img.src = SPRITE_DATA[def.img] || '';
+      img.alt = '';
+      img.style.width = imgW + 'px';
+      img.style.height = imgH + 'px';
+      img.style.transform = `translate(-50%,-50%) rotate(${rot * 90}deg)`;
+      el.appendChild(img);
+
+      if (def.mythicOnly) {
+        const mb = document.createElement('span');
+        mb.className = 'bp-m-badge';
+        mb.textContent = '神话';
+        mb.style.left = ((firstCell.c - minC) * step + 3) + 'px';
+        mb.style.top = ((firstCell.r - minR) * step + 3) + 'px';
+        el.appendChild(mb);
+      }
+      const tagTxt = inst.level > 1 ? `L${inst.level}` : (ev.starHitsByUid[inst.uid] > 0 ? `+${ev.starHitsByUid[inst.uid]}` : '');
+      if (tagTxt) {
+        const tg = document.createElement('span');
+        tg.className = 'bp-tag';
+        tg.textContent = tagTxt;
+        tg.style.left = ((lastCell.c - minC) * step + cell - 22) + 'px';
+        tg.style.top = ((lastCell.r - minR) * step + cell - 15) + 'px';
+        el.appendChild(tg);
+      }
       layer.appendChild(el);
     });
 
@@ -10354,19 +10728,21 @@ module.exports = { RendererV4 };
     else bp.holdingTray.forEach((inst) => {
       const def = BACKPACK_ITEMS[inst.itemId], rar = RARITIES_V4[def.rarity] || RARITIES_V4.common;
       const p = document.createElement('div');
-      p.className = 'tray-pill'; p.style.background = rar.bg; p.style.borderColor = selectedBpUid === inst.uid ? '#fde047' : rar.border;
-      p.innerHTML = `<img src="${SPRITE_DATA[def.img] || ''}" alt=""><span>${def.name}</span>`;
+      p.className = 'tray-pill'; p.style.borderColor = selectedBpUid === inst.uid ? '#fde047' : rar.border; p.style.borderLeftColor = rar.color;
+      p.innerHTML = `<img src="${SPRITE_DATA[def.img] || ''}" alt=""><span>${def.name}</span><span class="tray-pill-size tabular">${def.shape.length}格</span>`;
       p.addEventListener('pointerdown', (e) => startItemDrag(e, inst, 'tray'));
       trayEl.appendChild(p);
     });
 
+    const fusePartnerIds = getFusionPartnerIds(bp);
     const shopEl = $('prepShop'); shopEl.innerHTML = '';
     engine.shopOffers.forEach((off) => {
       const rar = RARITIES_V4[off.rarity] || RARITIES_V4.common;
+      const canFuse = fusePartnerIds.has(off.itemId);
       const c = document.createElement('div');
       c.className = 'shop-card' + (engine.tacticalGold < off.cost ? ' cant' : '');
-      c.style.borderColor = rar.border;
-      c.innerHTML = `<img src="${SPRITE_DATA[off.img] || ''}" alt=""><div style="font-size:10px;font-weight:900;line-height:1.15;">${off.name}</div><div class="tabular" style="font-size:9px;color:#fbbf24;font-weight:900;">${off.cost} 金币</div>`;
+      c.style.borderColor = canFuse ? '#fbbf24' : rar.border;
+      c.innerHTML = `<div class="shop-card-bar" style="background:${rar.color};"></div>${canFuse ? '<span class="shop-fuse-badge">可融合</span>' : ''}${renderMiniShapeHtml(off.shape, rar.color)}<div class="shop-card-art"><div class="shop-card-aura" style="background:${rar.color};"></div><img src="${SPRITE_DATA[off.img] || ''}" alt=""></div><div style="font-size:10px;font-weight:900;line-height:1.15;color:#f1f5f9;">${off.name}</div><div class="shop-price tabular">${off.cost}</div>`;
       c.onclick = () => { const res = engine.buyShopOffer(off.offerId); if (!res.ok) showBanner(res.reason, 'boss'); else if (res.uid) selectedBpUid = res.uid; renderPrep(); };
       shopEl.appendChild(c);
     });
@@ -10385,9 +10761,11 @@ module.exports = { RendererV4 };
       btnsEl.innerHTML = '';
       return;
     }
-    const inst = found.inst, def = BACKPACK_ITEMS[inst.itemId], buff = ev.buffsByUid[inst.uid];
-    const buffText = buff && buff.sources.length ? `<div style="color:#4ade80;font-size:10px;">对接增益：${buff.sources.join('、')}</div>` : '';
-    infoEl.innerHTML = `<div style="font-weight:900;color:${def.mythicOnly ? '#fda4af' : '#fff'};">${def.name} <span style="font-size:10px;color:#94a3b8;">Lv.${inst.level} · ${def.shape.length}格</span></div><div style="font-size:10px;color:#cbd5e1;">${def.starEffectDesc}</div>${buffText}`;
+    const inst = found.inst, def = BACKPACK_ITEMS[inst.itemId], rar = RARITIES_V4[def.rarity] || RARITIES_V4.common, buff = ev.buffsByUid[inst.uid];
+    const wEval = def.weapon ? ev.weapons.find((w) => w.uid === inst.uid) : null;
+    const statLine = wEval ? `<div class="insp-stats tabular">伤 ${wEval.dmg} · ${(1 / wEval.cd).toFixed(1)}/s${wEval.pierce > 1 ? ` · 穿透 ${wEval.pierce}` : ''}</div>` : '';
+    const buffText = buff && buff.sources.length ? `<div style="color:#4ade80;font-size:9.5px;font-weight:800;">对接增益：${buff.sources.join('、')}</div>` : '';
+    infoEl.innerHTML = `<div style="display:flex;align-items:center;gap:8px;min-width:0;"><div class="insp-thumb" style="border-color:${rar.border};"><img src="${SPRITE_DATA[def.img] || ''}" alt=""></div><div style="min-width:0;flex:1;"><div class="insp-title-row"><span style="font-weight:900;color:${def.mythicOnly ? '#fda4af' : '#fff'};">${def.name}</span><span class="insp-rar" style="color:${rar.color};border-color:${rar.border};background:${rar.bg};">${rar.name}</span><span class="tabular" style="font-size:9px;color:#94a3b8;">Lv.${inst.level} · ${def.shape.length}格</span></div>${statLine}<div style="font-size:9.5px;color:#cbd5e1;">${def.starEffectDesc}</div>${buffText}</div></div>`;
     const refund = Math.max(8, Math.round(def.cost * 0.55));
     btnsEl.innerHTML = `<button class="btn btn-sm btn-cyan" id="btnBpRot">旋转</button>${found.where === 'grid' ? `<button class="btn btn-sm" id="btnBpTray">暂存</button>` : ''}<button class="btn btn-sm btn-red" id="btnBpSell">卖${refund}</button>`;
     $('btnBpRot').onclick = () => { if (engine.backpack.rotateInPlace(inst.uid)) { sound.playGridRotate(); engine._syncBackpackStats(false); renderPrep(); } else showBanner('周围空间不足，先拖走旁边装备', 'warn'); };
@@ -10395,13 +10773,22 @@ module.exports = { RendererV4 };
     $('btnBpSell').onclick = () => { engine.sellBackpackItem(inst.uid); selectedBpUid = null; renderPrep(); };
   }
 
-  function clearGhostClasses() { $('bpGrid').querySelectorAll('.bp-cell').forEach((el) => el.classList.remove('ghost-ok', 'ghost-swap', 'ghost-bad')); $('prepTray').classList.remove('drop-hover'); }
+  function clearGhostClasses() {
+    $('bpGrid').querySelectorAll('.bp-cell').forEach((el) => el.classList.remove('ghost-ok', 'ghost-swap', 'ghost-bad', 'ghost-star-hit', 'ghost-star-miss'));
+    $('prepTray').classList.remove('drop-hover');
+  }
+  function setDragGhostContent(def, statusText, cls) {
+    const g = $('dragGhost');
+    g.className = cls || '';
+    g.innerHTML = `<img src="${SPRITE_DATA[def.img] || ''}" alt=""><div><div class="dg-name">${def.name}</div><div class="dg-sub">${statusText}</div></div>`;
+  }
   function startItemDrag(e, inst, fromWhere) {
     e.preventDefault(); e.stopPropagation(); selectedBpUid = inst.uid;
     const def = BACKPACK_ITEMS[inst.itemId];
     const sp = clientToLogical(e.clientX, e.clientY, shell);
     dragState = { uid: inst.uid, itemId: inst.itemId, rot: inst.rot || 0, fromWhere, startX: sp.x, startY: sp.y, moved: false, targetR: -1, targetC: -1, canDrop: false, overTray: false };
-    const g = $('dragGhost'); g.textContent = def.name; g.style.left = sp.x + 'px'; g.style.top = sp.y + 'px'; g.classList.remove('hidden');
+    setDragGhostContent(def, `${def.shape.length}格 · 拖拽放置`, 'dg-ok');
+    const g = $('dragGhost'); g.style.left = sp.x + 'px'; g.style.top = sp.y + 'px'; g.classList.remove('hidden');
   }
   window.addEventListener('pointermove', (e) => {
     if (!dragState) return;
@@ -10412,7 +10799,8 @@ module.exports = { RendererV4 };
     const tp = clientToLogical(e.clientX, e.clientY, $('prepTray'));
     const tw = $('prepTray').offsetWidth, th = $('prepTray').offsetHeight;
     if (tp.x >= -12 && tp.x <= tw + 12 && tp.y >= -12 && tp.y <= th + 12) {
-      dragState.overTray = true; dragState.canDrop = false; $('prepTray').classList.add('drop-hover'); g.textContent = '松手存入储物箱'; return;
+      dragState.overTray = true; dragState.canDrop = false; $('prepTray').classList.add('drop-hover');
+      setDragGhostContent(def, '松手存入暂存箱', 'dg-tray'); return;
     }
     dragState.overTray = false;
     const gp = clientToLogical(e.clientX, e.clientY, $('bpGrid'));
@@ -10423,12 +10811,24 @@ module.exports = { RendererV4 };
       const check = bp.getConflictingItems(def, r, c, dragState.rot, dragState.uid);
       dragState.canDrop = check.allUnlocked;
       const cls = !check.allUnlocked ? 'ghost-bad' : (check.conflicts.length > 0 ? 'ghost-swap' : 'ghost-ok');
-      g.textContent = check.conflicts.length > 0 ? `替换 (${check.conflicts.length}件回箱)` : def.name;
+      const dgCls = !check.allUnlocked ? 'dg-bad' : (check.conflicts.length > 0 ? 'dg-swap' : 'dg-ok');
+      const dgTxt = !check.allUnlocked ? '越界或未扩容' : (check.conflicts.length > 0 ? `替换 ${check.conflicts.length} 件回箱` : '松手放置');
+      setDragGhostContent(def, dgTxt, dgCls);
       rotateShapeAndStars(def.shape, def.stars, dragState.rot).cells.forEach(([dr, dc]) => {
         const el = $('bpGrid').querySelector(`.bp-cell[data-r="${r + dr}"][data-c="${c + dc}"]`);
         if (el) el.classList.add(cls);
       });
-    } else dragState.canDrop = false;
+      if (check.allUnlocked && def.stars && def.stars.length) {
+        bp.previewStars(def.id, r, c, dragState.rot).forEach((st) => {
+          if (!st.validBounds) return;
+          const el = $('bpGrid').querySelector(`.bp-cell[data-r="${st.r}"][data-c="${st.c}"]`);
+          if (el) el.classList.add(st.hit ? 'ghost-star-hit' : 'ghost-star-miss');
+        });
+      }
+    } else {
+      dragState.canDrop = false;
+      setDragGhostContent(def, '拖至网格或暂存箱', 'dg-bad');
+    }
   });
   window.addEventListener('pointerup', () => {
     if (!dragState) return;
@@ -10761,7 +11161,7 @@ module.exports = { RendererV4 };
 <script>
 (function(){
   if (!('serviceWorker' in navigator) || !/^https?:/.test(location.protocol)) return;
-  const LOCAL_VER = '5406b34b';
+  const LOCAL_VER = 'a64ea9de';
   const hadController = !!navigator.serviceWorker.controller;
   const badge = document.getElementById('offlineBadge');
   if (badge) badge.classList.remove('hidden');
