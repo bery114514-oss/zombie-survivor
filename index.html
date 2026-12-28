@@ -1928,9 +1928,9 @@ const HIDDEN_ENEMIES = {
     xp: 40, gold: 12, merit: 6, isElite: true, isSpecial: true, aiKind: 'mirror', hasWeakpoint: true, telegraphDur: 1.05, color: '#fbbf24'
   },
   boss_omega: {
-    id: 'boss_omega', name: '原初仲裁者 Ω', radius: 56, hp: 48000, speed: 60, damage: 126,
+    id: 'boss_omega', name: '原初仲裁者 Ω', radius: 56, hp: 48000, speed: 60, damage: 134,
     xp: 280, gold: 88, merit: 56, isBoss: true, isSpecial: true, isSecretBoss: true,
-    maxShieldHp: 14000, hasWeakpoint: true, telegraphDur: 1.15, maxStagger: 960, color: '#e879f9'
+    maxShieldHp: 17500, hasWeakpoint: true, telegraphDur: 1.15, maxStagger: 960, color: '#e879f9'
   }
 };
 
@@ -2289,7 +2289,7 @@ class HiddenChapterController {
           engine.bossBeams.push({
             ownerId: boss.id, x: boss.x, y: boss.y,
             angle: angToP + (Math.PI * 0.5) * k,
-            angSpeed: 0.48, len: 430, width: 14, life: 2.4, color: '#e879f9', dmg: Math.round((boss.damage || 88) * 0.36)
+            angSpeed: 0.48, len: 430, width: 14, windup: 0.52, life: 2.4, color: '#e879f9', dmg: Math.round((boss.damage || 88) * 0.36)
           });
         }
         engine._sfx('playLaserWarn');
@@ -2301,6 +2301,15 @@ class HiddenChapterController {
             x: boss.x, y: boss.y, vx: Math.cos(a) * 225, vy: Math.sin(a) * 225,
             dmg: projDmg, life: 3.4, color: '#f472b6', radius: 9,
             sprite: 'proj_plasma_wave', isSpin: false, reflected: false
+          });
+        }
+        for (let s = -1; s <= 1; s += 2) {
+          const sa = angToP + s * 0.16;
+          engine.sniperLines.push({
+            x1: boss.x, y1: boss.y,
+            rawX2: boss.x + Math.cos(sa) * 700, rawY2: boss.y + Math.sin(sa) * 700,
+            x2: boss.x + Math.cos(sa) * 700, y2: boss.y + Math.sin(sa) * 700,
+            timer: 1.15, maxTimer: 1.15, dmg: Math.round((boss.damage || 88) * 0.48)
           });
         }
         boss.weakpointActive = true;
@@ -2328,6 +2337,9 @@ class HiddenChapterController {
             isSpin: k % 2 === 0, reflected: false
           });
         }
+        if (engine.ringWaves) {
+          engine.ringWaves.push({ x: boss.x, y: boss.y, r: 36, maxR: 520, speed: 240, color: '#e879f9', dmg: Math.round((boss.damage || 88) * 0.42), hitPlayer: false });
+        }
         engine._sfx('playBossSlam');
       }
     } else {
@@ -2341,6 +2353,9 @@ class HiddenChapterController {
             dmg: Math.round((boss.damage || 88) * 0.56), life: 3.0, reflected: false
           });
         }
+        if (engine.ringWaves) {
+          engine.ringWaves.push({ x: boss.x, y: boss.y, r: 40, maxR: 560, speed: 265, color: '#fbbf24', dmg: Math.round((boss.damage || 88) * 0.46), hitPlayer: false });
+        }
         engine._banner('黄金长矛来袭：闪避可反弹破甲', 'artifact');
         engine._sfx('playLaserWarn');
       } else if (idx % 3 === 1) {
@@ -2348,7 +2363,7 @@ class HiddenChapterController {
           engine.bossBeams.push({
             ownerId: boss.id, x: boss.x, y: boss.y,
             angle: angToP + (Math.PI * 0.5) * k,
-            angSpeed: -0.68, len: 450, width: 14, life: 2.2, color: '#fb7185', dmg: Math.round((boss.damage || 88) * 0.38)
+            angSpeed: -0.68, len: 450, width: 14, windup: 0.48, life: 2.2, color: '#fb7185', dmg: Math.round((boss.damage || 88) * 0.38)
           });
         }
         engine._sfx('playLaserWarn');
@@ -2362,6 +2377,9 @@ class HiddenChapterController {
             sprite: k % 2 === 0 ? 'proj_mythic_gold' : 'proj_boss_shuriken',
             isSpin: k % 2 === 1, reflected: false
           });
+        }
+        if (engine.ringWaves) {
+          engine.ringWaves.push({ x: boss.x, y: boss.y, r: 34, maxR: 560, speed: 250, color: '#f472b6', dmg: Math.round((boss.damage || 88) * 0.44), hitPlayer: false });
         }
         engine._sfx('playBossSlam');
       }
@@ -2827,17 +2845,17 @@ const ENEMY_TYPES_V4 = {
   elite_brute:  { id: 'elite_brute',  name: '重装狂暴者',   radius: 30, hp: 1600,  speed: 66,  damage: 44, xp: 38,  gold: 10,  merit: 5,  isElite: true, isSpecial: true, aiKind: 'charger', hasWeakpoint: true, telegraphDur: 1.0, color: '#f59e0b' },
   elite_frost:  { id: 'elite_frost',  name: '寒霜重甲体',   radius: 31, hp: 1880,  speed: 60,  damage: 48, xp: 42,  gold: 12,  merit: 6,  isElite: true, isSpecial: true, resistIce: 0.50, aiKind: 'mortar', hasWeakpoint: true, telegraphDur: 1.1, color: '#38bdf8' },
 
-  guard_pyro:       { id: 'guard_pyro',       name: '熔炉守卫·焚骸', radius: 42, hp: 7200, speed: 62, damage: 48, xp: 90,  gold: 28, merit: 14, isBoss: true, isGuardian: true, isSpecial: true, bossKit: 'tyrant', resistFire: 0.40, hasWeakpoint: true, telegraphDur: 1.15, maxStagger: 320, color: '#ff6b1a' },
-  guard_cryo:       { id: 'guard_cryo',       name: '极寒守卫·霜核', radius: 42, hp: 8000, speed: 58, damage: 48, xp: 95,  gold: 30, merit: 15, isBoss: true, isGuardian: true, isSpecial: true, bossKit: 'mother', resistIce: 0.40,  hasWeakpoint: true, telegraphDur: 1.15, maxStagger: 320, color: '#38bdf8' },
-  guard_juggernaut: { id: 'guard_juggernaut', name: '铁狱守卫·重铠', radius: 44, hp: 8800, speed: 64, damage: 54, xp: 105, gold: 34, merit: 16, isBoss: true, isGuardian: true, isSpecial: true, bossKit: 'tyrant', hasShield: true,    hasWeakpoint: true, telegraphDur: 1.1,  maxStagger: 360, color: '#ef4444' },
-  guard_sentinel:   { id: 'guard_sentinel',   name: '天基守卫·哨兵', radius: 44, hp: 9600, speed: 56, damage: 52, xp: 115, gold: 38, merit: 18, isBoss: true, isGuardian: true, isSpecial: true, bossKit: 'mecha',  maxShieldHp: 2400,  hasWeakpoint: true, telegraphDur: 1.1,  maxStagger: 340, color: '#c084fc' },
+  guard_pyro:       { id: 'guard_pyro',       name: '熔炉守卫·焚骸', radius: 42, hp: 7200, speed: 62, damage: 48, xp: 90,  gold: 28, merit: 14, isBoss: true, isGuardian: true, isSpecial: true, bossKit: 'guard_pyro',       resistFire: 0.40, hasWeakpoint: true, telegraphDur: 1.15, maxStagger: 320, color: '#ff6b1a' },
+  guard_cryo:       { id: 'guard_cryo',       name: '极寒守卫·霜核', radius: 42, hp: 8000, speed: 58, damage: 48, xp: 95,  gold: 30, merit: 15, isBoss: true, isGuardian: true, isSpecial: true, bossKit: 'guard_cryo',       resistIce: 0.40,  hasWeakpoint: true, telegraphDur: 1.15, maxStagger: 320, color: '#38bdf8' },
+  guard_juggernaut: { id: 'guard_juggernaut', name: '铁狱守卫·重铠', radius: 44, hp: 8800, speed: 64, damage: 54, xp: 105, gold: 34, merit: 16, isBoss: true, isGuardian: true, isSpecial: true, bossKit: 'guard_juggernaut', hasShield: true,    hasWeakpoint: true, telegraphDur: 1.1,  maxStagger: 360, color: '#ef4444' },
+  guard_sentinel:   { id: 'guard_sentinel',   name: '天基守卫·哨兵', radius: 44, hp: 9600, speed: 56, damage: 52, xp: 115, gold: 38, merit: 18, isBoss: true, isGuardian: true, isSpecial: true, bossKit: 'guard_sentinel',   maxShieldHp: 2400,  hasWeakpoint: true, telegraphDur: 1.1,  maxStagger: 340, color: '#c084fc' },
 
-  boss_king:  { id: 'boss_king',  name: '暴君撕裂者',       radius: 48, hp: 28800, speed: 64, damage: 86,  xp: 180, gold: 48, merit: 28, isBoss: true, isSpecial: true, bossKit: 'tyrant', maxShieldHp: 3200,  hasWeakpoint: true, telegraphDur: 1.05, maxStagger: 620, color: '#f59e0b' },
-  boss_flame: { id: 'boss_flame', name: '炼狱毒核母体',     radius: 50, hp: 31500, speed: 60, damage: 94,  xp: 200, gold: 56, merit: 32, isBoss: true, isSpecial: true, bossKit: 'mother', maxShieldHp: 4500,  resistFire: 0.35, hasWeakpoint: true, telegraphDur: 1.05, maxStagger: 680, color: '#ff6b1a' },
-  boss_mecha: { id: 'boss_mecha', name: '机甲尸王·终局型',  radius: 52, hp: 35200, speed: 57, damage: 102, xp: 220, gold: 64, merit: 36, isBoss: true, isSpecial: true, bossKit: 'mecha',  maxShieldHp: 11000, hasWeakpoint: true, telegraphDur: 1.00, maxStagger: 740, color: '#38bdf8' },
-  boss_bio:   { id: 'boss_bio',   name: '瘟疫反应堆主脑',   radius: 52, hp: 37600, speed: 56, damage: 108, xp: 240, gold: 70, merit: 40, isBoss: true, isSpecial: true, bossKit: 'mother', maxShieldHp: 8500,  resistFire: 0.30, hasWeakpoint: true, telegraphDur: 1.00, maxStagger: 780, color: '#84cc16' },
-  boss_cryo:  { id: 'boss_cryo',  name: '绝对零度巨像',     radius: 54, hp: 40800, speed: 54, damage: 116, xp: 260, gold: 76, merit: 46, isBoss: true, isSpecial: true, bossKit: 'tyrant', maxShieldHp: 10500, resistIce: 0.45, hasShield: true, hasWeakpoint: true, telegraphDur: 0.98, maxStagger: 840, color: '#7dd3fc' },
-  boss_titan: { id: 'boss_titan', name: '苍穹歼星泰坦',     radius: 56, hp: 46000, speed: 58, damage: 128, xp: 280, gold: 84, merit: 54, isBoss: true, isSpecial: true, bossKit: 'mecha',  maxShieldHp: 16000, hasWeakpoint: true, telegraphDur: 0.95, maxStagger: 920, color: '#a855f7' },
+  boss_king:  { id: 'boss_king',  name: '暴君撕裂者',       radius: 48, hp: 28800, speed: 64, damage: 86,  xp: 180, gold: 48, merit: 28, isBoss: true, isSpecial: true, bossKit: 'boss_king',  maxShieldHp: 3200,  hasWeakpoint: true, telegraphDur: 1.05, maxStagger: 620, color: '#f59e0b' },
+  boss_flame: { id: 'boss_flame', name: '炼狱毒核母体',     radius: 50, hp: 31500, speed: 60, damage: 94,  xp: 200, gold: 56, merit: 32, isBoss: true, isSpecial: true, bossKit: 'boss_flame', maxShieldHp: 4500,  resistFire: 0.35, hasWeakpoint: true, telegraphDur: 1.05, maxStagger: 680, color: '#ff6b1a' },
+  boss_mecha: { id: 'boss_mecha', name: '机甲尸王·终局型',  radius: 52, hp: 35200, speed: 57, damage: 102, xp: 220, gold: 64, merit: 36, isBoss: true, isSpecial: true, bossKit: 'boss_mecha', maxShieldHp: 11000, hasWeakpoint: true, telegraphDur: 1.00, maxStagger: 740, color: '#38bdf8' },
+  boss_bio:   { id: 'boss_bio',   name: '瘟疫反应堆主脑',   radius: 52, hp: 37600, speed: 56, damage: 108, xp: 240, gold: 70, merit: 40, isBoss: true, isSpecial: true, bossKit: 'boss_bio',   maxShieldHp: 8500,  resistFire: 0.30, hasWeakpoint: true, telegraphDur: 1.00, maxStagger: 780, color: '#84cc16' },
+  boss_cryo:  { id: 'boss_cryo',  name: '绝对零度巨像',     radius: 54, hp: 40800, speed: 54, damage: 116, xp: 260, gold: 76, merit: 46, isBoss: true, isSpecial: true, bossKit: 'boss_cryo',  maxShieldHp: 10500, resistIce: 0.45, hasShield: true, hasWeakpoint: true, telegraphDur: 0.98, maxStagger: 840, color: '#7dd3fc' },
+  boss_titan: { id: 'boss_titan', name: '苍穹歼星泰坦',     radius: 56, hp: 46000, speed: 58, damage: 128, xp: 280, gold: 84, merit: 54, isBoss: true, isSpecial: true, bossKit: 'boss_titan', maxShieldHp: 16000, hasWeakpoint: true, telegraphDur: 0.95, maxStagger: 920, color: '#a855f7' },
 
   ...HIDDEN_ENEMIES
 };
@@ -4634,7 +4652,7 @@ class SurvivorEngineV4 {
       baseMaxHp: 240,
       baseSpeed: 112, speed: 112,
       facing: -Math.PI * 0.5,
-      invuln: 0, hitFlash: 0,
+      invuln: 0, hitFlash: 0, slowTimer: 0,
       dashTimer: 0, dashVx: 0, dashVy: 0,
       dashCd: 0, dashMaxCd: 5.0,
       recoil: 0, muzzle: 0,
@@ -4696,6 +4714,7 @@ class SurvivorEngineV4 {
     this.sniperLines = [];
     this.pendingBlasts = [];
     this.bossBeams = [];
+    this.ringWaves = [];
     this.blackHoles = [];
     this.slashes = [];
     this.cyclones = [];
@@ -5320,6 +5339,10 @@ class SurvivorEngineV4 {
     boss.stagger = 0;
     boss.stunTimer = 3.2;
     boss.shieldHp = 0;
+    boss.chargeWindup = 0;
+    boss.isBossCharging = false;
+    boss.chargeChainLeft = 0;
+    boss.vortexTimer = 0;
     this.bossBeams = this.bossBeams.filter((b) => b.ownerId !== boss.id);
     this.shockwaves.push({ x: boss.x, y: boss.y, r: 24, maxR: 220, color: '#fde047', life: 0.45, maxLife: 0.45 });
     this._spawnSparks(boss.x, boss.y, '#fde047', 26, 320);
@@ -5431,6 +5454,9 @@ class SurvivorEngineV4 {
       if (!pr.reflected && dist(this.player.x, this.player.y, pr.x, pr.y) < 135) return true;
     }
     if (this.hiddenCtrl.active && this.hiddenCtrl.lances.some((ln) => !ln.reflected && dist(this.player.x, this.player.y, ln.x, ln.y) < 160)) {
+      return true;
+    }
+    if (this.ringWaves && this.ringWaves.some((rw) => Math.abs(dist(this.player.x, this.player.y, rw.x, rw.y) - rw.r) < 70)) {
       return true;
     }
     for (let i = 0; i < this.enemies.length; i++) {
@@ -5989,7 +6015,10 @@ class SurvivorEngineV4 {
       weakpointActive: false,
       facing: 0,
       chargeTimer: 0, chargeVx: 0, chargeVy: 0, isBossCharging: false,
-      skillTimer: 2.2, skillIdx: 0, phase2: false,
+      chargeWindup: 0, chargeAng: 0, chargeSpeed: 440, chargeDur: 0.72,
+      chargeChainLeft: 0, chargeTrailKind: null, chargeTrailCd: 0,
+      chargeSlamAtEnd: false, chargeSplitShards: false, vortexTimer: 0,
+      skillTimer: 2.2, skillIdx: 0, phase2: false, phase3: false,
       stagger: 0, maxStagger: def.maxStagger || 0,
       shieldHp: def.maxShieldHp || 0, maxShieldHp: def.maxShieldHp || 0,
       resistIce: def.resistIce || 0, resistFire: def.resistFire || 0,
@@ -6004,6 +6033,7 @@ class SurvivorEngineV4 {
     const p = this.player;
     if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
     if (p.hitFlash > 0) p.hitFlash = Math.max(0, p.hitFlash - dt * 4);
+    if (p.slowTimer > 0) p.slowTimer = Math.max(0, p.slowTimer - dt);
     if (p.dashCd > 0) p.dashCd = Math.max(0, p.dashCd - dt);
     if (p.recoil > 0) p.recoil = Math.max(0, p.recoil - dt * 9);
     if (p.muzzle > 0) p.muzzle = Math.max(0, p.muzzle - dt * 11);
@@ -6018,8 +6048,9 @@ class SurvivorEngineV4 {
       this.afterimages.push({ x: p.x, y: p.y, ang: p.facing, life: 0.24, maxLife: 0.24, color: '#38bdf8' });
     } else if (Math.abs(this.moveInput.x) > 0.02 || Math.abs(this.moveInput.y) > 0.02) {
       const hasteMul = (this.hiddenCtrl.active && this.hiddenCtrl.pulseMode === 'haste') ? 1.18 : 1;
-      p.x += this.moveInput.x * p.speed * hasteMul * dt;
-      p.y += this.moveInput.y * p.speed * hasteMul * dt;
+      const slowMul = p.slowTimer > 0 ? 0.68 : 1;
+      p.x += this.moveInput.x * p.speed * hasteMul * slowMul * dt;
+      p.y += this.moveInput.y * p.speed * hasteMul * slowMul * dt;
       if (this.enemies.length === 0 && !this.aimInput.active) p.facing = Math.atan2(this.moveInput.y, this.moveInput.x);
     }
 
@@ -6614,10 +6645,56 @@ class SurvivorEngineV4 {
     const p = this.player;
     for (let i = this.enemyProjectiles.length - 1; i >= 0; i--) {
       const pr = this.enemyProjectiles[i];
+      pr.age = (pr.age || 0) + dt;
+      if (!pr.reflected) {
+        if (pr.accel) {
+          const curSpd = Math.hypot(pr.vx, pr.vy) || 1;
+          const nextSpd = Math.min(pr.maxSpeed || 520, curSpd + pr.accel * dt);
+          pr.vx = (pr.vx / curSpd) * nextSpd;
+          pr.vy = (pr.vy / curSpd) * nextSpd;
+        }
+        if (pr.homing && (pr.homingLife === undefined || pr.homingLife > 0)) {
+          if (pr.homingLife !== undefined) pr.homingLife -= dt;
+          const curAng = Math.atan2(pr.vy, pr.vx);
+          const curSpd = Math.hypot(pr.vx, pr.vy) || 240;
+          const tgtAng = Math.atan2(p.y - pr.y, p.x - pr.x);
+          let diff = tgtAng - curAng;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          const step = clamp(diff, -(pr.turnRate || 1.9) * dt, (pr.turnRate || 1.9) * dt);
+          const na = curAng + step;
+          pr.vx = Math.cos(na) * curSpd;
+          pr.vy = Math.sin(na) * curSpd;
+        }
+        if (pr.boomerang && !pr.turned && pr.age >= (pr.turnAt || 0.85)) {
+          pr.turned = true;
+          pr.vx = -pr.vx * 1.05;
+          pr.vy = -pr.vy * 1.05;
+        }
+        if (pr.splitAt && !pr.splitDone && pr.age >= pr.splitAt) {
+          pr.splitDone = true;
+          const cnt = pr.splitCount || 6;
+          const sSpd = pr.splitSpeed || 225;
+          const baseA = Math.atan2(pr.vy, pr.vx);
+          for (let k = 0; k < cnt; k++) {
+            const sa = baseA + (Math.PI * 2 * k) / cnt;
+            this.enemyProjectiles.push({
+              x: pr.x, y: pr.y, vx: Math.cos(sa) * sSpd, vy: Math.sin(sa) * sSpd,
+              dmg: Math.max(8, Math.round(pr.dmg * 0.72)), life: 2.2,
+              color: pr.splitColor || pr.color, sprite: pr.splitSprite || pr.sprite,
+              isSpin: !!pr.isSpin, spin: 0, slowPlayer: !!pr.slowPlayer,
+              leavePool: !!pr.splitLeavePool, radius: 6
+            });
+          }
+          this._spawnSparks(pr.x, pr.y, pr.splitColor || pr.color || '#fde047', 6, 140);
+          this.enemyProjectiles.splice(i, 1);
+          continue;
+        }
+      }
       pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt;
       if (pr.isSpin) pr.spin = (pr.spin || 0) + dt * 11;
       if (pr.life <= 0) {
-        if (pr.leavePool) this.acidPools.push({ x: pr.x, y: pr.y, r: 42, dps: 16, life: 3.4, tick: 0 });
+        if (pr.leavePool) this.acidPools.push({ kind: 'acid', x: pr.x, y: pr.y, r: 42, dps: 16, life: 3.4, tick: 0 });
         this.enemyProjectiles.splice(i, 1); continue;
       }
       if (this.obstacles.some((o) => pr.x > o.x && pr.x < o.x + o.w && pr.y > o.y && pr.y < o.y + o.h)) {
@@ -6640,25 +6717,29 @@ class SurvivorEngineV4 {
       }
       if (dist(pr.x, pr.y, p.x, p.y) <= p.radius + (pr.radius || 7)) {
         this._hurtPlayer(pr.dmg);
+        if (pr.slowPlayer) p.slowTimer = Math.max(p.slowTimer || 0, 1.4);
         this.enemyProjectiles.splice(i, 1);
       }
     }
   }
 
   _updateTelegraphZones(dt) {
-    // 地面毒池
+    // 地面毒池 / 火海 / 霜域
     for (let i = this.acidPools.length - 1; i >= 0; i--) {
       const ap = this.acidPools[i];
       ap.life -= dt;
       ap.tick -= dt;
       if (ap.tick <= 0) {
         ap.tick = 0.45;
-        if (dist(this.player.x, this.player.y, ap.x, ap.y) <= ap.r) this._hurtPlayer(Math.round(ap.dps * 0.55));
+        if (dist(this.player.x, this.player.y, ap.x, ap.y) <= ap.r) {
+          this._hurtPlayer(Math.round(ap.dps * 0.55));
+          if (ap.kind === 'frost') this.player.slowTimer = Math.max(this.player.slowTimer || 0, 0.9);
+        }
       }
       if (ap.life <= 0) this.acidPools.splice(i, 1);
     }
 
-    // 迫击炮收缩红圈
+    // 迫击炮 / 元素天坠收缩红圈
     for (let i = this.mortarZones.length - 1; i >= 0; i--) {
       const mz = this.mortarZones[i];
       mz.timer -= dt;
@@ -6682,13 +6763,42 @@ class SurvivorEngineV4 {
           }
           this.addTrauma(0.28);
         } else {
-          this._addExplosion(mz.x, mz.y, mz.r, '#a3e635');
-          this._addDecal(mz.x, mz.y, mz.r * 0.65, 'acid');
-          this.acidPools.push({ x: mz.x, y: mz.y, r: mz.r * 0.78, dps: 22, life: 3.5, tick: 0 });
-          if (dist(this.player.x, this.player.y, mz.x, mz.y) <= mz.r) this._hurtPlayer(mz.dmg);
+          const kind = mz.kind || 'acid';
+          const exColor = kind === 'fire' ? '#ff6b1a' : (kind === 'frost' ? '#38bdf8' : (kind === 'lightning' ? '#fde047' : (kind === 'titan' ? '#c084fc' : (kind === 'slam' ? '#ef4444' : '#a3e635'))));
+          const decalKind = kind === 'frost' ? 'frost' : (kind === 'acid' ? 'acid' : 'scorch');
+          this._addExplosion(mz.x, mz.y, mz.r, exColor);
+          this._addDecal(mz.x, mz.y, mz.r * 0.65, decalKind);
+          if (kind === 'acid') this.acidPools.push({ kind: 'acid', x: mz.x, y: mz.y, r: mz.r * 0.78, dps: 22, life: 3.5, tick: 0 });
+          else if (kind === 'fire') this.acidPools.push({ kind: 'fire', x: mz.x, y: mz.y, r: mz.r * 0.76, dps: 26, life: 3.6, tick: 0 });
+          else if (kind === 'frost') this.acidPools.push({ kind: 'frost', x: mz.x, y: mz.y, r: mz.r * 0.82, dps: 14, life: 4.0, tick: 0 });
+          if (kind === 'lightning' || kind === 'titan') {
+            this.orbitalBeams.push({ x: mz.x, y: mz.y, radius: mz.r * 0.9, color: kind === 'titan' ? '#c084fc' : '#fde047', life: 0.42, maxLife: 0.42 });
+            this.shockwaves.push({ x: mz.x, y: mz.y, r: 16, maxR: mz.r * 1.25, color: exColor, life: 0.36, maxLife: 0.36 });
+          } else if (kind === 'slam') {
+            this.shockwaves.push({ x: mz.x, y: mz.y, r: 18, maxR: mz.r * 1.35, color: '#ef4444', life: 0.40, maxLife: 0.40 });
+            this.addTrauma(0.32);
+          }
+          if (dist(this.player.x, this.player.y, mz.x, mz.y) <= mz.r) {
+            this._hurtPlayer(mz.dmg);
+            if (kind === 'frost') this.player.slowTimer = Math.max(this.player.slowTimer || 0, 1.4);
+          }
         }
         this._sfx('playExplosion', false);
         this.mortarZones.splice(i, 1);
+      }
+    }
+
+    // 扩散冲击波环（Boss/守卫专属）
+    if (this.ringWaves) {
+      for (let i = this.ringWaves.length - 1; i >= 0; i--) {
+        const rw = this.ringWaves[i];
+        rw.r += rw.speed * dt;
+        if (!rw.hitPlayer && this.player.invuln <= 0 && Math.abs(dist(this.player.x, this.player.y, rw.x, rw.y) - rw.r) <= 16) {
+          rw.hitPlayer = true;
+          this._hurtPlayer(rw.dmg);
+          if (rw.slowPlayer) this.player.slowTimer = Math.max(this.player.slowTimer || 0, 1.3);
+        }
+        if (rw.r >= rw.maxR) this.ringWaves.splice(i, 1);
       }
     }
 
@@ -6733,16 +6843,25 @@ class SurvivorEngineV4 {
   _updateBossBeams(dt) {
     for (let i = this.bossBeams.length - 1; i >= 0; i--) {
       const bm = this.bossBeams[i];
-      bm.life -= dt;
-      bm.angle += bm.angSpeed * dt;
       const owner = this.enemies.find((e) => e.id === bm.ownerId && e.hp > 0);
       if (owner) { bm.x = owner.x; bm.y = owner.y; }
+      if (!owner) { this.bossBeams.splice(i, 1); continue; }
+      if ((bm.windup || 0) > 0) {
+        bm.windup = Math.max(0, bm.windup - dt);
+        continue;
+      }
+      bm.life -= dt;
+      bm.angle += bm.angSpeed * dt;
+      if (bm.reverseAt && !bm.reversed && bm.life <= bm.reverseAt) {
+        bm.angSpeed = -bm.angSpeed;
+        bm.reversed = true;
+      }
       const x2 = bm.x + Math.cos(bm.angle) * bm.len;
       const y2 = bm.y + Math.sin(bm.angle) * bm.len;
       if (this._pointToSegDist(this.player.x, this.player.y, bm.x, bm.y, x2, y2) <= this.player.radius + bm.width * 0.45) {
         this._hurtPlayer(bm.dmg);
       }
-      if (bm.life <= 0 || !owner) this.bossBeams.splice(i, 1);
+      if (bm.life <= 0) this.bossBeams.splice(i, 1);
     }
   }
 
@@ -6976,38 +7095,153 @@ class SurvivorEngineV4 {
     this._float(p.x, p.y - 26, `-${dmg}`, '#f87171', 15);
   }
 
+  _spawnBossMinion(type, x, y) {
+    if (this.enemies.length >= 36) return null;
+    const cx = clamp(x, 80, this.worldSize - 80);
+    const cy = clamp(y, 80, this.worldSize - 80);
+    return this._spawnEnemyAt(type, cx, cy);
+  }
+
+  _startBossCharge(e, ang, opts = {}) {
+    e.chargeWindup = opts.windup !== undefined ? opts.windup : 0.55;
+    e.chargeAng = ang;
+    e.chargeSpeed = opts.speed || 440;
+    e.chargeDur = opts.dur || 0.72;
+    e.chargeTrailKind = opts.trailKind || null;
+    e.chargeTrailCd = 0;
+    e.chargeSlamAtEnd = !!opts.slamAtEnd;
+    e.chargeSplitShards = !!opts.splitShards;
+    if (opts.chainLeft !== undefined) e.chargeChainLeft = opts.chainLeft;
+    e.weakpointActive = true;
+    e.telegraphTimer = e.chargeWindup;
+    this._sfx('playLaserWarn');
+  }
+
   _updateBossSkills(e, dt) {
+    const p = this.player;
+    const kit = e.bossKit || e.type;
     const isStageBoss = e.isBoss && !e.isGuardian && !e.isSecretBoss;
     const hpPct = e.hp / Math.max(1, e.maxHp);
-    if (!e.phase2 && hpPct < 0.5) {
-      e.phase2 = true;
-      if (isStageBoss) {
-        e.speed *= 1.15;
-        if (e.maxShieldHp > 0) e.shieldHp = Math.min(e.maxShieldHp, e.shieldHp + Math.round(e.maxShieldHp * 0.45));
+
+    // 阶段转换（CH.05 / CH.06 终局首领拥有 3 阶段狂暴）
+    if (kit === 'boss_cryo' || kit === 'boss_titan') {
+      const p2At = kit === 'boss_titan' ? 0.65 : 0.60;
+      const p3At = kit === 'boss_titan' ? 0.30 : 0.25;
+      if (!e.phase2 && hpPct < p2At) {
+        e.phase2 = true;
+        e.speed *= kit === 'boss_titan' ? 1.15 : 1.14;
+        if (e.maxShieldHp > 0) e.shieldHp = Math.min(e.maxShieldHp, e.shieldHp + Math.round(e.maxShieldHp * (kit === 'boss_titan' ? 0.45 : 0.40)));
+        this._triggerImpactFrame(0.09, kit === 'boss_titan' ? '#a855f7' : '#38bdf8');
+        this.addTrauma(0.75);
+        this._sfx('playPhaseShift');
+        this._banner(`${e.name} 进入阶段 II！`, 'boss');
+        this.shockwaves.push({ x: e.x, y: e.y, r: 24, maxR: 280, color: kit === 'boss_titan' ? '#a855f7' : '#38bdf8', life: 0.48, maxLife: 0.48 });
       }
-      this._triggerImpactFrame(0.09, '#ef4444');
-      this.addTrauma(0.75);
-      this._sfx('playPhaseShift');
-      this._banner(`${e.name} 进入狂暴阶段 II！`, 'boss');
-      this.shockwaves.push({ x: e.x, y: e.y, r: 24, maxR: 260, color: '#ef4444', life: 0.48, maxLife: 0.48 });
+      if (!e.phase3 && hpPct < p3At) {
+        e.phase3 = true;
+        e.speed *= 1.12;
+        if (e.maxShieldHp > 0) e.shieldHp = Math.min(e.maxShieldHp, e.shieldHp + Math.round(e.maxShieldHp * (kit === 'boss_titan' ? 0.45 : 0.40)));
+        this._triggerImpactFrame(0.11, kit === 'boss_titan' ? '#fde047' : '#7dd3fc');
+        this.addTrauma(0.9);
+        this._sfx('playPhaseShift');
+        this._banner(kit === 'boss_titan' ? '苍穹歼星泰坦 进入歼星终局阶段 III！' : '绝对零度巨像 进入极寒终末阶段 III！', 'boss');
+        this.shockwaves.push({ x: e.x, y: e.y, r: 30, maxR: 360, color: kit === 'boss_titan' ? '#c084fc' : '#7dd3fc', life: 0.56, maxLife: 0.56 });
+      }
+    } else {
+      const p2At = (kit === 'boss_mecha' || kit === 'boss_bio') ? 0.55 : 0.50;
+      if (!e.phase2 && hpPct < p2At) {
+        e.phase2 = true;
+        if (isStageBoss) {
+          e.speed *= 1.15;
+          if (e.maxShieldHp > 0) e.shieldHp = Math.min(e.maxShieldHp, e.shieldHp + Math.round(e.maxShieldHp * 0.45));
+        }
+        this._triggerImpactFrame(0.09, '#ef4444');
+        this.addTrauma(0.75);
+        this._sfx('playPhaseShift');
+        this._banner(`${e.name} 进入狂暴阶段 II！`, 'boss');
+        this.shockwaves.push({ x: e.x, y: e.y, r: 24, maxR: 260, color: '#ef4444', life: 0.48, maxLife: 0.48 });
+      }
     }
 
+    // 引力涡旋牵引
+    if (e.vortexTimer > 0) {
+      e.vortexTimer = Math.max(0, e.vortexTimer - dt);
+      const dx = e.x - p.x, dy = e.y - p.y;
+      const d = Math.hypot(dx, dy);
+      if (d > 110 && d < 500) {
+        p.x += (dx / d) * 75 * dt;
+        p.y += (dy / d) * 75 * dt;
+      }
+    }
+
+    // 冲锋蓄力预警
+    if (e.chargeWindup > 0) {
+      e.chargeWindup -= dt;
+      e.facing = e.chargeAng;
+      if (e.chargeWindup <= 0) {
+        e.chargeWindup = 0;
+        e.isBossCharging = true;
+        e.chargeTimer = e.chargeDur || 0.72;
+        e.chargeVx = Math.cos(e.chargeAng) * (e.chargeSpeed || 440);
+        e.chargeVy = Math.sin(e.chargeAng) * (e.chargeSpeed || 440);
+        this._sfx('playBossSlam');
+      }
+      return;
+    }
+
+    // 冲锋执行（支持火海拖尾、冰晶溅射、终点震地、连环冲锋）
     if (e.isBossCharging) {
       e.chargeTimer -= dt;
       e.x += e.chargeVx * dt; e.y += e.chargeVy * dt;
-      this.afterimages.push({ x: e.x, y: e.y, ang: e.facing, life: 0.2, maxLife: 0.2, color: '#ef4444' });
-      // 撞到障碍物或油桶 -> 直接撞墙破防眩晕 3s！
+      this.afterimages.push({ x: e.x, y: e.y, ang: e.facing, life: 0.2, maxLife: 0.2, color: e.chargeSplitShards ? '#38bdf8' : '#ef4444' });
+      if (e.chargeTrailKind === 'fire') {
+        e.chargeTrailCd -= dt;
+        if (e.chargeTrailCd <= 0) {
+          e.chargeTrailCd = 0.18;
+          this.acidPools.push({ kind: 'fire', x: e.x, y: e.y, r: 52, dps: 26, life: 3.4, tick: 0 });
+        }
+      }
+      if (e.chargeSplitShards) {
+        e.chargeTrailCd -= dt;
+        if (e.chargeTrailCd <= 0) {
+          e.chargeTrailCd = 0.22;
+          for (const side of [-1, 1]) {
+            const sa = e.chargeAng + side * Math.PI * 0.5;
+            this.enemyProjectiles.push({
+              x: e.x, y: e.y, vx: Math.cos(sa) * 240, vy: Math.sin(sa) * 240,
+              dmg: Math.round(e.damage * 0.42), life: 2.1, color: '#7dd3fc',
+              sprite: 'proj_cryo_lance', slowPlayer: true, radius: 7
+            });
+          }
+        }
+      }
       const hitWall = this.obstacles.some((o) => resolveCircleAABB(e.x, e.y, e.radius, o).hit);
       if (hitWall) {
         e.isBossCharging = false;
+        e.chargeChainLeft = 0;
         e.stunTimer = 3.0;
         e.stagger = 0;
         this.addTrauma(0.85);
         this._triggerImpactFrame(0.08, '#fde047');
         this._sfx('playShieldBreak');
-        this._float(e.x, e.y - e.radius - 18, '💥 撞墙破防眩晕 3s!', '#fde047', 18);
+        this._float(e.x, e.y - e.radius - 18, '撞墙破防眩晕 3s!', '#fde047', 18);
       } else if (e.chargeTimer <= 0) {
         e.isBossCharging = false;
+        if (e.chargeSlamAtEnd) {
+          this._addExplosion(e.x, e.y, 118, '#ef4444');
+          this.shockwaves.push({ x: e.x, y: e.y, r: 22, maxR: 170, color: '#ef4444', life: 0.36, maxLife: 0.36 });
+          if (dist(p.x, p.y, e.x, e.y) <= 122) this._hurtPlayer(Math.round(e.damage * 0.72));
+          this.addTrauma(0.45);
+          this._sfx('playExplosion', false);
+        }
+        if (e.chargeChainLeft > 0) {
+          e.chargeChainLeft -= 1;
+          const nextAng = Math.atan2(p.y - e.y, p.x - e.x);
+          this._startBossCharge(e, nextAng, {
+            windup: 0.38, speed: e.chargeSpeed, dur: e.chargeDur,
+            trailKind: e.chargeTrailKind, slamAtEnd: e.chargeSlamAtEnd, splitShards: e.chargeSplitShards
+          });
+        }
       }
       return;
     }
@@ -7015,78 +7249,323 @@ class SurvivorEngineV4 {
     e.skillTimer -= dt;
     if (e.skillTimer > 0) return;
 
-    const p = this.player;
     const ang = Math.atan2(p.y - e.y, p.x - e.x);
     const idx = e.skillIdx++;
-    e.skillTimer = isStageBoss ? (e.phase2 ? 1.45 : 2.0) : (e.phase2 ? 1.9 : 2.5);
+    const pushRing = (speed, maxR, color, dmgMul, slowPlayer = false) => {
+      this.ringWaves.push({ x: e.x, y: e.y, r: e.radius * 0.85, maxR, speed, color, dmg: Math.round(e.damage * dmgMul), slowPlayer, hitPlayer: false });
+    };
+    const pushMortar = (x, y, r, timer, dmgMul, kind) => {
+      this.mortarZones.push({ x, y, r, timer, maxTimer: timer, dmg: Math.round(e.damage * dmgMul), kind });
+    };
+    const pushSniper = (a, timer, dmgMul) => {
+      this.sniperLines.push({
+        x1: e.x, y1: e.y,
+        rawX2: e.x + Math.cos(a) * 680, rawY2: e.y + Math.sin(a) * 680,
+        x2: e.x + Math.cos(a) * 680, y2: e.y + Math.sin(a) * 680,
+        timer, maxTimer: timer, dmg: Math.round(e.damage * dmgMul)
+      });
+    };
 
-    if (e.bossKit === 'tyrant') {
+    if (kit === 'guard_pyro') {
+      e.skillTimer = e.phase2 ? 2.0 : 2.5;
       if (idx % 3 === 0) {
-        // 锁定冲锋（引向掩体撞墙破防）
-        e.isBossCharging = true;
-        e.chargeTimer = 0.72;
-        e.chargeVx = Math.cos(ang) * 440;
-        e.chargeVy = Math.sin(ang) * 440;
-        e.weakpointActive = true;
-        e.telegraphTimer = 0.7;
-        this._sfx('playBossSlam');
+        const cnt = e.phase2 ? 4 : 3;
+        for (let k = 0; k < cnt; k++) pushMortar(p.x + this.moveInput.x * (k * 48) + randRange(-55, 55), p.y + this.moveInput.y * (k * 48) + randRange(-55, 55), 76, 1.15, 0.62, 'fire');
+        this._sfx('playLaserWarn');
       } else if (idx % 3 === 1) {
-        // 双环交错红球弹幕
-        const n = isStageBoss ? (e.phase2 ? 20 : 15) : (e.phase2 ? 16 : 12);
+        pushRing(220, 390, '#ff6b1a', 0.48);
+        const n = e.phase2 ? 14 : 10;
         for (let k = 0; k < n; k++) {
           const a = ang + (Math.PI * 2 * k) / n;
-          this.enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, dmg: Math.round(e.damage * 0.55), life: 3.0, color: '#fb7185', radius: 9, sprite: 'proj_boss_shuriken', isSpin: true, spin: 0 });
+          this.enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 145, vy: Math.sin(a) * 145, accel: 180, maxSpeed: 390, dmg: Math.round(e.damage * 0.48), life: 2.8, color: '#ff6b1a', radius: 8, sprite: 'proj_dragon_flechette' });
         }
         this._sfx('playBossSlam');
       } else {
-        // 预判轰炸红圈
-        const cnt = isStageBoss ? (e.phase2 ? 5 : 4) : (e.phase2 ? 4 : 3);
-        for (let k = 0; k < cnt; k++) {
-          const tx = p.x + randRange(-130, 130);
-          const ty = p.y + randRange(-130, 130);
-          this.mortarZones.push({ x: tx, y: ty, r: 78, timer: 1.25, maxTimer: 1.25, dmg: Math.round(e.damage * 0.7) });
-        }
-        this._sfx('playLaserWarn');
+        this._startBossCharge(e, ang, { windup: 0.58, speed: 420, dur: 0.7, trailKind: 'fire' });
       }
-    } else if (e.bossKit === 'mother') {
-      if (idx % 2 === 0) {
-        // 双道 180° 旋转扫射激光
-        for (let k = 0; k < 2; k++) {
-          this.bossBeams.push({ ownerId: e.id, x: e.x, y: e.y, angle: ang + k * Math.PI, angSpeed: e.phase2 ? 0.65 : 0.45, len: 400, width: 14, life: 2.3, color: '#a3e635', dmg: Math.round(e.damage * (isStageBoss ? 0.44 : 0.34)) });
-        }
-        e.weakpointActive = true;
-        e.telegraphTimer = 1.6;
-        this._sfx('playLaserWarn');
-      } else {
-        // 3向扇射毒弹 + 地面毒池
-        for (let k = -2; k <= 2; k++) {
-          const a = ang + k * 0.22;
-          this.enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 255, vy: Math.sin(a) * 255, dmg: Math.round(e.damage * 0.5), life: 2.1, leavePool: true, color: '#84cc16', radius: 9, sprite: 'proj_acid_spike', sz: 28 });
-        }
-        this._sfx('playBossSlam');
-      }
-    } else {
-      // mecha kit
+    } else if (kit === 'guard_cryo') {
+      e.skillTimer = e.phase2 ? 1.85 : 2.35;
       if (idx % 3 === 0) {
-        // 十字激光网格
+        const cnt = e.phase2 ? 4 : 3;
+        for (let k = 0; k < cnt; k++) {
+          const a = ang + (k - (cnt - 1) * 0.5) * 0.34;
+          this.enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 240, vy: Math.sin(a) * 240, dmg: Math.round(e.damage * 0.48), life: 2.0, color: '#38bdf8', radius: 9, sprite: 'proj_cryo_lance', splitAt: 0.72, splitCount: 6, splitSpeed: 215, slowPlayer: true });
+        }
+        this._sfx('playBossSlam');
+      } else if (idx % 3 === 1) {
+        const cnt = e.phase2 ? 5 : 4;
+        for (let k = 0; k < cnt; k++) {
+          const a = (Math.PI * 2 * k) / cnt + idx * 0.4;
+          pushMortar(p.x + Math.cos(a) * 95, p.y + Math.sin(a) * 95, 74, 1.2, 0.56, 'frost');
+        }
+        this._sfx('playLaserWarn');
+      } else {
+        for (let k = 0; k < 2; k++) {
+          this.bossBeams.push({ ownerId: e.id, x: e.x, y: e.y, angle: ang + k * Math.PI, angSpeed: e.phase2 ? 0.68 : 0.50, len: 390, width: 13, windup: 0.55, life: 2.2, color: '#38bdf8', dmg: Math.round(e.damage * 0.34) });
+        }
+        if (e.phase2) pushRing(205, 420, '#7dd3fc', 0.42, true);
+        e.weakpointActive = true;
+        e.telegraphTimer = 1.4;
+        this._sfx('playLaserWarn');
+      }
+    } else if (kit === 'guard_juggernaut') {
+      e.skillTimer = e.phase2 ? 1.7 : 2.2;
+      if (idx % 3 === 0) {
+        this._startBossCharge(e, ang, { windup: 0.55, speed: 450, dur: 0.68, slamAtEnd: true, chainLeft: e.phase2 ? 1 : 0 });
+      } else if (idx % 3 === 1) {
+        const cnt = e.phase2 ? 7 : 5;
+        for (let k = 0; k < cnt; k++) {
+          const a = ang + (k - (cnt - 1) * 0.5) * 0.24;
+          this.enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 285, vy: Math.sin(a) * 285, boomerang: true, turnAt: 0.85, dmg: Math.round(e.damage * 0.5), life: 2.4, color: '#ef4444', radius: 9, sprite: 'proj_boss_shuriken', isSpin: true, spin: 0 });
+        }
+        this._sfx('playBossSlam');
+      } else {
+        e.weakpointActive = true;
+        e.telegraphTimer = 1.25;
+        pushRing(230, 420, '#ef4444', 0.52);
+        pushRing(175, 420, '#fb7185', 0.44);
+        for (let k = 0; k < 8; k++) {
+          const a = ang + (Math.PI * 2 * k) / 8;
+          this.enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 215, vy: Math.sin(a) * 215, dmg: Math.round(e.damage * 0.48), life: 2.6, color: '#fb7185', radius: 8, sprite: 'proj_boss_shuriken', isSpin: true, spin: 0 });
+        }
+        this._sfx('playBossSlam');
+      }
+    } else if (kit === 'guard_sentinel') {
+      e.skillTimer = e.phase2 ? 1.55 : 2.05;
+      if (idx % 3 === 0) {
         for (let k = 0; k < 4; k++) {
-          this.bossBeams.push({ ownerId: e.id, x: e.x, y: e.y, angle: ang + (Math.PI * 0.5) * k, angSpeed: 0.42, len: 420, width: 13, life: 2.2, color: '#38bdf8', dmg: Math.round(e.damage * (isStageBoss ? 0.44 : 0.34)) });
+          this.bossBeams.push({ ownerId: e.id, x: e.x, y: e.y, angle: ang + (Math.PI * 0.5) * k, angSpeed: e.phase2 ? 0.58 : 0.44, len: 430, width: 13, windup: 0.60, reverseAt: e.phase2 ? 1.15 : 0, life: 2.4, color: '#c084fc', dmg: Math.round(e.damage * 0.36) });
         }
         this._sfx('playLaserWarn');
       } else if (idx % 3 === 1) {
-        // 导弹扇扫
-        const n = e.phase2 ? 9 : 6;
-        for (let k = 0; k < n; k++) {
-          const a = ang + (k - (n - 1) * 0.5) * 0.19;
-          this.enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 290, vy: Math.sin(a) * 290, dmg: Math.round(e.damage * 0.55), life: 2.8, color: '#38bdf8', radius: 8 });
+        const cnt = e.phase2 ? 5 : 3;
+        for (let k = 0; k < cnt; k++) {
+          pushMortar(p.x + this.moveInput.x * (50 + k * 42) + randRange(-70, 70), p.y + this.moveInput.y * (50 + k * 42) + randRange(-70, 70), 76, 1.1, 0.64, 'lightning');
+        }
+        this._sfx('playLaserWarn');
+      } else {
+        const cnt = e.phase2 ? 6 : 4;
+        for (let k = 0; k < cnt; k++) {
+          const a = ang + (k - (cnt - 1) * 0.5) * 0.34;
+          this.enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 240, vy: Math.sin(a) * 240, homing: true, turnRate: 1.85, homingLife: 1.8, dmg: Math.round(e.damage * 0.5), life: 3.1, color: '#c084fc', radius: 8 });
+        }
+        pushSniper(ang - 0.14, 1.2, 0.62);
+        pushSniper(ang + 0.14, 1.2, 0.62);
+        this._sfx('playLaserWarn');
+      }
+    } else if (kit === 'boss_king') {
+      e.skillTimer = e.phase2 ? 1.75 : 2.25;
+      const slot = idx % 4;
+      if (slot === 0) {
+        this._startBossCharge(e, ang, { windup: 0.56, speed: 460, dur: 0.72, chainLeft: e.phase2 ? 1 : 0 });
+      } else if (slot === 1) {
+        const cnt = e.phase2 ? 13 : 9;
+        for (let k = 0; k < cnt; k++) {
+          const a = ang + (k - (cnt - 1) * 0.5) * 0.14;
+          const spd = k % 2 === 0 ? 275 : 200;
+          this.enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, dmg: Math.round(e.damage * 0.5), life: 2.8, color: '#fb7185', radius: 9, sprite: 'proj_boss_shuriken', isSpin: true, spin: 0 });
+        }
+        this._sfx('playBossSlam');
+      } else if (slot === 2) {
+        const cnt = e.phase2 ? 5 : 4;
+        for (let k = 0; k < cnt; k++) {
+          const a = (Math.PI * 0.5) * k;
+          pushMortar(p.x + Math.cos(a) * (k === 4 ? 0 : 95), p.y + Math.sin(a) * (k === 4 ? 0 : 95), 78, 1.15, 0.66, 'slam');
+        }
+        pushRing(240, 440, '#ef4444', 0.48);
+        this._sfx('playLaserWarn');
+      } else {
+        this._startBossCharge(e, ang, { windup: 0.44, speed: 490, dur: 0.42, slamAtEnd: true });
+        for (let k = 0; k < 12; k++) {
+          const a = ang + (Math.PI * 2 * k) / 12;
+          this.enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, dmg: Math.round(e.damage * 0.48), life: 2.6, color: '#f59e0b', radius: 8, sprite: 'proj_boss_shuriken', isSpin: true, spin: 0 });
+        }
+      }
+    } else if (kit === 'boss_flame') {
+      e.skillTimer = e.phase2 ? 1.60 : 2.10;
+      const slot = idx % 4;
+      if (slot === 0) {
+        const cnt = e.phase2 ? 7 : 5;
+        for (let k = 0; k < cnt; k++) pushMortar(p.x + this.moveInput.x * (k * 42) + randRange(-95, 95), p.y + this.moveInput.y * (k * 42) + randRange(-95, 95), 80, 1.15, 0.64, 'fire');
+        this._sfx('playLaserWarn');
+      } else if (slot === 1) {
+        const bCnt = e.phase2 ? 3 : 2;
+        for (let k = 0; k < bCnt; k++) {
+          this.bossBeams.push({ ownerId: e.id, x: e.x, y: e.y, angle: ang + (Math.PI * 2 * k) / bCnt, angSpeed: e.phase2 ? 0.65 : 0.48, len: 430, width: 14, windup: 0.55, life: 2.3, color: '#ff6b1a', dmg: Math.round(e.damage * 0.40) });
+        }
+        for (let k = 0; k < 6; k++) {
+          const a = ang + (k - 2.5) * 0.28;
+          this.enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 245, vy: Math.sin(a) * 245, accel: 120, maxSpeed: 380, dmg: Math.round(e.damage * 0.48), life: 2.6, color: '#ff6b1a', radius: 8, sprite: 'proj_dragon_flechette' });
+        }
+        this._sfx('playLaserWarn');
+      } else if (slot === 2) {
+        const mCnt = e.phase2 ? 3 : 2;
+        for (let k = 0; k < mCnt; k++) {
+          const a = (Math.PI * 2 * k) / mCnt + ang;
+          this._spawnBossMinion('bomber', e.x + Math.cos(a) * 90, e.y + Math.sin(a) * 90);
+        }
+        pushRing(235, 460, '#ff6b1a', 0.48);
+        this._sfx('playBossSlam');
+      } else {
+        const cnt = e.phase2 ? 6 : 4;
+        for (let k = 0; k < cnt; k++) {
+          const a = ang + (Math.PI * 2 * k) / cnt;
+          this.enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, dmg: Math.round(e.damage * 0.50), life: 2.1, color: '#ff6b1a', radius: 9, sprite: 'proj_dragon_flechette', splitAt: 0.68, splitCount: 6, splitSpeed: 225 });
+        }
+        this._sfx('playBossSlam');
+      }
+    } else if (kit === 'boss_mecha') {
+      e.skillTimer = e.phase2 ? 1.48 : 1.95;
+      const slot = idx % 4;
+      if (slot === 0) {
+        const cnt = e.phase2 ? 5 : 3;
+        for (let k = 0; k < cnt; k++) pushSniper(ang + (k - (cnt - 1) * 0.5) * 0.16, 1.15, 0.62);
+        this._sfx('playLaserWarn');
+      } else if (slot === 1) {
+        const cnt = e.phase2 ? 9 : 6;
+        for (let k = 0; k < cnt; k++) {
+          const a = ang + (k - (cnt - 1) * 0.5) * 0.24;
+          this.enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 265, vy: Math.sin(a) * 265, homing: true, turnRate: 2.0, homingLife: 1.9, dmg: Math.round(e.damage * 0.48), life: 3.0, color: '#38bdf8', radius: 8 });
         }
         this._sfx('playExplosion', false);
+      } else if (slot === 2) {
+        for (let k = 0; k < 4; k++) {
+          this.bossBeams.push({ ownerId: e.id, x: e.x, y: e.y, angle: ang + (Math.PI * 0.5) * k, angSpeed: e.phase2 ? 0.58 : 0.44, len: 440, width: 13, windup: 0.55, life: 2.3, color: '#38bdf8', dmg: Math.round(e.damage * 0.40) });
+        }
+        pushRing(255, 480, '#38bdf8', 0.48);
+        this._sfx('playLaserWarn');
       } else {
-        // 暴露弱点并砸地
         e.weakpointActive = true;
         e.telegraphTimer = 1.4;
-        this.mortarZones.push({ x: p.x, y: p.y, r: 95, timer: 1.2, maxTimer: 1.2, dmg: Math.round(e.damage * 0.8) });
+        const cnt = e.phase2 ? 6 : 5;
+        for (let k = 0; k < cnt; k++) {
+          const a = (Math.PI * 2 * k) / cnt + idx * 0.3;
+          pushMortar(p.x + Math.cos(a) * 105, p.y + Math.sin(a) * 105, 80, 1.05, 0.64, 'lightning');
+        }
+        this._sfx('playLaserWarn');
+      }
+    } else if (kit === 'boss_bio') {
+      e.skillTimer = e.phase2 ? 1.38 : 1.82;
+      const slot = idx % 4;
+      if (slot === 0) {
+        const cnt = e.phase2 ? 7 : 5;
+        for (let k = 0; k < cnt; k++) {
+          const a = ang + (Math.PI * 2 * k) / cnt;
+          this.enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 235, vy: Math.sin(a) * 235, dmg: Math.round(e.damage * 0.46), life: 2.1, color: '#84cc16', radius: 9, sprite: 'proj_acid_spike', sz: 28, splitAt: 0.65, splitCount: 5, splitSpeed: 210, splitLeavePool: true });
+        }
         this._sfx('playBossSlam');
+      } else if (slot === 1) {
+        pushRing(265, 500, '#84cc16', 0.46);
+        pushRing(190, 500, '#a3e635', 0.42);
+        for (let k = 0; k < 14; k++) {
+          const a = ang + (Math.PI * 2 * k) / 14;
+          const spd = k % 2 === 0 ? 255 : 175;
+          this.enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, dmg: Math.round(e.damage * 0.44), life: 2.9, color: '#84cc16', radius: 7, sprite: 'proj_acid_spike', leavePool: k % 3 === 0 });
+        }
+        this._sfx('playBossSlam');
+      } else if (slot === 2) {
+        const cnt = e.phase2 ? 6 : 5;
+        for (let k = 0; k < cnt; k++) {
+          const a = ang + (Math.PI * 1.65 * k) / Math.max(1, cnt - 1);
+          pushMortar(p.x + Math.cos(a) * 110, p.y + Math.sin(a) * 110, 78, 1.15, 0.58, 'acid');
+        }
+        this._sfx('playLaserWarn');
+      } else {
+        for (let k = 0; k < 2; k++) this._spawnBossMinion('spitter', e.x + (k === 0 ? -85 : 85), e.y + 60);
+        if (e.phase2) this._spawnBossMinion('acid_hulk', e.x, e.y - 85);
+        const bCnt = e.phase2 ? 3 : 2;
+        for (let k = 0; k < bCnt; k++) {
+          this.bossBeams.push({ ownerId: e.id, x: e.x, y: e.y, angle: ang + (Math.PI * 2 * k) / bCnt, angSpeed: e.phase2 ? 0.68 : 0.50, len: 430, width: 14, windup: 0.50, life: 2.2, color: '#a3e635', dmg: Math.round(e.damage * 0.38) });
+        }
+        this._sfx('playLaserWarn');
+      }
+    } else if (kit === 'boss_cryo') {
+      e.skillTimer = e.phase3 ? 1.08 : (e.phase2 ? 1.30 : 1.72);
+      const slot = idx % 4;
+      if (slot === 0) {
+        const cnt = e.phase2 ? 6 : 5;
+        for (let k = 0; k < cnt; k++) {
+          const a = (Math.PI * 2 * k) / cnt + idx * 0.25;
+          pushMortar(p.x + Math.cos(a) * 115, p.y + Math.sin(a) * 115, 76, 1.1, 0.56, 'frost');
+        }
+        pushMortar(p.x, p.y, 70, 1.25, 0.62, 'slam');
+        this._sfx('playLaserWarn');
+      } else if (slot === 1) {
+        const cnt = e.phase3 ? 12 : (e.phase2 ? 10 : 8);
+        for (let k = 0; k < cnt; k++) {
+          const a = ang + (Math.PI * 2 * k) / cnt;
+          this.enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 285, vy: Math.sin(a) * 285, boomerang: true, turnAt: 0.85, slowPlayer: true, dmg: Math.round(e.damage * 0.46), life: 2.5, color: '#7dd3fc', radius: 9, sprite: 'proj_cryo_lance' });
+        }
+        pushRing(250, 500, '#38bdf8', 0.44, true);
+        this._sfx('playBossSlam');
+      } else if (slot === 2) {
+        const bCnt = e.phase2 ? 4 : 3;
+        for (let k = 0; k < bCnt; k++) {
+          this.bossBeams.push({ ownerId: e.id, x: e.x, y: e.y, angle: ang + (Math.PI * 2 * k) / bCnt, angSpeed: e.phase3 ? 0.66 : 0.50, len: 450, width: 14, windup: 0.50, reverseAt: e.phase3 ? 1.1 : 0, life: 2.3, color: '#7dd3fc', dmg: Math.round(e.damage * 0.40) });
+        }
+        if (e.phase2) {
+          this._spawnBossMinion('cryo_stalker', e.x - 95, e.y);
+          this._spawnBossMinion('cryo_stalker', e.x + 95, e.y);
+        }
+        this._sfx('playLaserWarn');
+      } else {
+        this._startBossCharge(e, ang, { windup: 0.50, speed: 470, dur: 0.68, splitShards: true, chainLeft: e.phase3 ? 2 : (e.phase2 ? 1 : 0) });
+      }
+    } else {
+      // boss_titan (CH.06)
+      e.skillTimer = e.phase3 ? 0.98 : (e.phase2 ? 1.22 : 1.62);
+      const slot = e.phase3 ? (idx % 5) : (idx % 4);
+      if (slot === 0) {
+        const cnt = e.phase3 ? 9 : (e.phase2 ? 7 : 6);
+        for (let k = 0; k < cnt; k++) {
+          const a = (Math.PI * 2 * k) / cnt + idx * 0.4;
+          const distR = k % 2 === 0 ? 95 : 155;
+          pushMortar(p.x + Math.cos(a) * distR, p.y + Math.sin(a) * distR, 82, 1.0, 0.64, 'titan');
+        }
+        for (let k = 0; k < 12; k++) {
+          const a = ang + (Math.PI * 2 * k) / 12;
+          this.enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, dmg: Math.round(e.damage * 0.46), life: 2.9, color: k % 2 === 0 ? '#a855f7' : '#fde047', radius: 8, sprite: k % 2 === 0 ? 'proj_boss_shuriken' : 'proj_mythic_gold', isSpin: k % 2 === 0 });
+        }
+        this._sfx('playBossSlam');
+      } else if (slot === 1) {
+        for (let k = 0; k < 3; k++) {
+          this.bossBeams.push({ ownerId: e.id, x: e.x, y: e.y, angle: ang + (Math.PI * 2 * k) / 3, angSpeed: 0.56, len: 470, width: 14, windup: 0.65, life: 2.5, color: '#a855f7', dmg: Math.round(e.damage * 0.40) });
+          this.bossBeams.push({ ownerId: e.id, x: e.x, y: e.y, angle: ang + (Math.PI * 2 * k) / 3 + Math.PI / 3, angSpeed: -0.56, len: 470, width: 13, windup: 0.65, life: 2.5, color: '#fde047', dmg: Math.round(e.damage * 0.40) });
+        }
+        this._sfx('playLaserWarn');
+      } else if (slot === 2) {
+        const sCnt = e.phase2 ? 6 : 4;
+        for (let k = 0; k < sCnt; k++) pushSniper(ang + (k - (sCnt - 1) * 0.5) * 0.14, 1.05 + (k % 2) * 0.18, 0.60);
+        for (let k = 0; k < 6; k++) {
+          const a = ang + (k - 2.5) * 0.30;
+          this.enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 265, vy: Math.sin(a) * 265, homing: true, turnRate: 2.1, homingLife: 2.0, dmg: Math.round(e.damage * 0.48), life: 3.1, color: '#fde047', radius: 8, sprite: 'proj_mythic_gold' });
+        }
+        this._sfx('playLaserWarn');
+      } else if (slot === 3) {
+        e.vortexTimer = 0.85;
+        pushRing(295, 560, '#a855f7', 0.48);
+        pushRing(225, 560, '#c084fc', 0.44);
+        pushRing(165, 560, '#fde047', 0.40);
+        for (let k = 0; k < 8; k++) {
+          const a = ang + (Math.PI * 2 * k) / 8;
+          this.enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 305, vy: Math.sin(a) * 305, boomerang: true, turnAt: 0.82, dmg: Math.round(e.damage * 0.48), life: 2.5, color: '#c084fc', radius: 9, sprite: 'proj_boss_shuriken', isSpin: true, spin: 0 });
+        }
+        this._sfx('playBossSlam');
+      } else {
+        // P3 专属：歼星终焉
+        e.weakpointActive = true;
+        e.telegraphTimer = 1.4;
+        for (let k = 0; k < 4; k++) {
+          const a = (Math.PI * 0.5) * k + idx * 0.4;
+          pushMortar(p.x + Math.cos(a) * 105, p.y + Math.sin(a) * 105, 86, 1.05, 0.66, 'titan');
+          this.bossBeams.push({ ownerId: e.id, x: e.x, y: e.y, angle: ang + (Math.PI * 0.5) * k, angSpeed: 0.62, len: 470, width: 15, windup: 0.60, life: 2.5, color: '#c084fc', dmg: Math.round(e.damage * 0.42) });
+        }
+        for (let k = 0; k < 18; k++) {
+          const a = ang + (Math.PI * 2 * k) / 18;
+          const spd = k % 2 === 0 ? 290 : 195;
+          this.enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, dmg: Math.round(e.damage * 0.50), life: 3.1, color: k % 2 === 0 ? '#fde047' : '#a855f7', radius: 8, sprite: k % 2 === 0 ? 'proj_mythic_gold' : 'proj_boss_shuriken', isSpin: k % 2 === 1 });
+        }
+        this._sfx('playPhaseShift');
       }
     }
   }
@@ -7601,6 +8080,7 @@ class RendererV4 {
     this._drawTanks(ctx, engine);
     this._drawSniperLines(ctx, engine);
     this._drawBossBeams(ctx, engine);
+    this._drawRingWaves(ctx, engine);
     this._drawEnemyProjectiles(ctx, engine);
     this._drawBullets(ctx, engine);
     this._drawTracersAndLasers(ctx, engine);
@@ -7756,13 +8236,37 @@ class RendererV4 {
       const ap = engine.acidPools[i];
       if (!this._inView(ap.x, ap.y, ap.r, engine)) continue;
       ctx.save();
-      ctx.globalAlpha = Math.min(0.75, ap.life * 0.45);
-      const g = ctx.createRadialGradient(ap.x, ap.y, 4, ap.x, ap.y, ap.r);
-      g.addColorStop(0, 'rgba(163,230,53,0.85)');
-      g.addColorStop(0.7, 'rgba(77,124,15,0.55)');
-      g.addColorStop(1, 'rgba(77,124,15,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(ap.x, ap.y, ap.r, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = Math.min(0.82, ap.life * 0.45);
+      if (ap.kind === 'fire') {
+        const g = ctx.createRadialGradient(ap.x, ap.y, 4, ap.x, ap.y, ap.r);
+        g.addColorStop(0, 'rgba(253,224,71,0.75)');
+        g.addColorStop(0.55, 'rgba(255,107,26,0.62)');
+        g.addColorStop(0.88, 'rgba(24,10,6,0.72)');
+        g.addColorStop(1, 'rgba(24,10,6,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(ap.x, ap.y, ap.r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,140,60,0.55)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(ap.x, ap.y, ap.r * 0.72, (engine.elapsed || 0) + i, (engine.elapsed || 0) + i + 2.4); ctx.stroke();
+      } else if (ap.kind === 'frost') {
+        ctx.translate(ap.x, ap.y);
+        ctx.fillStyle = 'rgba(56,189,248,0.28)';
+        ctx.strokeStyle = 'rgba(186,230,253,0.76)'; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = k * Math.PI / 3 + i * 0.4;
+          const rr = ap.r * (k % 2 === 0 ? 1.0 : 0.8);
+          if (!k) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+          else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else {
+        const g = ctx.createRadialGradient(ap.x, ap.y, 4, ap.x, ap.y, ap.r);
+        g.addColorStop(0, 'rgba(163,230,53,0.85)');
+        g.addColorStop(0.7, 'rgba(77,124,15,0.55)');
+        g.addColorStop(1, 'rgba(77,124,15,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(ap.x, ap.y, ap.r, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.restore();
     }
   }
@@ -8085,22 +8589,37 @@ class RendererV4 {
   }
 
   _drawMortarZones(ctx, engine) {
+    const pal = {
+      fire: { line: '#ff6b1a', fill: 'rgba(255,107,26,' },
+      frost: { line: '#38bdf8', fill: 'rgba(56,189,248,' },
+      lightning: { line: '#fde047', fill: 'rgba(253,224,71,' },
+      titan: { line: '#c084fc', fill: 'rgba(192,132,252,' },
+      slam: { line: '#ef4444', fill: 'rgba(239,68,68,' },
+      acid: { line: '#a3e635', fill: 'rgba(163,230,53,' }
+    };
     for (let i = 0; i < engine.mortarZones.length; i++) {
       const mz = engine.mortarZones[i];
-      const pct = 1 - mz.timer / mz.maxTimer;
+      const pct = Math.max(0, Math.min(1, 1 - mz.timer / Math.max(0.01, mz.maxTimer)));
+      const flash = !mz.friendly && mz.timer < 0.25 && Math.floor((engine.elapsed || 0) * 28) % 2 === 0;
+      const col = mz.friendly ? { line: '#fbbf24', fill: 'rgba(255,107,26,' } : (pal[mz.kind] || pal.acid);
       ctx.save();
-      if (mz.friendly) {
-        ctx.strokeStyle = '#fbbf24';
-        ctx.fillStyle = `rgba(255,107,26,${0.12 + pct * 0.24})`;
-      } else {
-        ctx.strokeStyle = '#a3e635';
-        ctx.fillStyle = `rgba(163,230,53,${0.10 + pct * 0.22})`;
-      }
-      ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(mz.x, mz.y, mz.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = '#fde047';
+      ctx.translate(mz.x, mz.y);
+      ctx.fillStyle = flash ? 'rgba(254,240,138,0.34)' : `${col.fill}${(0.11 + pct * 0.21).toFixed(2)})`;
+      ctx.strokeStyle = flash ? '#ffffff' : col.line;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(0, 0, mz.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Rotating perimeter ticks
+      ctx.save();
+      ctx.rotate((engine.elapsed || 0) * (mz.friendly ? 0.8 : 1.4));
       ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(mz.x, mz.y, mz.r * (1 - pct), 0, Math.PI * 2); ctx.stroke();
+      for (let k = 0; k < 8; k++) {
+        ctx.rotate(Math.PI * 0.25);
+        ctx.beginPath(); ctx.moveTo(mz.r - 6, 0); ctx.lineTo(mz.r + 3, 0); ctx.stroke();
+      }
+      ctx.restore();
+      ctx.strokeStyle = flash ? '#ffffff' : '#fde047';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(0, 0, Math.max(2, mz.r * (1 - pct)), 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
   }
@@ -8132,20 +8651,64 @@ class RendererV4 {
 
   _drawBossBeams(ctx, engine) {
     ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < engine.bossBeams.length; i++) {
       const bm = engine.bossBeams[i];
       const x2 = bm.x + Math.cos(bm.angle) * bm.len;
       const y2 = bm.y + Math.sin(bm.angle) * bm.len;
-      ctx.strokeStyle = bm.color;
-      ctx.lineWidth = bm.width * 1.9;
-      ctx.globalAlpha = 0.42;
+      if ((bm.windup || 0) > 0) {
+        ctx.save();
+        ctx.strokeStyle = bm.color;
+        ctx.globalAlpha = 0.72;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath(); ctx.moveTo(bm.x, bm.y); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalCompositeOperation = 'lighter';
+        const g = ctx.createRadialGradient(bm.x, bm.y, 2, bm.x, bm.y, 24);
+        g.addColorStop(0, '#fff'); g.addColorStop(0.5, bm.color); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(bm.x, bm.y, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        continue;
+      }
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
       ctx.lineCap = 'round';
+      ctx.strokeStyle = bm.color;
+      ctx.lineWidth = bm.width * 2.2;
+      ctx.globalAlpha = 0.34;
+      ctx.beginPath(); ctx.moveTo(bm.x, bm.y); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.lineWidth = bm.width * 1.15;
+      ctx.globalAlpha = 0.78;
       ctx.beginPath(); ctx.moveTo(bm.x, bm.y); ctx.lineTo(x2, y2); ctx.stroke();
       ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = bm.width * 0.55;
-      ctx.globalAlpha = 0.95;
+      ctx.lineWidth = Math.max(2.5, bm.width * 0.48);
+      ctx.globalAlpha = 0.96;
       ctx.beginPath(); ctx.moveTo(bm.x, bm.y); ctx.lineTo(x2, y2); ctx.stroke();
+      const eg = ctx.createRadialGradient(bm.x, bm.y, 2, bm.x, bm.y, bm.width * 2.1);
+      eg.addColorStop(0, '#fff'); eg.addColorStop(0.45, bm.color); eg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(bm.x, bm.y, bm.width * 2.1, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  _drawRingWaves(ctx, engine) {
+    const waves = engine.ringWaves || [];
+    if (!waves.length) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < waves.length; i++) {
+      const rw = waves[i];
+      const a = Math.max(0.18, 1 - rw.r / Math.max(1, rw.maxR));
+      ctx.globalAlpha = a * 0.55;
+      ctx.strokeStyle = rw.color || '#ef4444';
+      ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.arc(rw.x, rw.y, rw.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = a * 0.96;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(rw.x, rw.y, rw.r, 0, Math.PI * 2); ctx.stroke();
     }
     ctx.restore();
   }
@@ -8536,8 +9099,28 @@ class RendererV4 {
       ctx.save();
       ctx.translate(e.x, e.y);
 
-      // 冲锋方向红色箭头预告
-      if (e.telegraphTimer > 0 && e.aiKind === 'charger') {
+      // 冲锋方向红色箭头预告 / Boss 冲锋走廊与引力涡旋
+      if (e.isBoss && e.chargeWindup > 0) {
+        const lockFlash = e.chargeWindup < 0.20 && Math.floor((engine.elapsed || 0) * 26) % 2 === 0;
+        const len = Math.max(220, (e.chargeSpeed || 440) * (e.chargeDur || 0.72) * 0.85);
+        ctx.save();
+        ctx.rotate(e.chargeAng || e.facing);
+        ctx.fillStyle = lockFlash ? 'rgba(244,63,94,0.34)' : 'rgba(249,115,22,0.16)';
+        ctx.fillRect(10, -e.radius * 0.78, len, e.radius * 1.56);
+        ctx.strokeStyle = lockFlash ? '#ffffff' : '#fb923c';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(10, -e.radius * 0.78); ctx.lineTo(len + 10, -e.radius * 0.78);
+        ctx.moveTo(10, e.radius * 0.78); ctx.lineTo(len + 10, e.radius * 0.78);
+        ctx.stroke();
+        const off = ((engine.elapsed || 0) * 180) % 40;
+        ctx.strokeStyle = lockFlash ? '#fde047' : 'rgba(253,186,116,0.88)';
+        ctx.lineWidth = 2.8;
+        for (let cx = 24 + off; cx < len; cx += 40) {
+          ctx.beginPath(); ctx.moveTo(cx - 12, -16); ctx.lineTo(cx + 4, 0); ctx.lineTo(cx - 12, 16); ctx.stroke();
+        }
+        ctx.restore();
+      } else if (e.telegraphTimer > 0 && e.aiKind === 'charger') {
         ctx.save();
         ctx.rotate(e.facing);
         ctx.fillStyle = 'rgba(249,115,22,0.45)';
@@ -8548,6 +9131,15 @@ class RendererV4 {
       } else if (e.telegraphTimer > 0 && e.isBomber) {
         ctx.strokeStyle = '#ef4444'; ctx.fillStyle = 'rgba(239,68,68,0.18)'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(0, 0, 92, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      if (e.vortexTimer > 0) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(192,132,252,0.58)';
+        ctx.lineWidth = 2;
+        const vr = 140 - (((engine.elapsed || 0) * 180) % 100);
+        ctx.beginPath(); ctx.arc(0, 0, Math.max(e.radius + 8, vr), 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, Math.max(e.radius + 20, vr + 75), 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
       }
 
       ctx.fillStyle = 'rgba(0,0,0,0.62)';
@@ -11161,7 +11753,7 @@ module.exports = { RendererV4 };
 <script>
 (function(){
   if (!('serviceWorker' in navigator) || !/^https?:/.test(location.protocol)) return;
-  const LOCAL_VER = 'a64ea9de';
+  const LOCAL_VER = '5bc1eef6';
   const hadController = !!navigator.serviceWorker.controller;
   const badge = document.getElementById('offlineBadge');
   if (badge) badge.classList.remove('hidden');
