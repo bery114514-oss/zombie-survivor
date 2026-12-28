@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zc-v60-pwa-d856db3b';
+const CACHE_NAME = 'zc-v60-pwa-5406b34b';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(

@@ -869,6 +869,7 @@
   .bp-cell { position: relative; width: var(--cell); height: var(--cell); border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px dashed rgba(255,255,255,0.07); display: flex; align-items: center; justify-content: center; font-size: 16px; color: #34d399; font-weight: 900; }
   .bp-cell.unlocked { background: rgba(18,26,38,0.82); border: 1px solid rgba(148,163,184,0.22); }
   .bp-cell.expandable { border: 1.5px dashed #34d399; background: rgba(16,185,129,0.12); cursor: pointer; }
+  .bp-cell.expandable.cant-afford { border-color: rgba(251,191,36,0.58); background: rgba(245,158,11,0.08); color: #fbbf24; }
   .bp-cell.dock-hit { box-shadow: inset 0 0 0 2px rgba(56,189,248,0.88), inset 0 0 14px rgba(56,189,248,0.28); background: rgba(14, 52, 78, 0.45); }
   .bp-cell.dock-miss { box-shadow: inset 0 0 0 1.5px rgba(251,191,36,0.65); background: rgba(245,158,11,0.08); }
   .bp-cell.dock-hit::before, .bp-cell.dock-miss::before { content: ""; position: absolute; inset: 3px; border-radius: 5px; pointer-events: none; border: 1.5px dashed rgba(255,255,255,0.38); }
@@ -1340,7 +1341,7 @@
     <div class="prep-head">
       <div>
         <div class="prep-title" id="prepTitle">战术背包整备</div>
-        <div class="prep-sub tabular">军费 <b id="prepGold" style="color:#fbbf24;">0</b> · 扩容格 <b id="prepExpand" style="color:#34d399;">0</b></div>
+        <div class="prep-sub tabular">军费 <b id="prepGold" style="color:#fbbf24;">0</b> · 格数 <b id="prepCells" style="color:#38bdf8;">9/42</b> · 扩容 <b id="prepExpand" style="color:#34d399;">0</b><span id="prepExpandFee" style="color:#94a3b8;"></span></div>
       </div>
       <div style="display:flex;gap:5px;">
         <button class="btn btn-sm" id="btnClearToTray">全收</button>
@@ -1614,7 +1615,7 @@ const HIDDEN_CHAPTER_DEF = {
   finalBoss: 'boss_omega',
   desc: '未知频段深处的高维回响区域。',
   missions: [
-    { id: 'h1', type: 'capture_nodes', target: 3, label: '同步 3 座时空锚点', rewardGold: 42, rewardExpand: 1, dropPool: ['omega_prism', 'omega_blade', 'omega_singularity'] },
+    { id: 'h1', type: 'capture_nodes', target: 3, label: '同步 3 座时空锚点', rewardGold: 42, dropPool: ['omega_prism', 'omega_blade', 'omega_singularity'] },
     { id: 'h2', type: 'kill_elites', target: 3, label: '瓦解 3 体镜影构装', rewardGold: 48, rewardExpand: 1 },
     { id: 'h3', type: 'defeat_boss', bossType: 'boss_omega', label: '终结核心仲裁者' }
   ]
@@ -2343,7 +2344,7 @@ const CHAPTERS_V4 = [
     poolLate: ['runner', 'charger', 'conehead', 'bucket', 'bomber', 'spitter', 'mortar'],
     desc: '高架匝道塌了一半，烧焦货车把路堵成漏斗。好消息是视线干净，坏消息是尸群也只剩这一条道可挤。',
     missions: [
-      { id: 'c1_m1', type: 'destroy_towers', target: 2, label: '拆掉 2 座尸潮干扰塔', rewardGold: 22, rewardExpand: 1 },
+      { id: 'c1_m1', type: 'destroy_towers', target: 2, label: '拆掉 2 座尸潮干扰塔', rewardGold: 22 },
       { id: 'c1_m2', type: 'hold_zone', target: 18, label: '守住撤离信号塔 18 秒', rewardGold: 26, rewardExpand: 1 },
       { id: 'c1_m3', type: 'defeat_boss', bossType: 'boss_king', label: '干掉「暴君撕裂者」' }
     ]
@@ -2359,7 +2360,7 @@ const CHAPTERS_V4 = [
     poolLate: ['charger', 'bomber', 'spitter', 'mortar', 'sniper', 'bucket', 'shield'],
     desc: '楼缝里全是被烧变形的钢筋，迫击炮骨刺隔半条街往人脚下砸，站桩超过两秒算我输。',
     missions: [
-      { id: 'c2_m1', type: 'destroy_towers', target: 3, label: '清掉 3 座焚焰母巢', rewardGold: 24, rewardExpand: 1 },
+      { id: 'c2_m1', type: 'destroy_towers', target: 3, label: '清掉 3 座焚焰母巢', rewardGold: 24 },
       { id: 'c2_m2', type: 'hold_zone', target: 20, label: '护住防空雷达 20 秒', rewardGold: 28, rewardExpand: 1 },
       { id: 'c2_m3', type: 'defeat_boss', bossType: 'boss_flame', label: '干掉「炼狱毒核母体」' }
     ]
@@ -2375,7 +2376,7 @@ const CHAPTERS_V4 = [
     poolLate: ['bucket', 'shield', 'bomber', 'spitter', 'mortar', 'sniper', 'elite_frost'],
     desc: '暴雨把集装箱浇成一片铁迷宫。举盾尸卡路口，激光狙击躲暗处，带穿透或合出神话再硬刚。',
     missions: [
-      { id: 'c3_m1', type: 'capture_nodes', target: 3, label: '拉起 3 座高压变电站', rewardGold: 26, rewardExpand: 1 },
+      { id: 'c3_m1', type: 'capture_nodes', target: 3, label: '拉起 3 座高压变电站', rewardGold: 26 },
       { id: 'c3_m2', type: 'kill_elites', target: 3, label: '放倒 3 支重盾小队', rewardGold: 30, rewardExpand: 1 },
       { id: 'c3_m3', type: 'defeat_boss', bossType: 'boss_mecha', label: '干掉「机甲尸王·终局型」' }
     ]
@@ -2391,7 +2392,7 @@ const CHAPTERS_V4 = [
     poolLate: ['acid_hulk', 'mortar', 'sniper', 'shield', 'bomber', 'bucket'],
     desc: '冷却塔早漏成绿色汤锅了，空气里一股焦胶皮味。毒囊重甲炸开留酸洼，别踩进去补血。',
     missions: [
-      { id: 'c4_m1', type: 'destroy_towers', target: 3, label: '封堵 3 处辐射渗漏井', rewardGold: 28, rewardExpand: 1 },
+      { id: 'c4_m1', type: 'destroy_towers', target: 3, label: '封堵 3 处辐射渗漏井', rewardGold: 28 },
       { id: 'c4_m2', type: 'kill_elites', target: 4, label: '清除 4 只毒囊重甲体', rewardGold: 32, rewardExpand: 1 },
       { id: 'c4_m3', type: 'defeat_boss', bossType: 'boss_bio', label: '干掉「瘟疫反应堆主脑」' }
     ]
@@ -2407,7 +2408,7 @@ const CHAPTERS_V4 = [
     poolLate: ['cryo_stalker', 'elite_frost', 'sniper', 'shield', 'mortar', 'acid_hulk'],
     desc: '风刮得防风镜结霜，枪栓每隔十发就发涩。这里的霜刃猎手爱绕背，背靠集装箱才稳当。',
     missions: [
-      { id: 'c5_m1', type: 'capture_nodes', target: 3, label: '重启 3 座地热信标', rewardGold: 30, rewardExpand: 1 },
+      { id: 'c5_m1', type: 'capture_nodes', target: 3, label: '重启 3 座地热信标', rewardGold: 30 },
       { id: 'c5_m2', type: 'hold_zone', target: 22, label: '守住破冰舱门 22 秒', rewardGold: 34, rewardExpand: 1 },
       { id: 'c5_m3', type: 'defeat_boss', bossType: 'boss_cryo', label: '干掉「绝对零度巨像」' }
     ]
@@ -2423,7 +2424,7 @@ const CHAPTERS_V4 = [
     poolLate: ['acid_hulk', 'cryo_stalker', 'shield', 'mortar', 'sniper', 'elite_frost', 'elite_brute'],
     desc: '电梯井早被雷劈成了铁笼，整座塔都在嗡嗡共振。把背包里的神话凑齐，最后一道闸就在顶层。',
     missions: [
-      { id: 'c6_m1', type: 'destroy_towers', target: 4, label: '瘫痪 4 座轨道阻断桩', rewardGold: 32, rewardExpand: 1 },
+      { id: 'c6_m1', type: 'destroy_towers', target: 4, label: '瘫痪 4 座轨道阻断桩', rewardGold: 32 },
       { id: 'c6_m2', type: 'kill_elites', target: 4, label: '击溃 4 名高能护卫', rewardGold: 35, rewardExpand: 1 },
       { id: 'c6_m3', type: 'defeat_boss', bossType: 'boss_titan', label: '干掉「苍穹歼星泰坦」' }
     ]
@@ -2442,8 +2443,7 @@ function buildStageConfig(chapter, subStage) {
     type: 'clear_sanctuaries',
     target: tpl.reqGuardians,
     label: `击破全部禁区神话守卫 (${tpl.reqGuardians}座)`,
-    rewardGold: 36 + tpl.goldBonus,
-    rewardExpand: 1
+    rewardGold: 36 + tpl.goldBonus
   };
   const bossMission = {
     id: `${chapter.id}_s${s}_boss`,
@@ -2901,7 +2901,7 @@ const ARTIFACT_RECIPES = [
 ];
 
 const PERM_UPGRADES_V4 = [
-  { key: 'extraBagCells', name: '初始扩容格', icon: '🎒', desc: '开局额外获 +1 扩容点', baseCost: 110, growthRate: 1.52, maxLv: 6 },
+  { key: 'extraBagCells', name: '初始扩容格', icon: '🎒', desc: '开局额外获 +1 免费扩容格', baseCost: 150, growthRate: 1.65, maxLv: 4 },
   { key: 'startGold',     name: '战地经费',   icon: '💰', desc: '开局战术金币 +10',     baseCost: 75,  growthRate: 1.48, maxLv: 8 },
   { key: 'maxHp',         name: '防弹插板',   icon: '❤️', desc: '初始最大生命 +24',     baseCost: 85,  growthRate: 1.48, maxLv: 8 },
   { key: 'moveSpeed',     name: '战术靴',     icon: '👟', desc: '基础移动速度 +4%',     baseCost: 95,  growthRate: 1.50, maxLv: 5 }
@@ -2965,7 +2965,7 @@ class BackpackGrid {
     for (let r = 0; r < rows; r++) {
       const rowArr = [];
       for (let c = 0; c < cols; c++) {
-        rowArr.push(r >= 1 && r <= 4 && c >= 1 && c <= 5);
+        rowArr.push(r >= 1 && r <= 3 && c >= 2 && c <= 4);
       }
       this.unlocked.push(rowArr);
     }
@@ -2973,6 +2973,8 @@ class BackpackGrid {
     this.holdingTray = [];
     this.nextUid = 1;
     this.expandPoints = 0;
+    this.freeExpandPoints = 0;
+    this.expandedCount = 0;
     this.lastEval = null;
   }
 
@@ -2999,10 +3001,34 @@ class BackpackGrid {
     return dirs.some(([dr, dc]) => this.isUnlocked(r + dr, c + dc));
   }
 
+  getUnlockedCount() {
+    let n = 0;
+    for (let r = 0; r < this.rows; r++) {
+      for (let c = 0; c < this.cols; c++) {
+        if (this.unlocked[r][c]) n++;
+      }
+    }
+    return n;
+  }
+
+  addExpandPoints(count = 1, isFree = false) {
+    const n = Math.max(0, Math.floor(count || 0));
+    if (n <= 0) return;
+    this.expandPoints += n;
+    if (isFree) this.freeExpandPoints += n;
+  }
+
+  getNextExpandGoldCost() {
+    if (this.freeExpandPoints > 0) return 0;
+    return 18 + this.expandedCount * 10;
+  }
+
   expandCell(r, c) {
     if (!this.canExpandCell(r, c)) return false;
     this.unlocked[r][c] = true;
     this.expandPoints -= 1;
+    if (this.freeExpandPoints > 0) this.freeExpandPoints -= 1;
+    else this.expandedCount += 1;
     return true;
   }
 
@@ -4374,7 +4400,7 @@ class SurvivorEngineV4 {
 
     this.xp = 0;
     this.level = 1;
-    this.xpToNext = 110;
+    this.xpToNext = 145;
     this.tacticalGold = 15;
     this.shopRefreshCount = 0;
     this.priceMul = 1.0;
@@ -4606,11 +4632,11 @@ class SurvivorEngineV4 {
     );
 
     this.backpack = new BackpackGrid(7, 6);
-    this.backpack.expandPoints = runCfg.bonusExpandPoints || 0;
+    this.backpack.addExpandPoints(runCfg.bonusExpandPoints || 0, true);
 
     const mainId = runCfg.starterWeaponId || op.starterWeapon || 'rifle';
     const mainInst = this.backpack.createInstance(mainId, 1);
-    this.backpack.placeItem(mainInst, 2, 2, 0) || this.backpack.autoPlace(mainInst);
+    this.backpack.placeItem(mainInst, 1, 2, 0) || this.backpack.autoPlace(mainInst);
 
     const starters = runCfg.starterGear || [];
     for (let i = 0; i < starters.length; i++) {
@@ -4621,7 +4647,7 @@ class SurvivorEngineV4 {
     }
 
     if (this.chapter.isHidden) {
-      this.backpack.expandPoints += 3;
+      this.backpack.addExpandPoints(2, true);
       this.tacticalGold += 90;
     }
 
@@ -4789,9 +4815,10 @@ class SurvivorEngineV4 {
     this._sfx('playMissionClear');
     if (m) {
       if (m.rewardGold) this.tacticalGold += m.rewardGold;
-      if (m.rewardExpand) this.backpack.expandPoints += m.rewardExpand;
+      if (m.rewardExpand) this.backpack.addExpandPoints(m.rewardExpand, false);
       this.shopOffers = this.backpack.rollShopOffers(this.elapsed, 4, this.unlockedGearSet, this.priceMul);
-      this._banner(`完成：${m.label}！+${m.rewardGold || 0} 金币 +${m.rewardExpand || 0} 扩容`, 'artifact');
+      const expTxt = m.rewardExpand ? ` +${m.rewardExpand} 扩容许可` : '';
+      this._banner(`完成：${m.label}！+${m.rewardGold || 0} 军费${expTxt}`, 'artifact');
     }
     this._setupMissionStage(this.missionIdx + 1);
     this._emitHud();
@@ -4918,7 +4945,7 @@ class SurvivorEngineV4 {
     this.shopOffers.splice(idx, 1);
 
     if (offer.type === 'expand') {
-      this.backpack.expandPoints += offer.expandGain || 2;
+      this.backpack.addExpandPoints(offer.expandGain || 1, false);
       this._sfx('playPickup');
       this._emitHud();
       return { ok: true, type: 'expand' };
@@ -4944,6 +4971,21 @@ class SurvivorEngineV4 {
     this._sfx('playGridRotate');
     this._emitHud();
     return { ok: true, nextCost: this.getRefreshCost() };
+  }
+
+  expandBackpackCell(r, c) {
+    if (!this.backpack.canExpandCell(r, c)) {
+      return { ok: false, reason: '需先获得扩容许可并点击相邻虚线格' };
+    }
+    const cost = this.backpack.getNextExpandGoldCost();
+    if (this.tacticalGold < cost) {
+      return { ok: false, reason: `扩容该格需 ${cost} 军费（当前不足）` };
+    }
+    this.tacticalGold -= cost;
+    this.backpack.expandCell(r, c);
+    this._sfx('playGridPlace');
+    this._emitHud();
+    return { ok: true, cost };
   }
 
   sellBackpackItem(uid) {
@@ -5515,7 +5557,7 @@ class SurvivorEngineV4 {
               const inst = this.backpack.createInstance(nd.dropItem, 1);
               this.backpack.autoPlace(inst);
               this._syncBackpackStats(true);
-              this.backpack.expandPoints += 1;
+              this.backpack.addExpandPoints(1, false);
               this.openPrep(`析出终极武装：${BACKPACK_ITEMS[nd.dropItem].name}！`);
             }
           }
@@ -6626,9 +6668,8 @@ class SurvivorEngineV4 {
       this.guardiansKilled += 1;
       const sanc = this.sanctuaries.find((s) => s.id === e.sanctuaryId);
       if (sanc) sanc.status = 'cleared';
-      const mastery = this.arenaRing && (this.arenaRing.hitsTaken < 3 || (this.parries - this.arenaRing.parriesStart) >= 2);
-      if (mastery) { this.masteryCount += 1; this.backpack.expandPoints += 2; }
-      this.backpack.expandPoints += 1;
+      const mastery = this.arenaRing && (this.arenaRing.hitsTaken < 2 || (this.parries - this.arenaRing.parriesStart) >= 2);
+      if (mastery) { this.masteryCount += 1; this.backpack.addExpandPoints(1, false); }
       if (BACKPACK_ITEMS[e.rewardCore]) {
         const coreInst = this.backpack.createInstance(e.rewardCore, 1);
         this.backpack.autoPlace(coreInst);
@@ -6639,7 +6680,7 @@ class SurvivorEngineV4 {
       this._sfx('playArtifactLink');
       this.arenaRing = null;
       this.activeBossId = null;
-      this.openPrep(`击败禁区守卫！获得神话核心${mastery ? '（无伤/弹反精通 +2 扩容！）' : ''}`);
+      this.openPrep(`击败禁区守卫！获得神话核心${mastery ? '（精通奖励 +1 扩容许可）' : '（未达精通条件，无额外扩容）'}`);
       return;
     }
 
@@ -6926,16 +6967,19 @@ class SurvivorEngineV4 {
     if (this.xp >= this.xpToNext) {
       this.xp -= this.xpToNext;
       this.level += 1;
-      this.xpToNext = Math.round(this.xpToNext * 1.42 + 45);
+      this.xpToNext = Math.round(this.xpToNext * 1.48 + 55);
       this.tacticalGold += 8;
       this.player.hp = Math.min(this.player.maxHp, this.player.hp + 8);
       this._sfx('playLevelUp');
-      if (this.level % 2 === 0) {
-        this.backpack.expandPoints += 1;
+      if (this.level % 4 === 0 && this.level <= 12) {
+        this.backpack.addExpandPoints(1, false);
         this.shopOffers = this.backpack.rollShopOffers(this.elapsed, 4, this.unlockedGearSet, this.priceMul);
-        this.openPrep(`Lv.${this.level} 战术整备（+1 扩容点 · +8💰）`);
+        this.openPrep(`Lv.${this.level} 战术整备（+1 扩容许可 · +8 军费）`);
+      } else if (this.level % 2 === 0) {
+        this.shopOffers = this.backpack.rollShopOffers(this.elapsed, 4, this.unlockedGearSet, this.priceMul);
+        this._float(this.player.x, this.player.y - 32, `Lv.${this.level} +8军费 · 商店已刷新`, '#fbbf24', 15);
       } else {
-        this._float(this.player.x, this.player.y - 32, `⬆ Lv.${this.level} +8金币`, '#fbbf24', 15);
+        this._float(this.player.x, this.player.y - 32, `Lv.${this.level} +8军费`, '#fbbf24', 15);
       }
     }
   }
@@ -6948,11 +6992,10 @@ class SurvivorEngineV4 {
       if (dist(poi.x, poi.y, p.x, p.y) < p.radius + 28) {
         this.pois.splice(i, 1);
         if (poi.kind === 'crate') {
-          this.backpack.expandPoints += 1;
-          this.tacticalGold += 16;
+          this.tacticalGold += 18;
           this.shopOffers = this.backpack.rollShopOffers(this.elapsed, 4, this.unlockedGearSet, this.priceMul);
           this._sfx('playLevelUp');
-          this.openPrep('📦 开启军工空投箱！（+1 扩容点 & +16💰）');
+          this.openPrep('开启军工空投箱（+18 军费 · 商店已刷新）');
         } else if (poi.kind === 'magnet') {
           this.drops.forEach((dr) => {
             if (dr.kind === 'xp') this._gainXp(dr.val);
@@ -7122,6 +7165,8 @@ class SurvivorEngineV4 {
       ultCharge: Math.round(this.ultCharge),
       trayCount: this.backpack.holdingTray.length,
       expandPoints: this.backpack.expandPoints,
+      expandCost: this.backpack.getNextExpandGoldCost(),
+      bagUnlocked: this.backpack.getUnlockedCount(),
       weaponCount: ev.weapons.length,
       artifactCount: ev.activeArtifacts.length,
       activeMythics: ev.activeMythics || [],
@@ -9746,6 +9791,7 @@ module.exports = { RendererV4 };
         <div style="display:flex;flex-direction:column;gap:8px;">
           ${PERM_UPGRADES_V4.map((u) => {
             const lv = d.permUpgrades[u.key] || 0;
+            const barLv = Math.min(lv, u.maxLv);
             const cost = getPermUpgradeCost(u, lv);
             return `<div class="card-item">
               <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -9754,7 +9800,7 @@ module.exports = { RendererV4 };
               </div>
               <div style="font-size:10px;color:#94a3b8;">${u.desc}</div>
               <div style="display:flex;gap:3px;margin:3px 0;">
-                ${Array.from({ length: u.maxLv }, (_, i) => `<div style="flex:1;height:5px;border-radius:3px;background:${i < lv ? '#fbbf24' : 'rgba(255,255,255,0.1)'};"></div>`).join('')}
+                ${Array.from({ length: u.maxLv }, (_, i) => `<div style="flex:1;height:5px;border-radius:3px;background:${i < barLv ? '#fbbf24' : 'rgba(255,255,255,0.1)'};"></div>`).join('')}
               </div>
               <button class="btn btn-sm ${lv >= u.maxLv ? '' : 'btn-amber'}" data-perm="${u.key}" style="align-self:flex-end;">
                 ${lv >= u.maxLv ? '已满级' : `升级 (${cost} 金币)`}
@@ -10224,8 +10270,12 @@ module.exports = { RendererV4 };
   function renderPrep() {
     const bp = engine.backpack;
     const ev = bp.evaluateGrid();
+    const expCost = bp.getNextExpandGoldCost();
+    const canAffordExp = engine.tacticalGold >= expCost;
     $('prepGold').textContent = engine.tacticalGold;
+    $('prepCells').textContent = `${bp.getUnlockedCount()}/${bp.rows * bp.cols}`;
     $('prepExpand').textContent = bp.expandPoints;
+    $('prepExpandFee').textContent = bp.expandPoints > 0 ? (expCost === 0 ? '（免费）' : `（${expCost}金/格）`) : '';
     $('prepTrayCount').textContent = `${bp.holdingTray.length} 件`;
     $('btnRefreshShop').textContent = `刷新 (${engine.getRefreshCost()})`;
 
@@ -10257,8 +10307,8 @@ module.exports = { RendererV4 };
         const div = document.createElement('div');
         div.dataset.r = r; div.dataset.c = c;
         const unlocked = bp.isUnlocked(r, c), canExp = bp.canExpandCell(r, c), key = `${r},${c}`;
-        div.className = 'bp-cell' + (unlocked ? ' unlocked' : '') + (canExp ? ' expandable' : '') + (dockHits.has(key) ? ' dock-hit' : (dockMisses.has(key) ? ' dock-miss' : ''));
-        if (canExp) { div.textContent = '+'; div.onclick = () => { if (bp.expandCell(r, c)) { sound.playGridPlace(); renderPrep(); } }; }
+        div.className = 'bp-cell' + (unlocked ? ' unlocked' : '') + (canExp ? ' expandable' : '') + (canExp && !canAffordExp ? ' cant-afford' : '') + (dockHits.has(key) ? ' dock-hit' : (dockMisses.has(key) ? ' dock-miss' : ''));
+        if (canExp) { div.textContent = '+'; div.onclick = () => { const res = engine.expandBackpackCell(r, c); if (!res.ok) showBanner(res.reason, 'warn'); else renderPrep(); }; }
         gridEl.appendChild(div);
       }
     }
@@ -10325,7 +10375,16 @@ module.exports = { RendererV4 };
   function renderInspector(ev) {
     const infoEl = $('inspectorInfo'), btnsEl = $('inspectorBtns');
     const found = selectedBpUid ? engine.backpack.findItem(selectedBpUid) : null;
-    if (!found) { infoEl.innerHTML = '点选或拖拽 3D 武器与配件；<span style="color:#34d399;">点击绿色 + 虚线格</span>即可扩充背包。'; btnsEl.innerHTML = ''; return; }
+    if (!found) {
+      const bp = engine.backpack;
+      const expCost = bp.getNextExpandGoldCost();
+      const expTip = bp.expandPoints > 0
+        ? `点击虚线 + 格扩充背包（本次${expCost === 0 ? '免费' : `需 ${expCost} 军费`}）。`
+        : 'Lv.4/8/12 升级、完成中段任务或无伤/双闪避击败禁区守卫可获扩容许可。';
+      infoEl.innerHTML = `点选或拖拽 3D 武器与配件；<span style="color:#34d399;">${expTip}</span>`;
+      btnsEl.innerHTML = '';
+      return;
+    }
     const inst = found.inst, def = BACKPACK_ITEMS[inst.itemId], buff = ev.buffsByUid[inst.uid];
     const buffText = buff && buff.sources.length ? `<div style="color:#4ade80;font-size:10px;">对接增益：${buff.sources.join('、')}</div>` : '';
     infoEl.innerHTML = `<div style="font-weight:900;color:${def.mythicOnly ? '#fda4af' : '#fff'};">${def.name} <span style="font-size:10px;color:#94a3b8;">Lv.${inst.level} · ${def.shape.length}格</span></div><div style="font-size:10px;color:#cbd5e1;">${def.starEffectDesc}</div>${buffText}`;
@@ -10702,7 +10761,7 @@ module.exports = { RendererV4 };
 <script>
 (function(){
   if (!('serviceWorker' in navigator) || !/^https?:/.test(location.protocol)) return;
-  const LOCAL_VER = 'd856db3b';
+  const LOCAL_VER = '5406b34b';
   const hadController = !!navigator.serviceWorker.controller;
   const badge = document.getElementById('offlineBadge');
   if (badge) badge.classList.remove('hidden');
